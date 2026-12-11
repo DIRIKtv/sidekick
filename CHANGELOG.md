@@ -3,6 +3,12 @@
 All notable changes to Sidekick. Each version's notes are also on its
 [GitHub release](https://github.com/DIRIKtv/sidekick/releases).
 
+## 1.11.2 · December 10, 2026
+
+### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
+- **Go-live alerts were squeezed or cut off:** the card that pops up when a channel you follow goes live came out narrow, with its title cut to a few letters, and could run off the edge of the screen on TVs that crop the picture. It's now bigger, always the same size, and kept clear of the edges
+- **Home's top banner showed an old picture of the stream:** it now stays up to date while the channel is live, and so does the Up next card at the end of a stream
+
 ## 1.11.1 · November 12, 2026
 
 ### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed

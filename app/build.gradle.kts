@@ -10,8 +10,8 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-val appVersionName = "1.11.1"
-val appVersionCode = 11101
+val appVersionName = "1.11.2"
+val appVersionCode = 11102
 
 android {
     namespace = "com.diriktv.sidekick"
