@@ -206,7 +206,7 @@ internal class EndCard(private val act: PlayerActivity) {
         nextMeta.text = listOfNotNull("● LIVE", if (s.viewers > 0) Fmt.viewers(s.viewers) else null, s.category).joinToString("  ·  ")
         // Kick's channel lookup has no usable picture of the stream; show the streamer instead.
         if (s.thumbnail != null) {
-            thumb.loadThumb(Img.thumb(s.thumbnail))
+            thumb.loadThumb(Img.thumb(s.thumbnail), live = true)
             avatar.setVisible(false)
         } else {
             thumb.setImageDrawable(null)

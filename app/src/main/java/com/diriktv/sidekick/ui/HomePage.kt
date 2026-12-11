@@ -416,7 +416,7 @@ class HomePage(private val act: FragmentActivity) : MainPage {
             v.findViewById(R.id.heroName), v.findViewById(R.id.heroTitle),
             v.findViewById(R.id.heroMeta), v.findViewById(R.id.heroAvatar),
         )
-        v.findViewById<ImageView>(R.id.heroImage).loadThumb(Img.thumb(s.thumbnail, 1080))
+        v.findViewById<ImageView>(R.id.heroImage).loadThumb(Img.thumb(s.thumbnail, 1080), live = true)
         // The drift runs on the frame, so the live preview inside it keeps moving too.
         v.findViewById<View>(R.id.thumbFrame).kenBurns(heroIndex)
         v.findViewById<ImageView>(R.id.heroAvatar).loadAvatar(s.avatar, s.username)

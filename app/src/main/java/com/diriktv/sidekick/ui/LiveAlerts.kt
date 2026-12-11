@@ -36,6 +36,12 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
     private const val FIRST_CHECK_MS = 15_000L
     private const val BANNER_MS = 12_000L
     private const val RECENT_MS = 5 * 60_000L
+    private const val BANNER_WIDTH_DP = 400
+    /** About 5% of a TV screen in from the edges, where overscan can't reach. */
+    private const val SAFE_SIDE_DP = 48
+    private const val SAFE_TOP_DP = 32
+    /** How far the avatar's rings spread past it. */
+    private const val RING_SPREAD_DP = 14
 
     private lateinit var app: Application
     private val main = Handler(Looper.getMainLooper())
@@ -117,48 +123,58 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
 
     private fun showBanner(act: Activity, s: LiveStream, others: Int) {
         dismissBanner(animate = false)
+        // A fixed width, so the card is the same size whatever the names and titles are (sized to
+        // its text, it came out narrow with the title cut to a few letters). Narrower only on a
+        // screen too small for it.
+        val screen = act.resources.displayMetrics.widthPixels
+        val width = minOf(act.dp(BANNER_WIDTH_DP), screen - act.dp(SAFE_SIDE_DP) * 2)
         val v = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(act.getColor(R.color.glass_solid))
-                cornerRadius = act.dp(18).toFloat()
+                cornerRadius = act.dp(20).toFloat()
                 setStroke(act.dp(1), act.getColor(R.color.kick_green_dim))
             }
-            setPadding(act.dp(14), act.dp(12), act.dp(18), act.dp(12))
+            // The left padding leaves room for the avatar's rings, which the card would clip.
+            setPadding(act.dp(RING_SPREAD_DP + 8), act.dp(18), act.dp(22), act.dp(18))
             elevation = act.dp(12).toFloat()
             isFocusable = false
         }
         // The avatar sends out a few green rings as the alert arrives, like a beacon.
+        val avatar = FrameLayout(act).apply { clipChildren = false }
+        avatar.addView(PulseRing(act, act.dp(RING_SPREAD_DP).toFloat()), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        avatar.addView(ImageView(act).apply { loadAvatar(s.avatar, s.username) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         v.clipChildren = false
         v.clipToPadding = false
-        val avatar = FrameLayout(act).apply { clipChildren = false }
-        avatar.addView(PulseRing(act), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        avatar.addView(ImageView(act).apply { loadAvatar(s.avatar, s.username) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        v.addView(avatar, LinearLayout.LayoutParams(act.dp(44), act.dp(44)).apply { marginEnd = act.dp(14) })
+        v.addView(avatar, LinearLayout.LayoutParams(act.dp(64), act.dp(64)).apply { marginEnd = act.dp(18) })
         val texts = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        val line = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
         texts.addView(TextView(act).apply {
             text = "●  JUST WENT LIVE"
             setTextColor(act.getColor(R.color.kick_green))
-            textSize = 11f
+            textSize = 12f
             letterSpacing = 0.08f
             font(AppFonts.Weight.MEDIUM)
-        })
+        }, line())
         texts.addView(TextView(act).apply {
             text = if (others > 0) "${s.username} and $others more" else s.username
             setTextColor(act.getColor(R.color.text_primary))
-            textSize = 17f
-            font(AppFonts.Weight.MEDIUM)
-        })
-        texts.addView(TextView(act).apply {
-            text = listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() }).joinToString(" • ")
-            setTextColor(act.getColor(R.color.text_secondary))
-            textSize = 13f
+            textSize = 20f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            maxWidth = act.dp(300)
+            font(AppFonts.Weight.MEDIUM)
+        }, line().apply { topMargin = act.dp(2) })
+        val about = listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() }).joinToString(" • ")
+        if (about.isNotEmpty()) texts.addView(TextView(act).apply {
+            text = about
+            setTextColor(act.getColor(R.color.text_secondary))
+            textSize = 14f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
             font(AppFonts.Weight.REGULAR)
-        })
+        }, line().apply { topMargin = act.dp(2) })
         // What to press, drawn as a button.
         texts.addView(TextView(act).apply {
             text = when (act) {
@@ -166,18 +182,19 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
                 else -> "▶❚❚  Watch now"
             }
             setTextColor(0xFF000000.toInt())
-            textSize = 12f
+            textSize = 13f
             font(AppFonts.Weight.BOLD)
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(act.getColor(R.color.kick_green)); cornerRadius = act.dp(12).toFloat()
+                setColor(act.getColor(R.color.kick_green)); cornerRadius = act.dp(14).toFloat()
             }
-            setPadding(act.dp(10), act.dp(4), act.dp(10), act.dp(4))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = act.dp(8) })
-        v.addView(texts)
+            setPadding(act.dp(12), act.dp(5), act.dp(12), act.dp(5))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = act.dp(10) })
+        v.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         val decor = act.window.decorView as? FrameLayout ?: return
-        decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            setMargins(0, act.dp(24), act.dp(28), 0)
+        // Inside the TV's safe area: many TVs crop the outer few percent of the picture.
+        decor.addView(v, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            setMargins(0, act.dp(SAFE_TOP_DP), act.dp(SAFE_SIDE_DP), 0)
         })
         banner = WeakReference(v)
         bannerOn = WeakReference(act)
@@ -255,7 +272,7 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
 }
 
 /** Green rings spreading from behind an avatar, three times over, then still. */
-private class PulseRing(context: android.content.Context) : android.view.View(context) {
+private class PulseRing(context: android.content.Context, private val spread: Float) : android.view.View(context) {
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         style = android.graphics.Paint.Style.STROKE
         strokeWidth = context.dp(2).toFloat()
@@ -275,7 +292,7 @@ private class PulseRing(context: android.content.Context) : android.view.View(co
             if (t > 1f) continue
             running = true
             paint.alpha = (220 * (1 - t)).toInt()
-            canvas.drawCircle(width / 2f, height / 2f, r0 + context.dp(16) * (1 - (1 - t) * (1 - t)), paint)
+            canvas.drawCircle(width / 2f, height / 2f, r0 + spread * (1 - (1 - t) * (1 - t)), paint)
         }
         if (running) postInvalidateOnAnimation()
     }
