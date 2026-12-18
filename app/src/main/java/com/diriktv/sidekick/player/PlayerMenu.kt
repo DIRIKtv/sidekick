@@ -101,6 +101,13 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 })
             }
             add(OptionSheet.Item("Quality", value = currentQualityLabel(), icon = R.drawable.ic_hd, submenu = true) { it.push(qualityPage()) })
+            if (act.mode == PlayerActivity.Mode.LIVE) {
+                add(OptionSheet.Item("Low latency", sub = "Closer to live; snaps back if the stream falls behind",
+                    value = if (prefs.lowLatency) "On" else "Off", icon = R.drawable.ic_bolt) {
+                    act.toggleLowLatency()
+                    it.refresh()
+                })
+            }
             if (act.mode != PlayerActivity.Mode.LIVE) {
                 add(OptionSheet.Item("Playback speed", value = speedLabel(act.speed), icon = R.drawable.ic_speed, submenu = true) { it.push(speedPage()) })
             }
@@ -122,6 +129,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             add(OptionSheet.Item("Picture size", sub = "For 4:3 and ultrawide streams", value = act.pictureSizeLabel(),
                 icon = R.drawable.ic_tv, submenu = true) { it.push(pictureSizePage()) })
             if (act.mode != PlayerActivity.Mode.VOD) {
+                add(OptionSheet.Item("Drops & rewards", value = dropsSummary(), icon = R.drawable.ic_gift, submenu = true) {
+                    it.push(dropsPage(it))
+                })
                 add(OptionSheet.Item("Multi-view", sub = "Watch another live channel alongside", icon = R.drawable.ic_multiview, submenu = true) {
                     it.push(multiViewPage(it))
                 })
@@ -435,6 +445,117 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                     act.controls.updateMeta()
                     act.controls.flashOsd("Stopping at the end of this video", R.drawable.ic_timer)
                     it.dismiss()
+                })
+            }
+        }
+    }
+
+    private fun dropsSummary(): String? {
+        val ready = com.diriktv.sidekick.data.Drops.readyCount
+        if (ready > 0) return if (ready == 1) "1 ready" else "$ready ready"
+        val c = act.channel
+        val matching = if (c != null) com.diriktv.sidekick.data.Drops.forChannel(c.slug, c.liveCategoryId) else emptyList()
+        val first = matching.firstOrNull()
+        if (first != null && first.maxRequiredMinutes > 0) {
+            return if (first.progressMinutes > 0) {
+                "${com.diriktv.sidekick.data.DropCampaign.formatMinutes(first.progressMinutes)} / ${com.diriktv.sidekick.data.DropCampaign.formatMinutes(first.maxRequiredMinutes)}"
+            } else {
+                "Active"
+            }
+        }
+        return if (act.watchTracker.active) "Tracking" else null
+    }
+
+    private fun dropsPage(host: OptionSheet): OptionSheet.Page {
+        act.lifecycleScope.launch {
+            runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 15_000L) }
+            if (host.isShowing) host.refresh()
+        }
+        return OptionSheet.Page("Drops & rewards", eyebrow = act.channel?.username ?: "Kick Drops") {
+            val signedIn = com.diriktv.sidekick.data.Follows.signedIn && !com.diriktv.sidekick.data.Follows.sessionExpired
+            val c = act.channel
+            val matching = if (c != null) com.diriktv.sidekick.data.Drops.forChannel(c.slug, c.liveCategoryId) else emptyList()
+            val otherReady = com.diriktv.sidekick.data.Drops.readyRewards().filter { (camp, _) -> matching.none { it.id == camp.id } }
+            buildList {
+                if (!signedIn) {
+                    add(OptionSheet.Item("Sign in to earn drops", sub = "Watch time only counts when signed in to your Kick account",
+                        icon = R.drawable.ic_account) { s ->
+                        s.dismiss()
+                        act.startActivity(android.content.Intent(act, com.diriktv.sidekick.ui.LoginActivity::class.java))
+                    })
+                } else {
+                    val trackingLabel = when {
+                        !prefs.dropsAutoTrack -> "Off"
+                        act.watchTracker.active -> "Active"
+                        else -> "On"
+                    }
+                    add(OptionSheet.Item(
+                        "Track watch time",
+                        sub = if (matching.isNotEmpty()) "Counting minutes toward ${matching.first().name}"
+                        else "Reports live watch time to Kick automatically",
+                        value = trackingLabel,
+                        icon = R.drawable.ic_gift,
+                    ) { s ->
+                        prefs.dropsAutoTrack = !prefs.dropsAutoTrack
+                        act.syncWatchTracker()
+                        s.refresh()
+                    })
+                    add(OptionSheet.Item(
+                        "Auto-claim drops",
+                        sub = "Claim rewards automatically when watch time reaches 100%",
+                        value = if (prefs.dropsAutoClaim) "On" else "Off",
+                        icon = R.drawable.ic_check,
+                    ) { s ->
+                        prefs.dropsAutoClaim = !prefs.dropsAutoClaim
+                        s.refresh()
+                    })
+                }
+                for (camp in matching) {
+                    for (r in camp.rewards) {
+                        val req = com.diriktv.sidekick.data.DropCampaign.formatMinutes(r.requiredMinutes)
+                        val watched = com.diriktv.sidekick.data.DropCampaign.formatMinutes(r.watchedMinutes)
+                        val sub = when {
+                            r.claimed -> "${camp.name} • Claimed"
+                            r.readyToClaim -> "${camp.name} • Ready — select to claim"
+                            signedIn && r.watchedMinutes > 0 -> "${camp.name} • $watched / $req"
+                            else -> "${camp.name} • Watch $req"
+                        }
+                        val value = when {
+                            r.claimed -> "Claimed"
+                            r.readyToClaim -> "Claim"
+                            signedIn && r.requiredMinutes > 0 -> "${r.percent}%"
+                            else -> req
+                        }
+                        add(OptionSheet.Item(r.name, sub = sub, value = value, icon = R.drawable.ic_gift, checked = r.claimed) { s ->
+                            if (r.readyToClaim && signedIn) {
+                                act.lifecycleScope.launch {
+                                    val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
+                                    act.controls.flashOsd(err ?: "Drop claimed: ${r.name}", R.drawable.ic_gift, 3500)
+                                    if (s.isShowing) s.refresh()
+                                }
+                            }
+                        })
+                    }
+                }
+                for ((camp, r) in otherReady) {
+                    add(OptionSheet.Item(r.name, sub = "${camp.name} • Ready — select to claim", value = "Claim", icon = R.drawable.ic_gift) { s ->
+                        act.lifecycleScope.launch {
+                            val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
+                            act.controls.flashOsd(err ?: "Drop claimed: ${r.name}", R.drawable.ic_gift, 3500)
+                            if (s.isShowing) s.refresh()
+                        }
+                    })
+                }
+                if (matching.isEmpty() && otherReady.isEmpty()) {
+                    add(OptionSheet.Item("No active drop for this channel",
+                        sub = "Open Drops in the main menu to browse all active campaigns",
+                        icon = R.drawable.ic_info) {})
+                }
+                add(OptionSheet.Item("Refresh progress", icon = R.drawable.ic_refresh) { s ->
+                    act.lifecycleScope.launch {
+                        runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 0L) }
+                        if (s.isShowing) s.refresh()
+                    }
                 })
             }
         }

@@ -15,12 +15,13 @@ import com.diriktv.sidekick.R
 class MainActivity : FragmentActivity() {
     private lateinit var content: ContentFrame
     private lateinit var navItems: List<TextView>
-    private val pages = arrayOfNulls<MainPage>(5)
+    private val pages = arrayOfNulls<MainPage>(6)
     private var active = -1
     private var lastBack = 0L
     /** The page the app opens on (Settings → Start-up page); Back returns there before exiting. */
     private var home = 0
     private val liveListener: () -> Unit = { showLiveCount() }
+    private val dropsListener: () -> Unit = { showDropsBadge() }
     /** Keeps the live count beside Following fresh while the main screen is up. */
     private val liveTick = object : Runnable {
         override fun run() {
@@ -36,7 +37,7 @@ class MainActivity : FragmentActivity() {
         window.setBackgroundDrawableResource(R.color.bg)
         setContentView(R.layout.activity_main)
         content = findViewById(R.id.content)
-        navItems = listOf(R.id.navHome, R.id.navFollowing, R.id.navBrowse, R.id.navSearch, R.id.navSettings)
+        navItems = listOf(R.id.navHome, R.id.navFollowing, R.id.navBrowse, R.id.navSearch, R.id.navDrops, R.id.navSettings)
             .map { findViewById(it) }
         content.leftExit = { navItems.getOrNull(active) }
         indicator = findViewById(R.id.navIndicator)
@@ -64,7 +65,7 @@ class MainActivity : FragmentActivity() {
         }
         findViewById<View>(R.id.navAccount).apply {
             // Signed out it opens sign-in; signed in, the account's options (in Settings).
-            setOnClickListener { (page(4) as SettingsPage).openAccount() }
+            setOnClickListener { (page(5) as SettingsPage).openAccount() }
             setOnKeyListener { _, keyCode, event ->
                 if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                     pages[active]?.focusContent() ?: false
@@ -74,7 +75,7 @@ class MainActivity : FragmentActivity() {
         // Back via the dispatcher: Android 16+ no longer calls onBackPressed for apps targeting it.
         onBackPressedDispatcher.addCallback(this) { handleBack() }
         if (savedInstanceState == null) raiseCurtain()
-        home = com.diriktv.sidekick.data.Prefs(this).startPage.coerceIn(0, 3)
+        home = com.diriktv.sidekick.data.Prefs(this).startPage.coerceIn(0, 4)
         // Rebuilt after a font change: stay on the page that was open.
         val start = savedInstanceState?.getInt("page", home) ?: home
         if (curtain != null) {
@@ -91,6 +92,7 @@ class MainActivity : FragmentActivity() {
         1 -> FollowingPage(this)
         2 -> BrowsePage(this)
         3 -> SearchPage(this)
+        4 -> DropsPage(this)
         else -> SettingsPage(this) { (pages[0] as? HomePage)?.reload() }
     }.also { pages[i] = it }
 
@@ -148,11 +150,23 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** A green count on Drops while rewards are ready to claim. */
+    private fun showDropsBadge() {
+        val n = com.diriktv.sidekick.data.Drops.readyCount
+        val gift = getDrawable(R.drawable.ic_gift)!!.mutate()
+        val icon = if (n > 0) BadgedIcon(
+            gift, if (n > 99) "99+" else n.toString(), getColor(R.color.kick_green),
+            AppFonts.get(this, AppFonts.Weight.BOLD), textColor = 0xFF0B0E0F.toInt(),
+        ) else gift
+        navItems[4].setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+        navItems[4].contentDescription = if (n > 0) "Drops, $n ready to claim" else "Drops"
+    }
+
     /** A dot on Settings while a new version is waiting. */
     private fun showUpdateDot() {
         val icon = getDrawable(R.drawable.ic_tune)!!.mutate()
         val waiting = com.diriktv.sidekick.data.Updater.available != null
-        navItems[4].setCompoundDrawablesRelativeWithIntrinsicBounds(
+        navItems[5].setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (waiting) BadgedIcon(icon, "", getColor(R.color.kick_green), AppFonts.get(this, AppFonts.Weight.BOLD), dot = true) else icon,
             null, null, null,
         )
@@ -292,13 +306,18 @@ class MainActivity : FragmentActivity() {
         navItems[1].contentDescription = if (n > 0) "Following, $n live" else "Following"
     }
 
-    private val sessionListener: () -> Unit = { showAccount(); if (active == 4) pages[4]?.onShown() }
+    private val sessionListener: () -> Unit = {
+        showAccount()
+        if (active == 4) pages[4]?.onShown()
+        if (active == 5) pages[5]?.onShown()
+    }
 
     /** The connection came back: whatever is open loads again instead of sitting on an error. */
     private val reconnected: () -> Unit = {
         if (!isFinishing) {
             (pages[0] as? HomePage)?.onReconnected()
             (pages[2] as? BrowsePage)?.onReconnected()
+            (pages[4] as? DropsPage)?.onReconnected()
             if (active == 1) pages[1]?.onShown()
         }
     }
@@ -307,8 +326,13 @@ class MainActivity : FragmentActivity() {
         super.onStart()
         com.diriktv.sidekick.data.Follows.liveListeners += liveListener
         com.diriktv.sidekick.data.Follows.sessionListeners += sessionListener
+        com.diriktv.sidekick.data.Drops.listeners += dropsListener
         com.diriktv.sidekick.data.Network.onReconnected += reconnected
         showLiveCount()
+        showDropsBadge()
+        if (com.diriktv.sidekick.data.Follows.signedIn && !com.diriktv.sidekick.data.Follows.sessionExpired) {
+            lifecycleScope.launch { runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 120_000L) } }
+        }
         content.post(liveTick)
         content.post(clockTick)
         showAccount()
@@ -318,6 +342,7 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         com.diriktv.sidekick.data.Follows.liveListeners -= liveListener
         com.diriktv.sidekick.data.Follows.sessionListeners -= sessionListener
+        com.diriktv.sidekick.data.Drops.listeners -= dropsListener
         com.diriktv.sidekick.data.Network.onReconnected -= reconnected
         content.removeCallbacks(liveTick)
         content.removeCallbacks(clockTick)
@@ -327,10 +352,11 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         checkForUpdateOnOpen()
-        // Favorites may have changed in the player or channel screen.
+        // Favorites or drops may have changed in the player or channel screen.
         if (active == 1) pages[1]?.onShown()
         if (active == 0) pages[0]?.onShown()
         if (active == 4) pages[4]?.onShown()
+        if (active == 5) pages[5]?.onShown()
     }
 
     private fun handleBack() {

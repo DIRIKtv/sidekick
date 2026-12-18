@@ -70,6 +70,10 @@ class PlayerActivity : FragmentActivity() {
         private const val LIVE_PAUSE_LIMIT_MS = 25_000L
         /** Live playback buffering this long with no error is treated as stuck and reloaded. */
         private const val STALL_MS = 15_000L
+        /** Cooldown between automatic low-latency catch-ups so a slow network doesn't loop. */
+        private const val DRIFT_CATCHUP_COOLDOWN_MS = 15_000L
+        /** How often live playback checks Kick Drops progress and auto-claims finished rewards. */
+        private const val DROPS_CHECK_MS = 180_000L
 
         /** The player on screen or in picture-in-picture; opening another one replaces it. */
         private var current: WeakReference<PlayerActivity>? = null
@@ -98,6 +102,7 @@ class PlayerActivity : FragmentActivity() {
     internal lateinit var menu: PlayerMenu
     internal lateinit var leveler: LoudnessLeveler
     internal val sleepTimer = SleepTimer(onWarn = { onSleepWarning() }, onExpire = { onSleepTimer() })
+    internal val watchTracker = com.diriktv.sidekick.data.WatchTracker()
 
     private lateinit var root: View
     private lateinit var playerView: PlayerView
@@ -138,6 +143,7 @@ class PlayerActivity : FragmentActivity() {
     private var stoppedLive = false
     private var lastChannelRefresh = 0L
     private var lastPositionSave = 0L
+    private var lastDropsCheck = 0L
 
     internal val canPip by lazy {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -161,6 +167,12 @@ class PlayerActivity : FragmentActivity() {
     private var decoderStepDowns = 0
     /** When live playback started buffering without an error (0 when it isn't). */
     private var stalledSince = 0L
+    /** True while the viewer intentionally stepped back (or paused and resumed) inside the live window. */
+    private var userRewoundLive = false
+    /** Last time low-latency auto-catch-up snapped back to the live edge. */
+    private var lastDriftCatchUpAt = 0L
+    /** Reused Timeline.Window for checking HlsMediaSource's live target offset. */
+    private val timelineWindow = androidx.media3.common.Timeline.Window()
     /** The connection came back while playback had failed: try again straight away. */
     private val reconnected: () -> Unit = {
         if (!isFinishing && errorView.visibility == View.VISIBLE && retryAfterReconnect) {
@@ -301,6 +313,7 @@ class PlayerActivity : FragmentActivity() {
         liveRail?.hide()
         captions.reset()
         lastRaid = null
+        watchTracker.stop()
         chat.reset()
         channel = null
         dvrSource = null
@@ -374,6 +387,7 @@ class PlayerActivity : FragmentActivity() {
         raidJump = null
         stalledSince = 0
         com.diriktv.sidekick.data.Network.onReconnected -= reconnected
+        watchTracker.stop()
         if (mode != Mode.VOD) chat.disconnect()
         if (endCard.showing) endCard.onKey()
     }
@@ -383,6 +397,7 @@ class PlayerActivity : FragmentActivity() {
         if (current?.get() === this) current = null
         ui.removeCallbacksAndMessages(null)
         sleepTimer.cancel()
+        watchTracker.stop()
         chat.close()
         chat.adapter.stopAnimations()
         session?.release()
@@ -514,13 +529,16 @@ class PlayerActivity : FragmentActivity() {
 
     private fun initPlayer() {
         // OK on a live preview passes its player over, still playing: no reload, just unmute.
-        val handoff = FocusPreview.take(intent.getStringExtra(EXTRA_SLUG).takeIf { intent.getStringExtra(EXTRA_VOD_URL) == null })
+        val handoff = FocusPreview.take(
+            intent.getStringExtra(EXTRA_SLUG).takeIf { intent.getStringExtra(EXTRA_VOD_URL) == null },
+            lowLatency = prefs.lowLatency,
+        )
         if (handoff != null) {
             adopted = true
             leveler = handoff.leveler.also { it.enabled = prefs.loudnessEq }
             player = handoff.player
-            // From a muted preview to the real thing: the full buffer, and audio focus.
-            PlayerFactory.promote(player)
+            // From a muted preview to the real thing: the right buffer for the latency mode, and audio focus.
+            PlayerFactory.promote(player, lowLatency = prefs.lowLatency)
             player.volume = 1f
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE).build()
@@ -553,6 +571,7 @@ class PlayerActivity : FragmentActivity() {
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && !playWhenReady && !inPip) {
                     controls.flashOsd("Paused: another app is playing sound", R.drawable.ic_pause, 3000)
                 }
+                syncWatchTracker()
                 updatePip()
             }
 
@@ -641,6 +660,10 @@ class PlayerActivity : FragmentActivity() {
             }
             streamStartMs = Fmt.parseUtc(c.liveStartTime) ?: 0L
             playLive(c.playbackUrl)
+            syncWatchTracker()
+            if (Follows.signedIn && !Follows.sessionExpired) {
+                lifecycleScope.launch { runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 120_000L) } }
+            }
             prefs.recordHistory(
                 HistoryEntry(HistoryEntry.LIVE, c.slug, c.username, c.avatar, c.liveTitle.orEmpty(), null, category = c.liveCategory)
             )
@@ -651,8 +674,10 @@ class PlayerActivity : FragmentActivity() {
     private fun playLive(url: String) {
         mode = Mode.LIVE
         livePausedAt = 0
+        userRewoundLive = false
+        PlayerFactory.setLowLatency(player, prefs.lowLatency)
         if (adopted) {
-            // Already playing (from the Home preview): carry on.
+            // Already playing (from the Home preview, with the matching latency mode): carry on.
             adopted = false
             buffering.setVisible(player.playbackState == Player.STATE_BUFFERING)
             menu.applyQualityPreference()
@@ -667,6 +692,21 @@ class PlayerActivity : FragmentActivity() {
         player.prepare()
         player.play()
         updateModeUi()
+    }
+
+    /** Toggles Low latency from the player menu and applies it straight away on live playback. */
+    internal fun toggleLowLatency() {
+        prefs.lowLatency = !prefs.lowLatency
+        controls.flashOsd(if (prefs.lowLatency) "Low latency on" else "Low latency off", R.drawable.ic_bolt)
+        if (mode == Mode.LIVE) {
+            val url = channel?.playbackUrl
+            if (url != null) {
+                adopted = false
+                playLive(url)
+            } else {
+                startLive()
+            }
+        }
     }
 
     /** Play the recording of the current broadcast from [positionMs] after stream start. */
@@ -686,6 +726,8 @@ class PlayerActivity : FragmentActivity() {
             dvrSource = src
             mode = Mode.DVR
             livePausedAt = 0
+            userRewoundLive = false
+            PlayerFactory.setLowLatency(player, false)
             player.setMediaItem(PlayerFactory.item(src, metadata = metadata()), positionMs)
             player.prepare()
             player.play()
@@ -696,9 +738,16 @@ class PlayerActivity : FragmentActivity() {
 
     internal fun goLive() {
         if (mode == Mode.VOD) return
+        userRewoundLive = false
         if (mode == Mode.LIVE) {
-            player.seekToDefaultPosition()
-            player.play()
+            val url = channel?.playbackUrl
+            if (prefs.lowLatency && url != null && currentSourceTargetOffsetMs().let { it != C.TIME_UNSET && it > PlayerFactory.LOW_LATENCY_MAX_OFFSET_MS + 2_000L }) {
+                adopted = false
+                playLive(url)
+            } else {
+                player.seekToDefaultPosition()
+                player.play()
+            }
             controls.flashOsd("Live", R.drawable.ic_skip_live)
             return
         }
@@ -708,6 +757,7 @@ class PlayerActivity : FragmentActivity() {
 
     private fun playVod() {
         val url = vodUrl ?: return
+        PlayerFactory.setLowLatency(player, false)
         val resume = vodUuid?.let { prefs.vodPosition(it) } ?: 0L
         player.setMediaItem(PlayerFactory.item(url, metadata = metadata()), resume)
         player.prepare()
@@ -748,6 +798,7 @@ class PlayerActivity : FragmentActivity() {
                 }
             }
             if (connectChat && c.isLive) chat.connect(c)
+            syncWatchTracker()
             if (!c.isLive && mode == Mode.LIVE && !player.isPlaying) showEnded(ended = true)
         }
     }
@@ -855,6 +906,7 @@ class PlayerActivity : FragmentActivity() {
                 // The live window is short; continue from the recording instead of skipping ahead.
                 playDvr(livePausedPos, announce = true)
             } else {
+                if (mode == Mode.LIVE && pausedFor > 3_000) userRewoundLive = true
                 player.play()
             }
             livePausedAt = 0
@@ -871,7 +923,7 @@ class PlayerActivity : FragmentActivity() {
 
     internal fun seekStep() = prefs.seekStepSeconds * 1000L
 
-    private fun liveDurationMs() = if (streamStartMs > 0) System.currentTimeMillis() - streamStartMs else 0L
+    private fun liveDurationMs() = if (streamStartMs > 0) (KickApi.serverNowMs() - streamStartMs).coerceAtLeast(0L) else 0L
 
     /** Current position on the visible timeline (for live: time since the stream started). */
     internal fun timelinePos(): Long = when (mode) {
@@ -935,11 +987,13 @@ class PlayerActivity : FragmentActivity() {
                 }
                 val max = timelineMax()
                 if (max - target < 3_000) {
+                    userRewoundLive = false
                     player.seekToDefaultPosition()
                     return
                 }
                 val windowStart = timelinePos() - player.currentPosition
                 if (target >= windowStart + 2_000) {
+                    userRewoundLive = true
                     player.seekTo(target - windowStart)
                 } else {
                     playDvr(target)
@@ -1055,6 +1109,7 @@ class PlayerActivity : FragmentActivity() {
      * what's up next; in picture-in-picture there's no room, so just the note.
      */
     private fun showEnded(ended: Boolean) {
+        watchTracker.stop()
         controls.hide()
         liveRail?.hide()
         // The sleep timer was waiting for this.
@@ -1181,6 +1236,7 @@ class PlayerActivity : FragmentActivity() {
         saveVodPosition()
         player.pause()
         if (mode == Mode.LIVE) player.stop()
+        watchTracker.stop()
         menu.dismiss()
         root.keepScreenOn = false
         showError("Still watching?", "The sleep timer stopped playback.", R.drawable.ic_timer,
@@ -1197,6 +1253,16 @@ class PlayerActivity : FragmentActivity() {
         if (mode == Mode.LIVE && speed != 1f) setSpeed(1f)
         controls.updateMode()
         chat.applyLayout()
+        syncWatchTracker()
+    }
+
+    /** Starts or stops Kick viewer watch-time tracking (for Drops & Rewards) based on playback state. */
+    internal fun syncWatchTracker() {
+        val c = channel
+        val want = mode == Mode.LIVE && c != null && c.isLive &&
+            player.playWhenReady && !stoppedLive && !isFinishing &&
+            prefs.dropsAutoTrack && Follows.signedIn && !Follows.sessionExpired
+        if (want) watchTracker.start(lifecycleScope, c) else watchTracker.stop()
     }
 
     private fun tick() {
@@ -1204,6 +1270,8 @@ class PlayerActivity : FragmentActivity() {
         if (stats.visibility == View.VISIBLE) updateStats()
         val now = System.currentTimeMillis()
         checkStall(now)
+        checkLiveDrift(now)
+        checkDrops(now)
         if (mode != Mode.VOD && now - lastChannelRefresh > 60_000 && !isFinishing) {
             lastChannelRefresh = now
             loadChannel(connectChat = true)
@@ -1212,6 +1280,32 @@ class PlayerActivity : FragmentActivity() {
         if (mode == Mode.VOD && now - lastPositionSave > 10_000) {
             lastPositionSave = now
             saveVodPosition()
+        }
+    }
+
+    /** Periodically refreshes Kick Drops progress while watching live and auto-claims finished drops. */
+    private fun checkDrops(now: Long) {
+        if (mode != Mode.LIVE || !player.isPlaying || isFinishing || !prefs.dropsAutoTrack ||
+            !Follows.signedIn || Follows.sessionExpired
+        ) return
+        if (lastDropsCheck == 0L) {
+            lastDropsCheck = now
+            return
+        }
+        if (now - lastDropsCheck < DROPS_CHECK_MS) return
+        lastDropsCheck = now
+        lifecycleScope.launch {
+            val res = com.diriktv.sidekick.data.Drops.checkAndAutoClaim(this@PlayerActivity)
+            when {
+                res.claimed.isNotEmpty() -> {
+                    val label = if (res.claimed.size == 1) "Drop claimed: ${res.claimed.first().name}"
+                    else "${res.claimed.size} drops claimed"
+                    controls.flashOsd(label, R.drawable.ic_gift, 3500)
+                }
+                res.newlyReady.isNotEmpty() -> {
+                    controls.flashOsd("Drop ready: ${res.newlyReady.first().name} • ☰ → Drops", R.drawable.ic_gift, 3500)
+                }
+            }
         }
     }
 
@@ -1234,6 +1328,45 @@ class PlayerActivity : FragmentActivity() {
         startLive()
     }
 
+    private fun currentSourceTargetOffsetMs(): Long {
+        val tl = player.currentTimeline
+        val idx = player.currentMediaItemIndex
+        if (tl.isEmpty || idx !in 0 until tl.windowCount) return C.TIME_UNSET
+        return tl.getWindow(idx, timelineWindow).liveConfiguration?.targetOffsetMs ?: C.TIME_UNSET
+    }
+
+    /**
+     * In low-latency mode, a temporary network stall or HlsMediaSource target ratchet can leave
+     * playback tens of seconds behind live. Snap back to live (or reload the live source if the
+     * drift is huge or the source's target offset ratcheted upward), unless the viewer intentionally
+     * rewound.
+     */
+    private fun checkLiveDrift(now: Long) {
+        if (mode != Mode.LIVE || !player.isPlaying || pendingSeek != null ||
+            errorView.visibility == View.VISIBLE || endCard.showing || liveLoad?.isActive == true
+        ) return
+        val off = player.currentLiveOffset
+        if (off != C.TIME_UNSET && off < 8_000L) userRewoundLive = false
+        if (now - lastDriftCatchUpAt < DRIFT_CATCHUP_COOLDOWN_MS) return
+        when (PlayerFactory.driftAction(off, currentSourceTargetOffsetMs(), prefs.lowLatency, userRewoundLive)) {
+            PlayerFactory.DriftAction.NONE -> Unit
+            PlayerFactory.DriftAction.SEEK_LIVE -> {
+                lastDriftCatchUpAt = now
+                player.seekToDefaultPosition()
+            }
+            PlayerFactory.DriftAction.RELOAD_LIVE -> {
+                lastDriftCatchUpAt = now
+                val url = channel?.playbackUrl
+                if (url != null) {
+                    adopted = false
+                    playLive(url)
+                } else {
+                    player.seekToDefaultPosition()
+                }
+            }
+        }
+    }
+
     private fun updateStats() {
         val f = player.videoFormat
         val bw = SidekickApp.bandwidthMeter(this).bitrateEstimate
@@ -1249,7 +1382,8 @@ class PlayerActivity : FragmentActivity() {
             "Leveling   ${if (leveler.enabled) String.format(Locale.US, "%+.1f dB", leveler.currentGainDb) else "off"}",
         )
         if (mode == Mode.LIVE && player.currentLiveOffset != C.TIME_UNSET) {
-            lines.add(5, "Latency    ${String.format(Locale.US, "%.1f s", player.currentLiveOffset / 1000f)}")
+            lines.add(5, "Latency    ${String.format(Locale.US, "%.1f s", player.currentLiveOffset / 1000f)}" +
+                if (prefs.lowLatency) " (low)" else "")
         }
         stats.text = lines.joinToString("\n")
     }

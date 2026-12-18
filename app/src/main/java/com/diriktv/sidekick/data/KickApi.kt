@@ -49,6 +49,9 @@ object KickApi {
     const val DEFAULT_PUSHER_KEY = "34bf7a0ff419a2a775b9"
     const val DEFAULT_PUSHER_CLUSTER = "us2"
 
+    /** Kick web client identifier sent to the drops and viewer-tracking endpoints. */
+    const val WEB_CLIENT_TOKEN = "e1393935a959b4020a4491574f6490129f678acdaa92760471263db43487f823"
+
     /** Set when signed in; added to kick.com API calls. */
     @Volatile var authToken: String? = null
 
@@ -73,8 +76,31 @@ object KickApi {
     /** After a 429, every API call waits until this time. */
     @Volatile private var coolDownUntil = 0L
 
+    /**
+     * `deviceNowMs - serverNowMs` whenever Kick's HTTP Date header differs from the TV's wall
+     * clock by more than 3 seconds (0 when the TV's clock is already in sync).
+     */
+    @Volatile var serverClockSkewMs: Long = 0L
+        private set
+
+    /**
+     * Computes `deviceUnixMs - serverUnixMs` when the local wall clock is skewed from Kick's
+     * server clock by more than 3 seconds (common on TV boxes with drifted RTCs), else 0.
+     */
+    internal fun computeClockSkew(serverUnixMs: Long, deviceUnixMs: Long): Long =
+        (deviceUnixMs - serverUnixMs).takeIf { kotlin.math.abs(it) > 3_000L } ?: 0L
+
+    /** Current UTC time in ms, corrected against Kick's clock when the TV's clock is skewed. */
+    fun serverNowMs(): Long = System.currentTimeMillis() - serverClockSkewMs
+
+    private fun updateServerClock(resp: Response) {
+        val serverMs = resp.headers.getDate("Date")?.time ?: return
+        serverClockSkewMs = computeClockSkew(serverMs, System.currentTimeMillis())
+    }
+
     private fun isApi(url: HttpUrl) =
-        (url.host == "kick.com" || url.host.endsWith(".kick.com")) && url.encodedPath.startsWith("/api/")
+        (url.host == "kick.com" || url.host.endsWith(".kick.com")) &&
+            (url.encodedPath.startsWith("/api/") || url.encodedPath.startsWith("/viewer/"))
 
     /**
      * Calls that act for the signed-in account. Everything else goes out without the token, so
@@ -83,7 +109,15 @@ object KickApi {
     private fun needsAuth(url: HttpUrl): Boolean {
         val path = url.encodedPath
         return path.startsWith("/api/v2/channels/followed") || path.endsWith("/follow") || path == "/api/v1/user" ||
-            path.startsWith("/api/v2/messages/send/") || path.endsWith("/polls/vote") || path.endsWith("/predictions/vote")
+            path.startsWith("/api/v2/messages/send/") || path.endsWith("/polls/vote") || path.endsWith("/predictions/vote") ||
+            path.startsWith("/api/v1/drops/progress") || path == "/api/v1/drops/claim" ||
+            path == "/viewer/v1/token"
+    }
+
+    /** Kick's drops and viewer-token endpoints also expect web origin and client-token headers. */
+    private fun needsWebClientHeaders(url: HttpUrl): Boolean {
+        val path = url.encodedPath
+        return path.startsWith("/api/v1/drops/") || path == "/viewer/v1/token"
     }
 
     val http: OkHttpClient = OkHttpClient.Builder()
@@ -97,12 +131,18 @@ object KickApi {
             val b = req.newBuilder().header("User-Agent", userAgent)
             if (!isApi(req.url)) return@addInterceptor chain.proceed(b.build())
             if (req.header("Accept") == null) b.header("Accept", "application/json")
+            if (needsWebClientHeaders(req.url)) {
+                if (req.header("X-Client-Token") == null) b.header("X-Client-Token", WEB_CLIENT_TOKEN)
+                if (req.header("Origin") == null) b.header("Origin", "https://kick.com")
+                if (req.header("Referer") == null) b.header("Referer", "https://kick.com/")
+            }
             // Only the saved session counts: sign-in checks a fresh token with its own header.
             val auth = needsAuth(req.url) && req.header("Authorization") == null
             if (auth) sessionLoaded.await(5, TimeUnit.SECONDS)
             val sentToken = if (auth) authToken else null
             sentToken?.let { b.header("Authorization", "Bearer $it") }
             val resp = throttled(chain, b.build())
+            updateServerClock(resp)
             if (resp.code == 401 && sentToken != null && sentToken == authToken) onSessionRejected?.invoke()
             resp
         }
@@ -509,6 +549,85 @@ object KickApi {
     } catch (e: Exception) {
         DEFAULT_PUSHER_KEY to DEFAULT_PUSHER_CLUSTER
     }
+
+    /** Active and recent Kick Drops campaigns (public). */
+    suspend fun dropCampaigns(): List<DropCampaign> =
+        KickParse.dropCampaigns(get("https://web.kick.com/api/v1/drops/campaigns"))
+
+    /** Raw progress payload for the signed-in account's drops (`GET /api/v1/drops/progress`). */
+    suspend fun dropProgressJson(): String =
+        get("https://web.kick.com/api/v1/drops/progress")
+
+    /** Live channels currently eligible for [campaignId]. */
+    suspend fun dropLivestreams(campaignId: String, language: String = "en"): List<LiveStream> {
+        val url = "https://web.kick.com/api/v1/drops/campaigns/$campaignId/livestreams".toHttpUrl().newBuilder()
+            .addQueryParameter("lang_code", language)
+            .build().toString()
+        return KickParse.dropLivestreams(get(url))
+    }
+
+    /**
+     * Claims [rewardId] in [campaignId] for the signed-in account.
+     * Returns null on success, or a plain-English reason why Kick didn't accept it.
+     */
+    suspend fun claimDrop(campaignId: String, rewardId: String): String? = withContext(Dispatchers.IO) {
+        val body = JSONObject()
+            .put("reward_id", rewardId)
+            .put("campaign_id", campaignId)
+            .toString()
+            .toRequestBody("application/json".toMediaType())
+        val req = Request.Builder().url("https://web.kick.com/api/v1/drops/claim").post(body).build()
+        runCatching {
+            http.newCall(req).execute().use { resp ->
+                val raw = resp.body.string()
+                if (resp.isSuccessful) return@use null
+                val msg = runCatching {
+                    val o = JSONObject(raw)
+                    o.optStringOrNull("message")
+                        ?: o.optJSONObject("data")?.optStringOrNull("message")
+                        ?: o.optJSONObject("error")?.optStringOrNull("message")
+                }.getOrNull()
+                when {
+                    resp.code == 401 -> "Your Kick sign-in has expired. Sign in again under Settings → Account."
+                    resp.code == 400 -> msg ?: "Couldn't claim this drop yet. You may need to link your game account on kick.com/drops."
+                    resp.code == 403 -> "Sign in to your Kick account to claim drops."
+                    resp.code == 429 -> "Too many tries. Wait a moment."
+                    msg != null -> msg
+                    else -> "Kick couldn't claim this drop right now. Try again in a moment."
+                }
+            }
+        }.getOrElse { "Couldn't reach Kick. Check your internet connection." }
+    }
+
+    /** Short-lived token for Kick's viewer tracking WebSocket (used to accumulate watch time for Drops). */
+    suspend fun viewerToken(): String {
+        val text = get("https://websockets.kick.com/viewer/v1/token")
+        return JSONObject(text).optJSONObject("data")?.optStringOrNull("token")
+            ?: throw KickException(KickException.Kind.OTHER, 0, "Missing viewer token")
+    }
+
+    @Volatile private var watchIntervalCached = 120_000L
+    @Volatile private var watchIntervalAt = 0L
+
+    /** Watch-event cadence from Kick's global settings (cached 10 minutes; 120s fallback). */
+    suspend fun watchEventIntervalMs(): Long {
+        val now = System.currentTimeMillis()
+        if (watchIntervalAt > 0 && now - watchIntervalAt < 10 * 60_000L) return watchIntervalCached
+        val ms = runCatching { KickParse.watchEventIntervalMs(get("https://kick.com/api/internal/settings/global")) }
+            .getOrDefault(120_000L)
+        watchIntervalCached = ms
+        watchIntervalAt = now
+        return ms
+    }
+
+    /** Best-effort lookup of the live broadcast's `vod_id` (sent alongside watch events when present). */
+    suspend fun channelVodId(slug: String): String? = runCatching {
+        val req = Request.Builder()
+            .url("https://kick.com/api/v2/channels/${path(slug)}/info")
+            .header("Cache-Control", "no-store")
+            .build()
+        JSONObject(fetch(req)).optJSONObject("livestream")?.optStringOrNull("vod_id")
+    }.getOrNull()
 }
 
 fun JSONObject.optStringOrNull(key: String): String? =

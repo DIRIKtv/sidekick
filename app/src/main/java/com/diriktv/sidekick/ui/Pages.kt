@@ -504,7 +504,7 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     companion object {
         /** The section shown last, so returning to Settings (or a font change restarting it) lands there again. */
         private var lastSection = 0
-        private val START_PAGES = listOf("Home", "Following", "Browse", "Search")
+        private val START_PAGES = listOf("Home", "Following", "Browse", "Search", "Drops")
         private val CARD_SIZES = listOf("Small", "Medium", "Large")
         private val RAID_MODES = listOf("ask" to "Ask", "auto" to "Go automatically", "off" to "Ignore")
         private val PREVIEW_DELAYS = listOf(0, 1, 2, 3)
@@ -586,14 +586,22 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
                     summary = {
                         when {
                             Follows.sessionExpired -> "Your Kick sign-in has expired • select to sign in again"
-                            Follows.signedIn -> "Signed in to Kick • your followed channels show up in Following and on Home"
-                            else -> "Bring your followed channels to the TV"
+                            Follows.signedIn -> "Signed in to Kick • follows, chat and Kick Drops are linked to your account"
+                            else -> "Bring your followed channels and earn Kick Drops watch time on the TV"
                         }
                     },
                     icon = R.drawable.ic_account,
                     value = { null },
                     avatar = { if (Follows.signedIn) prefs.accountAvatar else null },
                 ) { accountMenu() },
+                Setting("Track drops watch time", { "Automatically count live watch minutes and hours toward Kick Drops & Rewards" }, R.drawable.ic_gift,
+                    { onOff(prefs.dropsAutoTrack) }, toggle = { prefs.dropsAutoTrack }) {
+                    prefs.dropsAutoTrack = !prefs.dropsAutoTrack
+                },
+                Setting("Auto-claim drops", { "Claim completed Kick Drops automatically while watching" }, R.drawable.ic_check,
+                    { onOff(prefs.dropsAutoClaim) }, toggle = { prefs.dropsAutoClaim }) {
+                    prefs.dropsAutoClaim = !prefs.dropsAutoClaim
+                },
             )
         },
         Section("Playback", R.drawable.ic_playback) {

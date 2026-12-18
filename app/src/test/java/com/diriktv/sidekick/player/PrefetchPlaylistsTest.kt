@@ -1,8 +1,11 @@
 package com.diriktv.sidekick.player
 
+import androidx.media3.common.C
+import com.diriktv.sidekick.data.KickApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrefetchPlaylistsTest {
@@ -23,20 +26,103 @@ class PrefetchPlaylistsTest {
     """.trimIndent()
 
     @Test
-    fun prefetchHintsBecomeSegments() {
+    fun prefetchHintsBecomeSegmentsAndTargetDurationMatchesCadence() {
         val out = PrefetchPlaylists.rewrite(live).lines()
         assertFalse(out.any { it.startsWith("#EXT-X-PREFETCH") })
+        // IVS declares TARGETDURATION:6 even though segments are 2s; trim to 2s so reloads don't stall.
+        assertTrue(out.contains("#EXT-X-TARGETDURATION:2"))
         val c = out.indexOf("https://example.live-video.net/v1/segment/c.ts")
         val d = out.indexOf("https://example.live-video.net/v1/segment/d.ts")
-        // Each takes the length of the last finished segment.
         assertEquals("#EXTINF:1.968,live", out[c - 1])
         assertEquals("#EXTINF:1.968,live", out[d - 1])
         assertEquals(4, out.count { it.startsWith("#EXTINF") })
     }
 
     @Test
-    fun playlistsWithoutHintsAreUntouched() {
-        val vod = "#EXTM3U\n#EXTINF:4.0,\nseg1.ts\n#EXT-X-ENDLIST\n"
+    fun outlierLastSegmentDoesNotInflatePrefetchDuration() {
+        val withOutlier = """
+            #EXTM3U
+            #EXT-X-VERSION:3
+            #EXT-X-TARGETDURATION:6
+            #EXTINF:2.000,live
+            s1.ts
+            #EXTINF:2.000,live
+            s2.ts
+            #EXTINF:2.885,live
+            s3.ts
+            #EXT-X-PREFETCH:p1.ts
+            #EXT-X-PREFETCH:p2.ts
+        """.trimIndent()
+        val out = PrefetchPlaylists.rewrite(withOutlier).lines()
+        assertTrue(out.contains("#EXT-X-TARGETDURATION:2"))
+        val p1 = out.indexOf("p1.ts")
+        assertEquals("#EXTINF:2.000,live", out[p1 - 1])
+    }
+
+    @Test
+    fun clockSkewShiftsProgramDateTimeInBothDirections() {
+        // TV clock 90 seconds fast (+90_000ms) -> playlist timestamps shift +90s to match TV clock.
+        val fast = PrefetchPlaylists.rewrite(live, clockSkewMs = 90_000L).lines()
+        assertTrue(fast.contains("#EXT-X-PROGRAM-DATE-TIME:2026-11-12T15:27:17.234Z"))
+
+        // TV clock 75 seconds slow (-75_000ms) -> playlist timestamps shift -75s.
+        val slow = PrefetchPlaylists.rewrite(live, clockSkewMs = -75_000L).lines()
+        assertTrue(slow.contains("#EXT-X-PROGRAM-DATE-TIME:2026-11-12T15:24:32.234Z"))
+
+        // Normal-latency mode still applies clock skew without rewriting prefetch or target duration.
+        val normal = PrefetchPlaylists.rewrite(live, clockSkewMs = 60_000L, lowLatency = false).lines()
+        assertTrue(normal.contains("#EXT-X-TARGETDURATION:6"))
+        assertTrue(normal.any { it.startsWith("#EXT-X-PREFETCH:") })
+        assertTrue(normal.contains("#EXT-X-PROGRAM-DATE-TIME:2026-11-12T15:26:47.234Z"))
+    }
+
+    @Test
+    fun vodPlaylistsAreUntouched() {
+        val vod = "#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:4.0,\nseg1.ts\n#EXT-X-ENDLIST\n"
         assertSame(vod, PrefetchPlaylists.rewrite(vod))
+        assertSame(vod, PrefetchPlaylists.rewrite(vod, clockSkewMs = 60_000L))
+    }
+
+    @Test
+    fun liveConfigCapsMaxOffsetForBothModes() {
+        val low = PlayerFactory.liveConfig(lowLatency = true)
+        assertEquals(PlayerFactory.LOW_LATENCY_TARGET_MS, low.targetOffsetMs)
+        assertEquals(PlayerFactory.LOW_LATENCY_MIN_OFFSET_MS, low.minOffsetMs)
+        assertEquals(PlayerFactory.LOW_LATENCY_MAX_OFFSET_MS, low.maxOffsetMs)
+        assertTrue(low.maxOffsetMs in 1L..10_000L)
+        assertTrue(low.maxPlaybackSpeed >= 1.08f)
+
+        val normal = PlayerFactory.liveConfig(lowLatency = false)
+        assertTrue(normal.maxOffsetMs != C.TIME_UNSET && normal.maxOffsetMs <= 25_000L)
+    }
+
+    @Test
+    fun driftActionRecoversStalledLowLatencyStreamsWithoutInterruptingManualRewind() {
+        // Normal low-latency offset -> no jump.
+        assertEquals(PlayerFactory.DriftAction.NONE,
+            PlayerFactory.driftAction(4_000L, 3_000L, lowLatency = true, userRewound = false))
+        // Moderate drift (15s) with healthy target -> seek to live edge.
+        assertEquals(PlayerFactory.DriftAction.SEEK_LIVE,
+            PlayerFactory.driftAction(15_000L, 3_000L, lowLatency = true, userRewound = false))
+        // Moderate drift with ratcheted HlsMediaSource target (14s) -> reload source fresh.
+        assertEquals(PlayerFactory.DriftAction.RELOAD_LIVE,
+            PlayerFactory.driftAction(15_000L, 14_000L, lowLatency = true, userRewound = false))
+        // Huge drift (over a minute behind) -> reload source fresh.
+        assertEquals(PlayerFactory.DriftAction.RELOAD_LIVE,
+            PlayerFactory.driftAction(70_000L, 3_000L, lowLatency = true, userRewound = false))
+        // User intentionally rewound or low-latency is off -> never jump.
+        assertEquals(PlayerFactory.DriftAction.NONE,
+            PlayerFactory.driftAction(70_000L, 3_000L, lowLatency = true, userRewound = true))
+        assertEquals(PlayerFactory.DriftAction.NONE,
+            PlayerFactory.driftAction(70_000L, 3_000L, lowLatency = false, userRewound = false))
+    }
+
+    @Test
+    fun clockSkewThresholdIgnoresSmallJitterAndCatchesLargeDrift() {
+        val server = 1_797_635_800_000L
+        assertEquals(0L, KickApi.computeClockSkew(server, server + 1_500L))
+        assertEquals(0L, KickApi.computeClockSkew(server, server - 2_900L))
+        assertEquals(75_000L, KickApi.computeClockSkew(server, server + 75_000L))
+        assertEquals(-90_000L, KickApi.computeClockSkew(server, server - 90_000L))
     }
 }

@@ -43,6 +43,7 @@
                 <TextView android:id="@+id/navFollowing" style="@style/NavItem" android:background="@null" android:drawableStart="@drawable/ic_heart" android:text="Following" />
                 <TextView android:id="@+id/navBrowse" style="@style/NavItem" android:background="@null" android:drawableStart="@drawable/ic_grid" android:text="Browse" />
                 <TextView android:id="@+id/navSearch" style="@style/NavItem" android:background="@null" android:drawableStart="@drawable/ic_search" android:text="Search" />
+                <TextView android:id="@+id/navDrops" style="@style/NavItem" android:background="@null" android:drawableStart="@drawable/ic_gift" android:text="Drops" />
                 <TextView android:id="@+id/navSettings" style="@style/NavItem" android:nextFocusDown="@+id/navAccount" android:background="@null" android:drawableStart="@drawable/ic_tune" android:text="Settings" />
             </LinearLayout>
         </FrameLayout>

@@ -1,0 +1,55 @@
+{
+ "data": [
+  {
+   "category": {
+    "id": "13155",
+    "name": "Grand Theft Auto VI (GTA)",
+    "slug": "grand-theft-auto-vi"
+   },
+   "channel": {
+    "id": "99376417",
+    "profile_pic": "https://files.kick.com/images/user/100597279/profile_image/conversion/cca986d0-994d-4e01-89de-eb8c6e9847b0-medium.webp",
+    "slug": "razzgo",
+    "username": "razzgo"
+   },
+   "id": "01a2876b-58e8-7faa-8fae-9bb4c55aba4a",
+   "is_mature": true,
+   "language": "en",
+   "show_view_count": true,
+   "start_time": "2026-12-18T04:31:29Z",
+   "tags": [],
+   "thumbnail": {
+    "src": "https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=720",
+    "srcset": "https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=1080 1920w, https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=720 1280w, https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=480 640w, https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=360 480w, https://web.kick.com/api/v1/channels/99376417/thumbnail.jpeg?height=160 284w"
+   },
+   "title": "\u2622\ufe0fDROPS ON\u2622\ufe0f| SECRETS AND EASTER EGGS | DLSS5 60fps GTA VI 24/7 MARATHON | !FISH !GAMBLE & BOSSFIGHTS | GRAND THEFT AUTO Cx",
+   "viewer_count": 4513
+  },
+  {
+   "category": {
+    "id": "13155",
+    "name": "Grand Theft Auto VI (GTA)",
+    "slug": "grand-theft-auto-vi"
+   },
+   "channel": {
+    "id": "988858",
+    "profile_pic": "https://files.kick.com/images/user/1032407/profile_image/conversion/c121e236-4547-4fab-bff1-75cd66c96261-medium.webp",
+    "slug": "oxfive",
+    "username": "OxFive"
+   },
+   "id": "01a28436-0b00-7760-b06a-326bc99c101d",
+   "is_mature": true,
+   "language": "en",
+   "show_view_count": true,
+   "start_time": "2026-12-17T13:34:24Z",
+   "tags": [],
+   "thumbnail": {
+    "src": "https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=720",
+    "srcset": "https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=1080 1920w, https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=720 1280w, https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=480 640w, https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=360 480w, https://web.kick.com/api/v1/channels/988858/thumbnail.jpeg?height=160 284w"
+   },
+   "title": "\ud83d\udca5[DROPS ON 24/7] LETS FUCKIN GO BABY!\ud83d\udca5",
+   "viewer_count": 1710
+  }
+ ],
+ "message": "Success"
+}

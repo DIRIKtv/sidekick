@@ -80,6 +80,7 @@ object Follows {
         KickApi.authToken = token
         sessionExpired = false
         mainHandler.post { sessionListeners.forEach { it() } }
+        Drops.invalidate()
         invalidate()
     }
 
@@ -95,6 +96,7 @@ object Follows {
         cached = emptyList()
         clearWebSession(context)
         mainHandler.post { sessionListeners.forEach { it() } }
+        Drops.invalidate()
         invalidate()
     }
 

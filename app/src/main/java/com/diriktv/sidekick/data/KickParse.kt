@@ -77,6 +77,9 @@ object KickParse {
             liveCategory = if (liveCats != null && liveCats.length() > 0) liveCats.getJSONObject(0).optStringOrNull("name") else null,
             liveStartTime = live?.optStringOrNull("start_time"),
             liveThumbnail = live?.optJSONObject("thumbnail")?.optStringOrNull("url"),
+            liveStreamId = live?.optInt("id") ?: 0,
+            liveCategoryId = if (liveCats != null && liveCats.length() > 0) liveCats.getJSONObject(0).optInt("id") else 0,
+            liveVodId = live?.optStringOrNull("vod_id"),
             subscriberBadges = o.optJSONArray("subscriber_badges")?.let { arr ->
                 (0 until arr.length()).mapNotNull { i ->
                     val b = arr.getJSONObject(i)
@@ -251,4 +254,197 @@ object KickParse {
     fun lastLive(videos: List<Video>): Long? = videos.mapNotNull { v ->
         Fmt.parseUtc(v.createdAt)?.let { it + (if (v.isLive) 0 else v.durationMs) }
     }.maxOrNull()
+
+    /** CDN base for Kick's relative drop reward image paths (`drops/reward-image/...`). */
+    const val DROPS_CDN = "https://ext.cdn.kick.com/"
+
+    /** Resolves a Kick drop image path (relative or absolute) to a full URL. */
+    fun dropImageUrl(raw: String?): String? {
+        val s = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return if (s.startsWith("http://", true) || s.startsWith("https://", true)) s
+        else DROPS_CDN + s.trimStart('/')
+    }
+
+    /** Caps a reward's raw `required_units` by the campaign window when Kick ships an oversized value. */
+    private fun cappedMinutes(units: Int, startsAt: String?, endsAt: String?): Int {
+        if (units <= 0) return 0
+        val start = Fmt.parseUtc(startsAt) ?: return units
+        val end = Fmt.parseUtc(endsAt) ?: return units
+        val window = ((end - start) / 60_000L).toInt()
+        return if (window > 0) minOf(units, window) else units
+    }
+
+    /** Parses `https://web.kick.com/api/v1/drops/campaigns`. */
+    fun dropCampaigns(text: String): List<DropCampaign> {
+        val root = JSONObject(text)
+        val arr = root.optJSONArray("data") ?: root.optJSONArray("campaigns") ?: JSONArray()
+        return (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.let { parseDropCampaign(it) }
+        }
+    }
+
+    private fun parseDropCampaign(o: JSONObject): DropCampaign? {
+        val id = o.optStringOrNull("id") ?: return null
+        val cat = o.optJSONObject("category")
+        val org = o.optJSONObject("organization")
+        val startsAt = o.optStringOrNull("starts_at")
+        val endsAt = o.optStringOrNull("ends_at")
+        val channelsArr = o.optJSONArray("channels")
+        val slugs = mutableListOf<String>()
+        if (channelsArr != null) {
+            for (j in 0 until channelsArr.length()) {
+                val ch = channelsArr.optJSONObject(j) ?: continue
+                val slug = ch.optStringOrNull("slug") ?: ch.optJSONObject("user")?.optStringOrNull("username")
+                if (!slug.isNullOrBlank()) slugs += slug.lowercase()
+            }
+        }
+        val rewardsArr = o.optJSONArray("rewards") ?: JSONArray()
+        val rewards = (0 until rewardsArr.length()).mapNotNull { j ->
+            val r = rewardsArr.optJSONObject(j) ?: return@mapNotNull null
+            val rid = r.optStringOrNull("id") ?: return@mapNotNull null
+            val reqRaw = r.optInt("required_units", r.optInt("required_minutes", 0))
+            val req = cappedMinutes(reqRaw, startsAt, endsAt)
+            val claimed = r.optBoolean("claimed") || r.optBoolean("is_claimed")
+            val frac = r.optDouble("progress", if (claimed) 1.0 else 0.0).takeIf { it.isFinite() } ?: 0.0
+            DropReward(
+                id = rid,
+                name = r.optStringOrNull("name")?.trim() ?: "Drop reward",
+                imageUrl = dropImageUrl(r.optStringOrNull("image_url")),
+                requiredMinutes = req,
+                watchedMinutes = if (claimed) req else kotlin.math.round(frac.coerceIn(0.0, 1.0) * req).toInt(),
+                progress = if (claimed) 1.0 else frac.coerceIn(0.0, 1.0),
+                claimed = claimed,
+                inAppType = r.optStringOrNull("in_app_reward_type")?.takeIf { it != "none" },
+            )
+        }.sortedBy { it.requiredMinutes }
+        return DropCampaign(
+            id = id,
+            name = o.optStringOrNull("name")?.trim() ?: "Kick Drops",
+            status = o.optString("status", "active"),
+            categoryId = cat?.optInt("id") ?: o.optInt("category_id"),
+            categoryName = cat?.optStringOrNull("name") ?: "Kick",
+            categorySlug = cat?.optStringOrNull("slug"),
+            categoryImage = dropImageUrl(cat?.optStringOrNull("banner_image_url") ?: cat?.optStringOrNull("image_url")),
+            organization = org?.optStringOrNull("name"),
+            organizationLogo = dropImageUrl(org?.optStringOrNull("logo_url")),
+            startsAt = startsAt,
+            endsAt = endsAt,
+            connectUrl = o.optStringOrNull("connect_url"),
+            url = o.optStringOrNull("url"),
+            channelSlugs = slugs.distinct(),
+            rewards = rewards,
+            progressMinutes = o.optDouble("progress_units", 0.0).takeIf { it.isFinite() }?.toInt()?.coerceAtLeast(0) ?: 0,
+            accountConnected = if (o.has("user_app_connected") && !o.isNull("user_app_connected")) o.optBoolean("user_app_connected") else null,
+        )
+    }
+
+    /**
+     * Merges the authenticated `https://web.kick.com/api/v1/drops/progress` payload onto [campaigns].
+     * Kick reports a cumulative watch-minute counter (`progress_units`) per campaign plus per-reward
+     * `progress` (0..1) and `claimed`. Any in-progress/claimed campaign not in [campaigns] is also kept.
+     */
+    fun mergeDropProgress(campaigns: List<DropCampaign>, progressJson: String): List<DropCampaign> {
+        val root = runCatching { JSONObject(progressJson) }.getOrNull() ?: return campaigns
+        val arr = root.optJSONArray("data") ?: root.optJSONArray("progress") ?: return campaigns
+        val byCampaign = LinkedHashMap<String, JSONObject>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val cid = o.optStringOrNull("id") ?: o.optStringOrNull("campaign_id") ?: continue
+            byCampaign[cid] = o
+        }
+        if (byCampaign.isEmpty()) return campaigns
+
+        val seen = HashSet<String>()
+        val merged = campaigns.map { c ->
+            seen += c.id
+            val p = byCampaign[c.id] ?: return@map c
+            applyProgress(c, p)
+        }.toMutableList()
+
+        // Include campaigns present only in /drops/progress (e.g. recently ended with unclaimed rewards).
+        for ((cid, p) in byCampaign) {
+            if (cid in seen) continue
+            parseDropCampaign(p)?.let { parsed -> merged += applyProgress(parsed, p) }
+        }
+        return merged
+    }
+
+    private fun applyProgress(c: DropCampaign, p: JSONObject): DropCampaign {
+        val hasUnits = p.has("progress_units") && !p.isNull("progress_units")
+        val campaignMins = if (hasUnits) {
+            p.optDouble("progress_units", 0.0).takeIf { it.isFinite() }?.toInt()?.coerceAtLeast(0) ?: 0
+        } else null
+        val pRewards = HashMap<String, JSONObject>()
+        p.optJSONArray("rewards")?.let { rArr ->
+            for (i in 0 until rArr.length()) {
+                val r = rArr.optJSONObject(i) ?: continue
+                val rid = r.optStringOrNull("id") ?: r.optStringOrNull("reward_id") ?: continue
+                pRewards[rid] = r
+            }
+        }
+        val updatedRewards = c.rewards.map { r ->
+            val pr = pRewards[r.id]
+            val claimed = r.claimed || (pr != null && (pr.optBoolean("claimed") || pr.optBoolean("is_claimed") ||
+                pr.optString("status").equals("claimed", true)))
+            val rawFrac = pr?.optDouble("progress", Double.NaN)?.takeIf { it.isFinite() }
+            val frac = when {
+                claimed -> 1.0
+                rawFrac != null -> (if (rawFrac > 1.0 && rawFrac <= 100.0) rawFrac / 100.0 else rawFrac).coerceIn(0.0, 1.0)
+                campaignMins != null && r.requiredMinutes > 0 -> (campaignMins.toDouble() / r.requiredMinutes).coerceIn(0.0, 1.0)
+                else -> r.progress
+            }
+            val watched = when {
+                claimed -> r.requiredMinutes
+                campaignMins != null && r.requiredMinutes > 0 -> minOf(campaignMins, r.requiredMinutes)
+                pr != null && pr.has("progress_units") && !pr.isNull("progress_units") ->
+                    pr.optDouble("progress_units", 0.0).toInt().coerceIn(0, r.requiredMinutes.coerceAtLeast(0))
+                r.requiredMinutes > 0 -> kotlin.math.round(frac * r.requiredMinutes).toInt().coerceIn(0, r.requiredMinutes)
+                else -> r.watchedMinutes
+            }
+            r.copy(watchedMinutes = watched, progress = frac, claimed = claimed)
+        }
+        val derivedMins = campaignMins ?: updatedRewards.maxOfOrNull { it.watchedMinutes } ?: c.progressMinutes
+        val connected = if (p.has("user_app_connected") && !p.isNull("user_app_connected")) {
+            p.optBoolean("user_app_connected")
+        } else c.accountConnected
+        val status = p.optStringOrNull("status")?.takeIf { it.equals("claimed", true) || c.status.isBlank() } ?: c.status
+        return c.copy(
+            status = status,
+            rewards = updatedRewards,
+            progressMinutes = derivedMins,
+            accountConnected = connected,
+            connectUrl = c.connectUrl ?: p.optStringOrNull("connect_url"),
+        )
+    }
+
+    /** Parses `https://web.kick.com/api/v1/drops/campaigns/<id>/livestreams`. */
+    fun dropLivestreams(text: String): List<LiveStream> {
+        val arr = JSONObject(text).optJSONArray("data") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val ch = o.optJSONObject("channel") ?: return@mapNotNull null
+            val slug = ch.optStringOrNull("slug") ?: return@mapNotNull null
+            LiveStream(
+                slug = slug,
+                username = ch.optStringOrNull("username") ?: slug,
+                title = o.optString("title"),
+                viewers = o.optInt("viewer_count"),
+                thumbnail = o.optJSONObject("thumbnail")?.optStringOrNull("src"),
+                avatar = ch.optStringOrNull("profile_pic"),
+                category = o.optJSONObject("category")?.optStringOrNull("name"),
+                language = o.optStringOrNull("language"),
+                startTime = o.optStringOrNull("start_time"),
+            )
+        }
+    }
+
+    /** Parses Kick's watch-event cadence from `/api/internal/settings/global` (default 120s, clamped 30..300s). */
+    fun watchEventIntervalMs(text: String): Long {
+        val sec = runCatching {
+            JSONObject(text).optJSONObject("events")
+                ?.optJSONObject("tracking.user.watch.livestream")
+                ?.optDouble("interval", Double.NaN)
+        }.getOrNull()?.takeIf { it.isFinite() && it > 0.0 } ?: return 120_000L
+        return kotlin.math.round(sec * 1000.0).toLong().coerceIn(30_000L, 300_000L)
+    }
 }

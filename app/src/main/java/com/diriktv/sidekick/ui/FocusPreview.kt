@@ -32,11 +32,12 @@ import kotlinx.coroutines.launch
 // or the screen pauses (stop()), so no screen outlives its visit through them.
 @android.annotation.SuppressLint("StaticFieldLeak")
 object FocusPreview {
-    /** A preview player passed to the full-screen player, with the leveler built into it. */
-    class Handoff(val player: ExoPlayer, val leveler: LoudnessLeveler, val slug: String)
+    /** A preview player passed to the full-screen player, with the leveler and latency mode it was built with. */
+    class Handoff(val player: ExoPlayer, val leveler: LoudnessLeveler, val slug: String, val lowLatency: Boolean)
 
     private var leveler: LoudnessLeveler? = null
     private var playingSlug: String? = null
+    private var playingLowLatency = false
     private var onPlaying: (() -> Unit)? = null
     private var handoff: Handoff? = null
 
@@ -112,13 +113,16 @@ object FocusPreview {
             val tv = TextureView(act).apply { alpha = 0f }
             // Above the thumbnail, under the LIVE and viewer badges.
             frame.addView(tv, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val lowLatency = Prefs(act).lowLatency
             surface = tv
             card = cardView
             playingSlug = slug
+            playingLowLatency = lowLatency
             onPlaying = playing
             p.setVideoTextureView(tv)
             p.addListener(firstFrame)
-            p.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency = false)))
+            PlayerFactory.setLowLatency(p, lowLatency)
+            p.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), lowLatency = lowLatency))
             p.prepare()
             p.play()
             act.lifecycle.addObserver(stopOnPause)
@@ -163,18 +167,19 @@ object FocusPreview {
         val lv = leveler ?: return null
         p.removeListener(firstFrame)
         handoff?.player?.release()
-        handoff = Handoff(p, lv, slug)
+        handoff = Handoff(p, lv, slug, playingLowLatency)
         player = null
         leveler = null
         playingSlug = null
+        playingLowLatency = false
         return surface?.takeIf { it.alpha > 0.5f } ?: card
     }
 
-    /** The handed-off player for [slug], if there is one; any other is released. */
-    fun take(slug: String?): Handoff? {
+    /** The handed-off player for [slug] (matching [lowLatency] if specified); any other is released. */
+    fun take(slug: String?, lowLatency: Boolean? = null): Handoff? {
         val h = handoff ?: return null
         handoff = null
-        if (h.slug == slug) return h
+        if (h.slug == slug && (lowLatency == null || h.lowLatency == lowLatency)) return h
         h.player.release()
         return null
     }

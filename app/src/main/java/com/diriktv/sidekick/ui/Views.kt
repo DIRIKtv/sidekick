@@ -409,10 +409,11 @@ class BadgedIcon(
     tf: android.graphics.Typeface,
     /** Just a small dot, no number. */
     private val dot: Boolean = false,
+    textColor: Int = 0xFFFFFFFF.toInt(),
 ) : android.graphics.drawable.Drawable() {
     private val bg = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = fill }
     private val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFFFFFF.toInt()
+        color = textColor
         typeface = tf
         textAlign = android.graphics.Paint.Align.CENTER
     }

@@ -25,6 +25,7 @@ object CacheCleaner {
             context.cacheDir.listFiles()?.forEach { f -> runCatching { if (f.isDirectory) f.deleteRecursively() else f.delete() } }
         }
         KickApi.clearCaches()
+        Drops.invalidate()
         SevenTv.clear()
     }
 }

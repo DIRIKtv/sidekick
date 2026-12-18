@@ -1,0 +1,184 @@
+{
+ "data": [
+  {
+   "category": {
+    "banner_image_url": "https://ext.cdn.kick.com/categories/banners/01a22ec6-9633-77cb-8f53-932e9a4bfb73.png",
+    "id": 13155,
+    "image_url": "https://files.kick.com/images/subcategories/13155/banner/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7",
+    "name": "Grand Theft Auto VI (GTA)",
+    "slug": "grand-theft-auto-vi"
+   },
+   "channels": [],
+   "connect_url": "",
+   "created_at": "2026-11-17T22:22:26.317468Z",
+   "ends_at": "2027-01-01T00:00:00Z",
+   "id": "01M7NSNCG7V3T2W54EHBWD1J3W",
+   "name": "Sunset Drop",
+   "organization": {
+    "email_notification": false,
+    "id": "01KMEZECC7J84MM299GH89Y8W4",
+    "logo_url": "https://ext.kick.com/drops/organization/kickdrops1.png",
+    "name": "KICK",
+    "restricted": false,
+    "url": "https://about.kick.com/"
+   },
+   "rewards": [
+    {
+     "category_id": 13155,
+     "id": "01M7NS7WFPJJ7FSSE92S00DCGF",
+     "image_url": "drops/reward-image/01m7ns7wfpjj7fsse92s00dcgf-01m7ns7wg08mcw6tprgcbxff6e.png",
+     "in_app_reward_type": "badge",
+     "name": "SunsetK",
+     "organization_id": "01KMEZECC7J84MM299GH89Y8W4",
+     "required_units": 15000
+    }
+   ],
+   "rule": {
+    "id": 1,
+    "name": "Watch to redeem"
+   },
+   "starts_at": "2026-11-18T11:00:00Z",
+   "status": "active",
+   "updated_at": "2026-11-18T00:04:23.757438Z",
+   "url": "https://kick.com/category/grand-theft-auto-vi/drops"
+  },
+  {
+   "category": {
+    "banner_image_url": "",
+    "id": 3,
+    "image_url": "https://files.kick.com/images/subcategories/3/banner/4de5bb06-8538-419c-8ad3-3ccdd5809f0c",
+    "name": "Fortnite",
+    "slug": "fortnite"
+   },
+   "channels": [
+    {
+     "banner_picture_url": "https://files.kick.com/images/channel/55840/banner_image/default-banner-2.jpg",
+     "description": "",
+     "id": 55840,
+     "slug": "osydd",
+     "user": {
+      "id": 56283,
+      "profile_picture": "https://kick.com/img/default-profile-pictures/default-avatar-4.webp",
+      "username": "osydd"
+     }
+    },
+    {
+     "banner_picture_url": "https://files.kick.com/images/channel/99876/banner_image/412b449d-710e-4303-a8d7-9f3010dcfb19",
+     "description": "Partner of Many Things | Follow the Socials | Cuvey.Business@gmail.com",
+     "id": 99876,
+     "slug": "cuvey",
+     "user": {
+      "id": 101010,
+      "profile_picture": "https://files.kick.com/images/user/101010/profile_image/conversion/6f687528-e955-408c-9457-c02ad40afaa4-medium.webp",
+      "username": "Cuvey"
+     }
+    }
+   ],
+   "connect_url": "",
+   "created_at": "2026-11-30T04:33:55.448841Z",
+   "ends_at": "2026-12-19T23:45:00Z",
+   "id": "01M8NBP76SVCVB10MNRHRFZFGT",
+   "name": "KICK Fortnite Tournament Drop",
+   "organization": {
+    "email_notification": false,
+    "id": "01KMEZECC7J84MM299GH89Y8W4",
+    "logo_url": "https://ext.kick.com/drops/organization/kickdrops1.png",
+    "name": "KICK",
+    "restricted": false,
+    "url": "https://about.kick.com/"
+   },
+   "rewards": [
+    {
+     "category_id": 3,
+     "id": "01M8NAJJV5JTPV382PYV8JZC55",
+     "image_url": "drops/reward-image/01m8najjv5jtpv382pyv8jzc55-01m8najjvj7714qbhh9a1yavj8.png",
+     "in_app_reward_type": "emote",
+     "name": "95-5",
+     "organization_id": "01KMEZECC7J84MM299GH89Y8W4",
+     "required_units": 360
+    },
+    {
+     "category_id": 3,
+     "id": "01M8NAK7W0H6RSPK9XYCKN27D0",
+     "image_url": "drops/reward-image/01m8nak7w0h6rspk9xyckn27d0-01m8nak7wb5f4z55eg1we4gjhb.png",
+     "in_app_reward_type": "emote",
+     "name": "Boxed Up",
+     "organization_id": "01KMEZECC7J84MM299GH89Y8W4",
+     "required_units": 120
+    },
+    {
+     "category_id": 3,
+     "id": "01M8NB1NXFQP6S407YKY5C9BN8",
+     "image_url": "drops/reward-image/01m8nb1nxfqp6s407yky5c9bn8-01m8nb1nxt9hj1jpms6nhbt337.png",
+     "in_app_reward_type": "emote",
+     "name": "Stare",
+     "organization_id": "01KMEZECC7J84MM299GH89Y8W4",
+     "required_units": 240
+    }
+   ],
+   "rule": {
+    "id": 1,
+    "name": "Watch to redeem"
+   },
+   "starts_at": "2026-11-30T04:45:00Z",
+   "status": "active",
+   "updated_at": "2026-12-04T04:21:41.782555Z",
+   "url": "https://kick.com/events/the-kick-fortnite-tournament-hosted-by-cuvey"
+  },
+  {
+   "category": {
+    "banner_image_url": "https://ext.cdn.kick.com/categories/banners/01a22ec6-9633-77cb-8f53-a7e7c54cdc10.png",
+    "id": 64,
+    "image_url": "https://files.kick.com/images/subcategories/64/banner/cocqbp.jpg",
+    "name": "VALORANT",
+    "slug": "valorant"
+   },
+   "channels": [
+    {
+     "banner_picture_url": "",
+     "description": "",
+     "id": 110848661,
+     "slug": "valorant",
+     "user": {
+      "id": 112091414,
+      "profile_picture": "https://files.kick.com/images/user/112091414/profile_image/conversion/79d1997e-3e7b-48ea-a3c1-2240e3b5575b-medium.webp",
+      "username": "Valorant"
+     }
+    }
+   ],
+   "connect_url": "https://account.riotgames.com/#connected-accounts",
+   "created_at": "2026-09-08T21:29:01.5904Z",
+   "ends_at": "2026-10-06T11:00:00Z",
+   "id": "01M21ES8WDJJ586X9V3V7JCDZC",
+   "name": "VCT 26 Champs Shanghai - \"Prepared\"",
+   "organization": {
+    "email_notification": false,
+    "id": "01KVA56XW7QPQWV3092RVRQ35Z",
+    "logo_url": "https://ext.cdn.kick.com/drops/organization/riotdrops-1.png",
+    "name": "Riot Games",
+    "restricted": false,
+    "url": "https://www.riotgames.com/"
+   },
+   "rewards": [
+    {
+     "category_id": 64,
+     "id": "01M21E3E8FN4ZGQRG97XF8BABG",
+     "image_url": "drops/reward-image/01m21e3e8fn4zgqrg97xf8babg-01m380q0t6f4870gawb9hf04et.png",
+     "in_app_reward_type": "none",
+     "name": "\"Prepared\" Title",
+     "organization_id": "01KVA56XW7QPQWV3092RVRQ35Z",
+     "required_units": 30
+    }
+   ],
+   "rule": {
+    "id": 1,
+    "name": "Watch to redeem"
+   },
+   "starts_at": "2026-09-24T09:00:00Z",
+   "status": "expired",
+   "updated_at": "2026-10-05T21:36:14.354609Z",
+   "url": "https://valorantesports.com/en-US/valorantesports/news/champions-shanghai-everything-you-need-to-know"
+  }
+ ],
+ "message": "Success"
+}

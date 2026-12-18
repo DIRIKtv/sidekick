@@ -33,30 +33,97 @@ internal object PrefetchPlaylists {
     const val LOW_LATENCY_TAG = "sidekick-low-latency"
 
     private const val PREFETCH = "#EXT-X-PREFETCH:"
+    private const val TARGET_DURATION = "#EXT-X-TARGETDURATION:"
+    private const val PROGRAM_DATE_TIME = "#EXT-X-PROGRAM-DATE-TIME:"
+    private const val ENDLIST = "#EXT-X-ENDLIST"
 
-    /** [playlist] with each prefetch line turned into a segment as long as the last finished one. */
-    fun rewrite(playlist: String): String {
-        if (!playlist.contains(PREFETCH)) return playlist
+    /**
+     * Rewrites a live Kick (IVS) media playlist for low-latency playback:
+     * 1. Turns each `#EXT-X-PREFETCH:<url>` hint into a normal segment using the playlist's
+     *    typical (median) segment duration (ignoring outlier segments).
+     * 2. Lowers `#EXT-X-TARGETDURATION` to match the real segment cadence (IVS sends 2s segments
+     *    but declares `TARGETDURATION:6`, which otherwise makes ExoPlayer wait 6s between reloads
+     *    and starve the low-latency buffer).
+     * 3. When [clockSkewMs] (`deviceNow - serverNow`) is non-zero, shifts `#EXT-X-PROGRAM-DATE-TIME`
+     *    by `+clockSkewMs` so Media3's live-edge calculation (`deviceNow - playlistEnd`) stays true
+     *    even on TV boxes whose system clock is off by minutes.
+     */
+    fun rewrite(playlist: String, clockSkewMs: Long = 0L, lowLatency: Boolean = true): String {
+        val hasPrefetch = lowLatency && playlist.contains(PREFETCH)
+        val isLive = !playlist.contains(ENDLIST)
+        val shiftClock = isLive && clockSkewMs != 0L && playlist.contains(PROGRAM_DATE_TIME)
+        if (!hasPrefetch && !(lowLatency && isLive) && !shiftClock) return playlist
+
+        val durations = ArrayList<Pair<Double, String>>()
+        if (lowLatency) {
+            for (line in playlist.lineSequence()) {
+                if (line.startsWith("#EXTINF:")) {
+                    val raw = line.removePrefix("#EXTINF:").substringBefore(',').trim()
+                    val sec = raw.toDoubleOrNull()
+                    if (sec != null && sec > 0.0) durations += sec to raw
+                }
+            }
+        }
+        if (!hasPrefetch && durations.isEmpty() && !shiftClock) return playlist
+
+        val typical = if (durations.isNotEmpty()) {
+            durations.sortedBy { it.first }[(durations.size - 1) / 2]
+        } else {
+            2.0 to "2.000"
+        }
+        val targetSecs = kotlin.math.round(typical.first).toInt().coerceAtLeast(1)
+
+        var changed = hasPrefetch
         val out = StringBuilder(playlist.length + 64)
-        var duration = "2.000"
         for (line in playlist.lineSequence()) {
             when {
-                line.startsWith("#EXTINF:") -> {
-                    duration = line.removePrefix("#EXTINF:").substringBefore(',').ifBlank { duration }
-                    out.append(line).append('\n')
+                lowLatency && isLive && durations.isNotEmpty() && line.startsWith(TARGET_DURATION) -> {
+                    val declared = line.removePrefix(TARGET_DURATION).trim().toIntOrNull()
+                    if (declared != null && declared > targetSecs) {
+                        out.append(TARGET_DURATION).append(targetSecs).append('\n')
+                        changed = true
+                    } else {
+                        out.append(line).append('\n')
+                    }
                 }
-                line.startsWith(PREFETCH) -> {
-                    out.append("#EXTINF:").append(duration).append(",live\n")
+                hasPrefetch && line.startsWith(PREFETCH) -> {
+                    out.append("#EXTINF:").append(typical.second).append(",live\n")
                     out.append(line.removePrefix(PREFETCH).trim()).append('\n')
+                }
+                shiftClock && line.startsWith(PROGRAM_DATE_TIME) -> {
+                    val shifted = shiftIsoTimestamp(line.removePrefix(PROGRAM_DATE_TIME).trim(), clockSkewMs)
+                    if (shifted != null) {
+                        out.append(PROGRAM_DATE_TIME).append(shifted).append('\n')
+                        changed = true
+                    } else {
+                        out.append(line).append('\n')
+                    }
                 }
                 else -> out.append(line).append('\n')
             }
         }
-        return out.toString()
+        return if (changed) out.toString() else playlist
     }
 
-    /** Parses playlists as usual, after [rewrite]. */
-    private class Factory : HlsPlaylistParserFactory {
+    /** Shifts an ISO-8601 UTC timestamp (`yyyy-MM-dd'T'HH:mm:ss[.SSS]Z`) by [deltaMs]. */
+    internal fun shiftIsoTimestamp(raw: String, deltaMs: Long): String? {
+        if (!raw.endsWith("Z")) return null
+        val noZ = raw.dropLast(1)
+        val dot = noZ.indexOf('.')
+        val base = if (dot >= 0) noZ.substring(0, dot) else noZ
+        val fracMs = if (dot >= 0) noZ.substring(dot + 1).take(3).padEnd(3, '0').toIntOrNull() ?: return null else 0
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }
+        val baseMs = runCatching { fmt.parse(base)?.time }.getOrNull() ?: return null
+        val shifted = baseMs + fracMs + deltaMs
+        val sec = Math.floorDiv(shifted, 1000L) * 1000L
+        val ms = Math.floorMod(shifted, 1000L)
+        return String.format(java.util.Locale.US, "%s.%03dZ", fmt.format(java.util.Date(sec)), ms)
+    }
+
+    /** Parses playlists as usual, after [rewrite] with a session-pinned [clockSkewMs]. */
+    private class Factory(private val lowLatency: Boolean, private val clockSkewMs: Long) : HlsPlaylistParserFactory {
         private val default = DefaultHlsPlaylistParserFactory()
 
         override fun createPlaylistParser(): ParsingLoadable.Parser<HlsPlaylist> = wrap(default.createPlaylistParser())
@@ -68,27 +135,30 @@ internal object PrefetchPlaylists {
 
         private fun wrap(inner: ParsingLoadable.Parser<HlsPlaylist>) = ParsingLoadable.Parser { uri: Uri, input: InputStream ->
             val text = input.readBytes().toString(Charsets.UTF_8)
-            inner.parse(uri, ByteArrayInputStream(rewrite(text).toByteArray(Charsets.UTF_8)))
+            inner.parse(uri, ByteArrayInputStream(rewrite(text, clockSkewMs = clockSkewMs, lowLatency = lowLatency).toByteArray(Charsets.UTF_8)))
         }
     }
 
     /**
-     * Builds media sources the usual way, except items tagged [LOW_LATENCY_TAG], which get an HLS
-     * source that reads the prefetch segments.
+     * Builds media sources the usual way, except:
+     * - Items tagged [LOW_LATENCY_TAG] get an HLS source that reads prefetch segments, trims
+     *   oversized target durations, and compensates for TV clock skew.
+     * - Normal HLS streams also compensate for TV clock skew when the device clock is off.
      */
-    class SourceFactory(dataSource: DataSource.Factory) : MediaSource.Factory {
+    class SourceFactory(private val dataSource: DataSource.Factory) : MediaSource.Factory {
         private val default = DefaultMediaSourceFactory(dataSource)
-        private val prefetching = HlsMediaSource.Factory(dataSource).setPlaylistParserFactory(Factory())
+        private var drmProvider: DrmSessionManagerProvider? = null
+        private var errorPolicy: LoadErrorHandlingPolicy? = null
 
         override fun setDrmSessionManagerProvider(drmSessionManagerProvider: DrmSessionManagerProvider): MediaSource.Factory {
+            drmProvider = drmSessionManagerProvider
             default.setDrmSessionManagerProvider(drmSessionManagerProvider)
-            prefetching.setDrmSessionManagerProvider(drmSessionManagerProvider)
             return this
         }
 
         override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: LoadErrorHandlingPolicy): MediaSource.Factory {
+            errorPolicy = loadErrorHandlingPolicy
             default.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
-            prefetching.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
             return this
         }
 
@@ -96,8 +166,18 @@ internal object PrefetchPlaylists {
 
         override fun createMediaSource(mediaItem: MediaItem): MediaSource {
             val local = mediaItem.localConfiguration
-            val lowLatency = local?.tag == LOW_LATENCY_TAG && local.mimeType == MimeTypes.APPLICATION_M3U8
-            return if (lowLatency) prefetching.createMediaSource(mediaItem) else default.createMediaSource(mediaItem)
+            val isHls = local != null && local.mimeType == MimeTypes.APPLICATION_M3U8
+            val lowLatency = isHls && local.tag == LOW_LATENCY_TAG
+            // Pin the clock skew once per MediaSource so playlist timestamps never jitter mid-stream.
+            val skew = com.diriktv.sidekick.data.KickApi.serverClockSkewMs
+            if (!lowLatency && !(isHls && skew != 0L)) return default.createMediaSource(mediaItem)
+            return HlsMediaSource.Factory(dataSource)
+                .setPlaylistParserFactory(Factory(lowLatency = lowLatency, clockSkewMs = skew))
+                .apply {
+                    drmProvider?.let { setDrmSessionManagerProvider(it) }
+                    errorPolicy?.let { setLoadErrorHandlingPolicy(it) }
+                }
+                .createMediaSource(mediaItem)
         }
     }
 }

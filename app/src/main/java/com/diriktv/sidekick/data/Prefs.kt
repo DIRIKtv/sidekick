@@ -84,6 +84,16 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("low_latency_v2", false)
         set(v) = sp.edit().putBoolean("low_latency_v2", v).apply()
 
+    /** Automatically report live watch time to Kick so Drops & Rewards accumulate while watching. */
+    var dropsAutoTrack: Boolean
+        get() = sp.getBoolean("drops_auto_track", true)
+        set(v) = sp.edit().putBoolean("drops_auto_track", v).apply()
+
+    /** Automatically claim Kick Drops as soon as watch time reaches 100%. */
+    var dropsAutoClaim: Boolean
+        get() = sp.getBoolean("drops_auto_claim", true)
+        set(v) = sp.edit().putBoolean("drops_auto_claim", v).apply()
+
     /** kick.com session token from signing in; sent as a Bearer token. */
     var sessionToken: String?
         get() {

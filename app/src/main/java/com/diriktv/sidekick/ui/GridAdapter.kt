@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.Category
+import com.diriktv.sidekick.data.DropCampaign
 import com.diriktv.sidekick.data.LiveStream
 import com.diriktv.sidekick.data.Video
 
@@ -26,7 +27,9 @@ sealed class GridItem {
     /** [channelName] set shows whose broadcast it is (rows mixing channels, like Continue watching). */
     data class Vod(val video: Video, val channelSlug: String, val progress: Float, val channelName: String? = null) : GridItem()
     data class Clip(val clip: com.diriktv.sidekick.data.Clip) : GridItem()
-    /** A recent search on the Search page. */
+    /** A Kick Drops campaign card on the Drops page. */
+    data class Drop(val campaign: DropCampaign) : GridItem()
+    /** A recent search or action chip. */
     data class Query(val text: String) : GridItem()
 
     /** The category a live stream, clip or category card belongs to (for hiding categories). */
@@ -47,6 +50,7 @@ sealed class GridItem {
             is Cat -> "k:${category.id}"
             is Vod -> "v:${video.uuid}"
             is Clip -> "p:${clip.id}"
+            is Drop -> "d:${campaign.id}"
             is Query -> "q:${text.lowercase()}"
         }
 }
@@ -162,7 +166,7 @@ class GridAdapter(
 
     override fun getItemViewType(position: Int) = when (items[position]) {
         is GridItem.Header -> 0
-        is GridItem.Stream, is GridItem.Vod, is GridItem.Clip -> 1
+        is GridItem.Stream, is GridItem.Vod, is GridItem.Clip, is GridItem.Drop -> 1
         is GridItem.Channel -> 2
         is GridItem.Cat -> 3
         is GridItem.Query -> 4
@@ -246,9 +250,71 @@ class GridAdapter(
                 holder.channel?.text = s.username
                 holder.category?.apply { text = s.category.orEmpty(); setVisible(s.category != null) }
                 holder.viewers?.apply { text = Fmt.viewers(s.viewers); setVisible(true) }
-                holder.liveBadge?.setVisible(true)
+                holder.liveBadge?.let { b ->
+                    b.setVisible(true)
+                    (b as? TextView)?.apply {
+                        text = "LIVE"
+                        setTextColor(0xFFFFFFFF.toInt())
+                        setBackgroundResource(R.drawable.bg_live_badge)
+                    }
+                }
                 holder.duration?.setVisible(false)
                 holder.resumeBar?.setVisible(false)
+            }
+            is GridItem.Drop -> {
+                val d = item.campaign
+                val art = d.categoryImage ?: d.rewards.firstOrNull()?.imageUrl
+                holder.thumb?.loadThumb(art)
+                holder.avatar?.apply { setVisible(true); loadAvatar(d.organizationLogo, d.organization ?: d.categoryName) }
+                holder.title?.text = d.name
+                val rewardCount = d.rewards.size
+                val rewardText = if (rewardCount == 1) "1 reward" else "$rewardCount rewards"
+                holder.channel?.text = listOfNotNull(d.categoryName, rewardText).joinToString(" • ")
+                val statusText = when {
+                    d.claimableCount > 0 ->
+                        if (d.claimableCount == 1) "1 reward ready to claim" else "${d.claimableCount} rewards ready to claim"
+                    d.allClaimed -> "All rewards claimed"
+                    d.progressMinutes > 0 && d.maxRequiredMinutes > 0 ->
+                        "${DropCampaign.formatMinutes(d.progressMinutes)} / ${DropCampaign.formatMinutes(d.maxRequiredMinutes)} • ${(d.overallProgress * 100).toInt()}%"
+                    d.minRequiredMinutes > 0 && d.maxRequiredMinutes > d.minRequiredMinutes ->
+                        "Watch ${DropCampaign.formatMinutes(d.minRequiredMinutes)}–${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
+                    d.maxRequiredMinutes > 0 ->
+                        "Watch ${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
+                    else -> d.organization ?: "Drops"
+                }
+                holder.category?.apply { text = statusText; setVisible(true) }
+                holder.viewers?.setVisible(false)
+                val badgeText = when {
+                    d.claimableCount > 0 -> "READY"
+                    d.allClaimed -> "CLAIMED"
+                    else -> null
+                }
+                holder.liveBadge?.let { b ->
+                    b.setVisible(badgeText != null)
+                    if (badgeText != null) {
+                        (b as? TextView)?.apply {
+                            text = badgeText
+                            setTextColor(if (d.claimableCount > 0) 0xFF0B0E0F.toInt() else 0xFFFFFFFF.toInt())
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(context.getColor(if (d.claimableCount > 0) R.color.kick_green else R.color.surface3))
+                                cornerRadius = context.dp(4).toFloat()
+                            }
+                        }
+                    }
+                }
+                val timePill = when {
+                    d.progressMinutes > 0 && d.maxRequiredMinutes > 0 ->
+                        "${DropCampaign.formatMinutes(d.progressMinutes)} / ${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
+                    d.maxRequiredMinutes > 0 -> DropCampaign.formatMinutes(d.maxRequiredMinutes)
+                    else -> null
+                }
+                holder.duration?.apply { text = timePill.orEmpty(); setVisible(timePill != null) }
+                val prog = d.overallProgress
+                holder.resumeBar?.apply {
+                    max = 1000
+                    progress = (prog * 1000).toInt()
+                    setVisible(prog > 0.01f)
+                }
             }
             is GridItem.Vod -> {
                 val video = item.video

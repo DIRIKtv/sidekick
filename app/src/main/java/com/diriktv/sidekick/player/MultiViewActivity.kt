@@ -68,6 +68,7 @@ class MultiViewActivity : FragmentActivity() {
         val status = TextView(this@MultiViewActivity)
         val loader = SwirlingLoader(this@MultiViewActivity)
         var player: ExoPlayer? = null
+        var channel: com.diriktv.sidekick.data.ChannelInfo? = null
         var name = slug
         var retries = 0
         var state = State.LOADING
@@ -126,6 +127,7 @@ class MultiViewActivity : FragmentActivity() {
             // No audio focus: the tiles would only take it from each other.
             val p = PlayerFactory.create(this@MultiViewActivity, maxHeight = cap(),
                 leveler = LoudnessLeveler(Prefs(this@MultiViewActivity).loudnessEq), audioFocus = false)
+            PlayerFactory.setLowLatency(p, lowLatency)
             player = p
             video.player = p
             p.volume = if (frame.hasFocus()) 1f else 0f
@@ -160,6 +162,7 @@ class MultiViewActivity : FragmentActivity() {
             lifecycleScope.launch {
                 val c = runCatching { KickApi.channel(slug, maxAgeMs = 0) }.getOrNull()
                 if (player !== p) return@launch
+                channel = c
                 name = c?.username ?: slug
                 updateLabel()
                 val url = c?.playbackUrl
@@ -168,6 +171,7 @@ class MultiViewActivity : FragmentActivity() {
                 p.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), lowLatency = lowLatency))
                 p.prepare()
                 p.play()
+                if (frame.hasFocus()) syncWatchTracker()
             }
         }
 
@@ -197,6 +201,7 @@ class MultiViewActivity : FragmentActivity() {
     private val sheet by lazy { OptionSheet(this) }
     private var stopped = false
     private lateinit var prefs: Prefs
+    private val watchTracker = com.diriktv.sidekick.data.WatchTracker()
     /** One big stream (the first tile) with the others in a column beside it, instead of an even grid. */
     private var bigLayout = false
     /** Streams that played at once before the decoder ran out, if that happened here. */
@@ -330,6 +335,16 @@ class MultiViewActivity : FragmentActivity() {
         (tile.frame.foreground as GradientDrawable).setStroke(dp(3), if (has) getColor(R.color.kick_green) else 0x00000000)
         tile.player?.volume = if (has) 1f else 0f
         tile.updateLabel()
+        if (has) syncWatchTracker()
+    }
+
+    private fun syncWatchTracker() {
+        val c = focusedTile()?.channel
+        if (!stopped && !isFinishing && prefs.dropsAutoTrack && c != null && c.isLive) {
+            watchTracker.start(lifecycleScope, c)
+        } else {
+            watchTracker.stop()
+        }
     }
 
     private fun openFull(tile: Tile) {
@@ -414,6 +429,7 @@ class MultiViewActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
+        watchTracker.stop()
         // Live streams can't usefully pause; start fresh at the live edge when we come back.
         tiles.forEach { it.release() }
         stopped = true
@@ -422,6 +438,7 @@ class MultiViewActivity : FragmentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        watchTracker.stop()
         tiles.forEach { it.release() }
     }
 
