@@ -3,6 +3,15 @@
 All notable changes to Sidekick. Each version's notes are also on its
 [GitHub release](https://github.com/DIRIKtv/sidekick/releases).
 
+## 1.12.0 · December 18, 2026
+
+### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
+- **Drops & rewards:** when you're signed in, Sidekick now automatically counts your live watch time toward Kick Drops (including in picture-in-picture and multi-view) and can auto-claim rewards as soon as they reach 100%
+- **Drops page & player menu:** browse active campaigns, jump straight into eligible live streams, check watch-time progress, claim rewards with your remote, or scan a QR code to link your game account from the new **Drops** tab or **☰ → Drops & rewards** while watching (toggles in **Settings → Account**)
+
+### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
+- **Low latency falling far behind live:** opening a stream from a focused card preview no longer drops low-latency mode, Kick playlists refresh at their 2-second segment cadence instead of every 6 seconds, live buffering and target latency are capped so stalls can't push you over a minute behind, skewed TV clocks are compensated, and streams automatically snap back if they drift. You can also toggle **Low latency** directly from **☰** in the player
+
 ## 1.11.2 · December 10, 2026
 
 ### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
