@@ -14,9 +14,6 @@ import com.diriktv.sidekick.data.LiveStream
 import com.diriktv.sidekick.data.Prefs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Drops & Rewards: active Kick drop campaigns, live watch-time progress, one-press claiming
@@ -29,9 +26,10 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
     private var loaded: List<DropCampaign> = emptyList()
 
     private companion object {
-        const val CHIP_REFRESH = "Refresh"
-        const val CHIP_SIGN_IN = "Sign in to track & claim"
-        const val CHIP_SIGN_IN_AGAIN = "Sign in again to track & claim"
+        const val CHIP_REFRESH = "refresh"
+        const val CHIP_SIGN_IN = "sign_in"
+        const val CHIP_AUTO_CLAIM = "auto_claim"
+        const val CHIP_CLAIM_ALL = "claim_all"
         const val KICK_DROPS_URL = "https://kick.com/drops/inventory"
     }
 
@@ -54,22 +52,22 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
                 progress.setVisible(false)
                 errorRetry.hide()
                 status.text = if (items.none { it is GridItem.Drop }) {
-                    "No active Kick drop campaigns right now.\n\nWatch time is tracked automatically whenever a signed-in stream has active drops."
+                    act.getString(R.string.drops_empty)
                 } else ""
                 if (hadFocus || (items.isNotEmpty() && act.currentFocus == null)) list.post { focusContent() }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 progress.setVisible(false)
-                if (adapter.itemCount == 0) errorRetry.show("Couldn't load drops", e) { refresh(force = true) }
-                else Toast.makeText(act, "Couldn't refresh drops", Toast.LENGTH_SHORT).show()
+                if (adapter.itemCount == 0) errorRetry.show(act.getString(R.string.drops_error_load), e) { refresh(force = true) }
+                else Toast.makeText(act, R.string.drops_error_refresh, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun autoClaimChip() = "Auto-claim: ${if (prefs.dropsAutoClaim) "On" else "Off"}"
+    private fun chip(action: String, text: Int, icon: Int, wide: Boolean = true) = GridItem.Query(act.getString(text), action, icon, wide)
 
-    private fun claimAllChip(ready: Int) = if (ready == 1) "Claim 1 ready drop" else "Claim all $ready ready drops"
+    private fun header(text: Int) = GridItem.Header(act.getString(text), id = text.toString())
 
     private fun build(): List<GridItem> {
         val items = mutableListOf<GridItem>()
@@ -77,16 +75,18 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
         val readyCount = loaded.sumOf { it.claimableCount }
 
         if (!Follows.signedIn) {
-            items += GridItem.Header("Sign in to count watch time and claim Kick Drops automatically")
-            items += GridItem.Query(CHIP_SIGN_IN)
+            items += header(R.string.drops_signed_out)
+            items += chip(CHIP_SIGN_IN, R.string.drops_chip_sign_in, R.drawable.ic_account)
         } else if (Follows.sessionExpired) {
-            items += GridItem.Header("Your Kick sign-in has expired • sign in again to track and claim drops")
-            items += GridItem.Query(CHIP_SIGN_IN_AGAIN)
+            items += header(R.string.drops_sign_in_expired)
+            items += chip(CHIP_SIGN_IN, R.string.drops_chip_sign_in_again, R.drawable.ic_account)
         }
 
-        items += GridItem.Query(CHIP_REFRESH)
-        if (signedIn) items += GridItem.Query(autoClaimChip())
-        if (signedIn && readyCount > 0) items += GridItem.Query(claimAllChip(readyCount))
+        items += chip(CHIP_REFRESH, R.string.drops_chip_refresh, R.drawable.ic_refresh, wide = false)
+        if (signedIn) items += chip(CHIP_AUTO_CLAIM, if (prefs.dropsAutoClaim) R.string.drops_chip_auto_claim_on else R.string.drops_chip_auto_claim_off, R.drawable.ic_bolt)
+        if (signedIn && readyCount > 0) {
+            items += GridItem.Query(act.resources.getQuantityString(R.plurals.drops_chip_claim_all, readyCount, readyCount), CHIP_CLAIM_ALL, R.drawable.ic_gift)
+        }
 
         val visible = loaded.filter { it.isActive || it.claimableCount > 0 || it.progressMinutes > 0 || it.allClaimed }
         val ready = visible.filter { it.claimableCount > 0 }
@@ -95,19 +95,19 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
         val claimed = visible.filter { it.allClaimed && it.claimableCount == 0 }
 
         if (ready.isNotEmpty()) {
-            items += GridItem.Header("Ready to claim")
+            items += header(R.string.drops_header_ready)
             items += ready.map { GridItem.Drop(it) }
         }
         if (inProgress.isNotEmpty()) {
-            items += GridItem.Header("In progress")
+            items += header(R.string.drops_header_in_progress)
             items += inProgress.sortedByDescending { it.overallProgress }.map { GridItem.Drop(it) }
         }
         if (active.isNotEmpty()) {
-            items += GridItem.Header("Active campaigns")
+            items += header(R.string.drops_header_active)
             items += active.map { GridItem.Drop(it) }
         }
         if (claimed.isNotEmpty()) {
-            items += GridItem.Header("Claimed")
+            items += header(R.string.drops_header_claimed)
             items += claimed.map { GridItem.Drop(it) }
         }
         return items
@@ -115,20 +115,19 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
 
     override fun onItemClick(item: GridItem) {
         when (item) {
-            is GridItem.Query -> when {
-                item.text == CHIP_REFRESH -> refresh(force = true)
-                item.text == CHIP_SIGN_IN || item.text == CHIP_SIGN_IN_AGAIN ->
-                    act.startActivity(Intent(act, LoginActivity::class.java))
-                item.text.startsWith("Auto-claim:") -> {
+            is GridItem.Query -> when (item.action) {
+                CHIP_REFRESH -> refresh(force = true)
+                CHIP_SIGN_IN -> act.startActivity(Intent(act, LoginActivity::class.java))
+                CHIP_AUTO_CLAIM -> {
                     prefs.dropsAutoClaim = !prefs.dropsAutoClaim
                     adapter.submit(build())
                     Toast.makeText(
                         act,
-                        if (prefs.dropsAutoClaim) "Auto-claim drops on" else "Auto-claim drops off",
+                        if (prefs.dropsAutoClaim) R.string.drops_auto_claim_turned_on else R.string.drops_auto_claim_turned_off,
                         Toast.LENGTH_SHORT,
                     ).show()
                 }
-                item.text.startsWith("Claim ") -> claimAll()
+                CHIP_CLAIM_ALL -> claimAll()
             }
             is GridItem.Drop -> openCampaign(item.campaign.id)
             else -> super.onItemClick(item)
@@ -136,15 +135,16 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
     }
 
     private fun claimAll() {
-        Toast.makeText(act, "Claiming ready drops…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(act, R.string.drops_claiming_all, Toast.LENGTH_SHORT).show()
         act.lifecycleScope.launch {
             val (claimed, err) = Drops.claimAllReady()
             loaded = Drops.campaigns
             adapter.submit(build())
             val msg = when {
-                claimed > 0 && err == null -> if (claimed == 1) "Claimed 1 drop!" else "Claimed $claimed drops!"
-                claimed > 0 && err != null -> "Claimed $claimed; $err"
-                else -> err ?: "No drops ready to claim right now."
+                claimed > 0 && err == null -> act.resources.getQuantityString(R.plurals.drops_claimed_all, claimed, claimed)
+                claimed > 0 && err != null ->
+                    act.resources.getQuantityString(R.plurals.drops_claimed_some, claimed, claimed, err.resolve(act))
+                else -> err?.resolve(act) ?: act.getString(R.string.drops_none_ready)
             }
             Toast.makeText(act, msg, Toast.LENGTH_LONG).show()
         }
@@ -154,28 +154,30 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
         val current = { Drops.campaigns.firstOrNull { it.id == campaignId } ?: loaded.firstOrNull { it.id == campaignId } }
         val initial = current() ?: return
         val ends = Fmt.parseUtc(initial.endsAt)?.let {
-            "Ends " + SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(it))
+            act.getString(R.string.drops_ends, Fmt.date(it, "MMMd"))
         }
         val subtitle = {
             val c = current() ?: initial
-            listOfNotNull(
+            Fmt.join(act, listOfNotNull(
                 c.categoryName,
                 c.organization?.takeIf { !it.equals(c.categoryName, true) },
-                if (c.progressMinutes > 0) "${DropCampaign.formatMinutes(c.progressMinutes)} watched" else null,
+                if (c.progressMinutes > 0) act.getString(R.string.drops_watched, time(c.progressMinutes)) else null,
                 ends,
-            ).joinToString(" • ")
+            ))
         }
-        sheet.show(OptionSheet.Page(initial.name, eyebrow = "Drops campaign", subtitle = subtitle()) {
+        sheet.show(OptionSheet.Page(initial.name, eyebrow = act.getString(R.string.drops_campaign), subtitle = subtitle()) {
             val c = current() ?: initial
             val signedIn = Follows.signedIn && !Follows.sessionExpired
             buildList {
                 if (c.isActive) {
                     add(
                         OptionSheet.Item(
-                            "Watch an eligible stream",
-                            sub = if (signedIn && prefs.dropsAutoTrack) "Accumulates watch time automatically while playing"
-                            else if (!signedIn) "Sign in under Settings → Account to earn watch time"
-                            else "Enable Track drops watch time in Settings → Account",
+                            act.getString(R.string.drops_watch_eligible),
+                            sub = act.getString(
+                                if (signedIn && prefs.dropsAutoTrack) R.string.drops_watch_eligible_about
+                                else if (!signedIn) R.string.drops_watch_eligible_signed_out
+                                else R.string.drops_watch_eligible_tracking_off
+                            ),
                             icon = R.drawable.ic_play,
                             submenu = true,
                         ) { s -> s.push(eligibleStreamsPage(c, s)) }
@@ -188,16 +190,16 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
                     val link = c.connectUrl ?: KICK_DROPS_URL
                     add(
                         OptionSheet.Item(
-                            "Link game account",
-                            sub = if (c.accountConnected == false) "Required before claiming rewards for ${c.categoryName}"
-                            else "Scan with your phone to connect your account",
+                            act.getString(R.string.drops_link_account),
+                            sub = if (c.accountConnected == false) act.getString(R.string.drops_link_account_required, c.categoryName)
+                            else act.getString(R.string.drops_link_account_about),
                             icon = R.drawable.ic_phone,
                         ) { s ->
                             s.dismiss()
                             QrDialog.show(
                                 act,
-                                "Link your account",
-                                "Scan with your phone to connect your ${c.organization ?: c.categoryName} account to Kick so claimed drops arrive in-game.",
+                                act.getString(R.string.drops_link_qr_title),
+                                act.getString(R.string.drops_link_qr_body, c.organization ?: c.categoryName),
                                 link,
                                 link.removePrefix("https://").substringBefore('?').take(48),
                             )
@@ -206,15 +208,15 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
                 }
                 add(
                     OptionSheet.Item(
-                        "Manage on kick.com/drops",
-                        sub = "Open your Kick Drops inventory on your phone",
+                        act.getString(R.string.drops_manage),
+                        sub = act.getString(R.string.drops_manage_about),
                         icon = R.drawable.ic_info,
                     ) { s ->
                         s.dismiss()
                         QrDialog.show(
                             act,
-                            "Kick Drops inventory",
-                            "Scan with your phone to view linked game accounts and claimed rewards on Kick.",
+                            act.getString(R.string.drops_manage_qr_title),
+                            act.getString(R.string.drops_manage_qr_body),
                             KICK_DROPS_URL,
                             "kick.com/drops/inventory",
                         )
@@ -224,47 +226,50 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
         })
     }
 
+    private fun time(minutes: Int) = DropCampaign.formatMinutes(minutes).resolve(act)
+
     private fun rewardItem(c: DropCampaign, r: DropReward, signedIn: Boolean): OptionSheet.Item {
-        val req = DropCampaign.formatMinutes(r.requiredMinutes)
-        val watched = DropCampaign.formatMinutes(r.watchedMinutes)
+        val name = r.title.resolve(act)
+        val req = time(r.requiredMinutes)
+        val watched = time(r.watchedMinutes)
         val sub = when {
-            r.claimed -> "Claimed • $req watched"
-            r.readyToClaim -> "Watch time complete ($req) — select to claim now"
+            r.claimed -> act.getString(R.string.drops_reward_claimed, req)
+            r.readyToClaim -> act.getString(R.string.drops_reward_ready, req)
             signedIn && r.watchedMinutes > 0 ->
-                "$watched / $req • watch ${DropCampaign.formatMinutes(r.remainingMinutes)} more"
-            signedIn -> "Watch $req on an eligible stream"
-            else -> "Requires $req watch time • sign in to track"
+                act.getString(R.string.drops_reward_progress, watched, req, time(r.remainingMinutes))
+            signedIn -> act.getString(R.string.drops_reward_requires, req)
+            else -> act.getString(R.string.drops_reward_requires_sign_in, req)
         }
         val value = when {
-            r.claimed -> "Claimed"
-            r.readyToClaim -> "Claim"
-            signedIn && r.requiredMinutes > 0 -> "${r.percent}%"
+            r.claimed -> act.getString(R.string.drops_value_claimed)
+            r.readyToClaim -> act.getString(R.string.drops_value_claim)
+            signedIn && r.requiredMinutes > 0 -> Fmt.percent(r.percent)
             else -> req
         }
         return OptionSheet.Item(
-            label = r.name,
+            label = name,
             sub = sub,
             value = value,
             icon = R.drawable.ic_gift,
             checked = r.claimed,
         ) { s ->
             when {
-                r.claimed -> Toast.makeText(act, "${r.name} is already claimed", Toast.LENGTH_SHORT).show()
+                r.claimed -> Toast.makeText(act, act.getString(R.string.drops_already_claimed, name), Toast.LENGTH_SHORT).show()
                 !signedIn -> {
                     s.dismiss()
                     act.startActivity(Intent(act, LoginActivity::class.java))
                 }
                 r.readyToClaim -> {
-                    Toast.makeText(act, "Claiming ${r.name}…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(act, act.getString(R.string.drops_claiming, name), Toast.LENGTH_SHORT).show()
                     act.lifecycleScope.launch {
                         val err = Drops.claim(c.id, r.id)
                         loaded = Drops.campaigns
                         adapter.submit(build())
                         if (err == null) {
-                            Toast.makeText(act, "Claimed ${r.name}!", Toast.LENGTH_LONG).show()
+                            Toast.makeText(act, act.getString(R.string.drops_claimed, name), Toast.LENGTH_LONG).show()
                             if (s.isShowing) s.refresh()
                         } else {
-                            Toast.makeText(act, err, Toast.LENGTH_LONG).show()
+                            Toast.makeText(act, err.text.resolve(act), Toast.LENGTH_LONG).show()
                         }
                     }
                 }
@@ -275,7 +280,7 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
 
     private fun eligibleStreamsPage(c: DropCampaign, host: OptionSheet): OptionSheet.Page {
         var streams: List<LiveStream>? = null
-        var error: String? = null
+        var failed = false
         act.lifecycleScope.launch {
             try {
                 val direct = runCatching { KickApi.dropLivestreams(c.id, prefs.language) }.getOrDefault(emptyList())
@@ -292,23 +297,23 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (_: Exception) {
-                error = "Couldn't load live streams for this campaign."
+                failed = true
                 streams = emptyList()
             }
             if (host.isShowing) host.refresh()
         }
         return OptionSheet.Page(
-            "Eligible live streams",
+            act.getString(R.string.drops_streams_title),
             eyebrow = c.name,
-            subtitle = "Pick a live stream to start accumulating watch time for ${c.categoryName}.",
+            subtitle = act.getString(R.string.drops_streams_subtitle, c.categoryName),
         ) {
             val list = streams
             when {
-                list == null -> listOf(OptionSheet.Item("Loading live streams…", shimmer = true) {})
+                list == null -> listOf(OptionSheet.Item(act.getString(R.string.drops_streams_loading), shimmer = true) {})
                 list.isEmpty() -> listOf(
                     OptionSheet.Item(
-                        error ?: "No eligible channels are live right now",
-                        sub = "Try again later or browse ${c.categoryName}",
+                        act.getString(if (failed) R.string.drops_streams_error else R.string.drops_streams_none),
+                        sub = act.getString(R.string.drops_streams_none_about, c.categoryName),
                         icon = R.drawable.ic_info,
                     ) { host.back() }
                 )
@@ -316,7 +321,7 @@ class DropsPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4) {
                     OptionSheet.Item(
                         st.username,
                         sub = Fmt.cleanTitle(st.title).ifEmpty { st.category }.orEmpty().take(72),
-                        value = Fmt.count(st.viewers),
+                        value = Fmt.count(act, st.viewers),
                         icon = R.drawable.ic_play,
                     ) { s ->
                         s.dismiss()

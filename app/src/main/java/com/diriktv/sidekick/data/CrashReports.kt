@@ -1,9 +1,7 @@
 package com.diriktv.sidekick.data
 
 import android.content.Context
-import android.net.Uri
 import android.os.Build
-import com.diriktv.sidekick.BuildConfig
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -13,13 +11,11 @@ import java.util.Locale
 
 /**
  * Crash reports that stay on the TV until the viewer chooses to send one. A crash is written to a
- * file; the next time the app opens it offers to report it, which shows a QR code for a GitHub
- * issue already filled in with the details. Nothing is ever sent by the app itself.
+ * file; the next time the app opens it offers to report it, with [Feedback]. Nothing here is sent
+ * by itself; reports that are, for viewers who turn them on, are [ProblemReports].
  */
 object CrashReports {
     private const val FILE = "last_crash.txt"
-    /** Long URLs make dense QR codes that phone cameras struggle with. */
-    private const val MAX_TRACE = 1400
 
     private fun file(context: Context) = File(context.filesDir, FILE)
 
@@ -47,32 +43,4 @@ object CrashReports {
     }
 
     fun device(): String = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-
-    /**
-     * A link to a new GitHub issue with the bug form filled in: version, device, and [crash]
-     * (trimmed to its first lines) when there is one.
-     */
-    fun issueUrl(crash: String?): String {
-        val what = if (crash != null) {
-            val trimmed = crash.lines().filter { it.isNotBlank() }.joinToString("\n").take(MAX_TRACE)
-            "Sidekick closed unexpectedly.\n\n```\n$trimmed\n```"
-        } else {
-            "(Describe what happened here.)"
-        }
-        return Uri.parse("https://github.com/${Updater.REPO}/issues/new").buildUpon()
-            .appendQueryParameter("template", "bug_report.yml")
-            .appendQueryParameter("title", if (crash != null) "Crash: ${firstLine(crash)}" else "")
-            .appendQueryParameter("what", what)
-            .appendQueryParameter("version", BuildConfig.VERSION_NAME)
-            .appendQueryParameter("model", device())
-            .build().toString()
-    }
-
-    /** "java.lang.IllegalStateException: …" from the report, short enough for a title. */
-    private fun firstLine(crash: String): String {
-        val line = crash.lines().getOrNull(1)?.trim().orEmpty()
-        val type = line.substringBefore(':').substringAfterLast('.')
-        val message = line.substringAfter(':', "").trim()
-        return listOf(type, message).filter { it.isNotEmpty() }.joinToString(": ").take(80).ifEmpty { "Sidekick closed" }
-    }
 }

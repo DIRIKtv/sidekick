@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Turkish. Address: "sen". Notes for translators are at the top of values/strings.xml. -->
+
+    <!-- ======== Choices used by several settings ======== -->
+    <string name="width_narrow">Dar</string>
+    <string name="width_normal">Normal</string>
+    <string name="width_wide">Geniş</string>
+    <string name="spacing_compact">Sık</string>
+    <string name="spacing_comfortable">Rahat</string>
+    <string name="spacing_roomy">Ferah</string>
+    <string name="dns_system">Sistem ayarı</string>
+    <string name="dns_system_about">TV\'n veya modemin ne kullanıyorsa o</string>
+
+    <!-- ======== Settings ======== -->
+    <string name="settings_account">Hesap</string>
+    <string name="settings_playback">Oynatma</string>
+    <string name="settings_chat">Sohbet</string>
+    <string name="settings_browsing">Gezinme</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_app">Uygulama</string>
+    <string name="settings_none">Yok</string>
+    <string name="settings_empty">Boş</string>
+    <string name="unit_sp">%1$d sp</string>
+
+    <!-- ======== Settings: Account ======== -->
+    <string name="settings_signed_in">Giriş yapıldı</string>
+    <string name="settings_account_expired">Kick oturumunun süresi doldu • tekrar giriş yapmak için seç</string>
+    <string name="settings_account_signed_in">Kick\'e giriş yapıldı • takip ettiklerin, sohbet ve Kick Drops hesabına bağlı</string>
+    <string name="settings_account_signed_out">Takip ettiğin kanalları getir ve TV\'de Kick Drops izleme süresi kazan</string>
+    <string name="account_eyebrow">Kick hesabı</string>
+    <string name="account_expired">Kick bu TV\'deki oturumu artık kabul etmiyor. Takip ettiklerini geri getirmek için tekrar giriş yap.</string>
+    <string name="account_sign_in_again">Tekrar giriş yap</string>
+    <string name="account_refresh_follows">Takip edilen kanalları yenile</string>
+    <string name="account_sign_out">Çıkış yap</string>
+    <string name="account_sign_out_about">Bu TV\'de kayıtlı favoriler silinmez</string>
+    <string name="settings_drops_track">Drops izleme süresini say</string>
+    <string name="settings_drops_track_about">Canlı yayın izlediğin süreyi Kick Drops ödülleri için otomatik sayar</string>
+    <string name="settings_drops_auto_claim">Ödülleri otomatik al</string>
+    <string name="settings_drops_auto_claim_about">Tamamlanan Kick Drops ödüllerini sen izlerken otomatik alır</string>
+
+    <!-- ======== Settings: Playback ======== -->
+    <string name="settings_quality">Varsayılan kalite</string>
+    <string name="settings_quality_about">Yayın açılırken kullanılır. Otomatik, bağlantına göre ayarlanır.</string>
+    <string name="settings_quality_ask">Yeni yayınların hangi kaliteyle açılacağını seç.</string>
+    <string name="settings_quality_source">Çoğu kanalda kaynak kalitesi</string>
+    <string name="settings_quality_saver">Veri tasarrufu</string>
+    <string name="settings_low_latency">Düşük gecikme</string>
+    <string name="settings_low_latency_about">Canlıya daha yakın, ama yavaş bağlantılarda takılma ihtimali daha yüksek</string>
+    <string name="settings_dns">DNS sunucusu</string>
+    <string name="settings_dns_about">Uygulamanın Kick sunucularını bulma yolu. Yayınlar sürekli yükleniyor veya duruyorsa başkasını dene.</string>
+    <string name="settings_dns_ask">Kick giriş sayfası ve sorun raporları dışında her şey için kullanılır. Ulaşılamazsa sistem ayarı kullanılır.</string>
+    <string name="settings_seek_step">Sarma adımı</string>
+    <string name="settings_seek_step_about">Oynatıcıda ◀ ▶ ile ne kadar atlanacağı</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
+    <string name="settings_progress_line">İlerleme çizgisi</string>
+    <string name="settings_progress_line_about">Geçmiş yayınlarda kontroller gizliyken nerede olduğunu gösteren ince çizgi</string>
+    <string name="settings_ask_to_resume">Devam etmeden önce sor</string>
+    <string name="settings_ask_to_resume_about">Geçmiş bir yayını tekrar açınca kaldığın yerden devam edilsin mi diye sorar</string>
+    <string name="settings_raids">Raidler</string>
+    <string name="settings_raids_about">İzlediğin kanal izleyicilerini başka bir kanala gönderince</string>
+    <string name="settings_raids_ask">İzlediğin kanal başka bir kanala raid atınca.</string>
+    <string name="raids_ask">Sor</string>
+    <string name="raids_ask_about">Birlikte gitmeyi teklif eder</string>
+    <string name="raids_go">Otomatik git</string>
+    <string name="raids_go_about">Hemen birlikte gider</string>
+    <string name="raids_ignore">Yok say</string>
+    <string name="raids_ignore_about">Kanalda kalır</string>
+    <string name="settings_seek_previews">Sarma önizlemeleri</string>
+    <string name="settings_seek_previews_about">Geçmiş yayında ileri geri sararken varacağın yerin görüntüsü</string>
+    <string name="settings_up_next">Yayın bitince sıradakini aç</string>
+    <string name="settings_up_next_about">10 saniye sonra sıradaki canlı kanalı kendiliğinden başlatır</string>
+    <string name="settings_player_unfollow">Oynatıcıdan takibi bırak</string>
+    <string name="settings_player_unfollow_about">Zaten takip ettiğin kanallarda da kalp düğmesini gösterir</string>
+    <string name="settings_loudness">Ses seviyesi dengeleme</string>
+    <string name="settings_loudness_about">Kısık konuşmaların sesini açar, ani yüksek sesleri kısar</string>
+    <string name="settings_pip">Pencere içinde pencere</string>
+    <string name="settings_pip_about">Ana ekran tuşu yayını durdurmak yerine küçültüp köşeye alır</string>
+
+    <!-- ======== Settings: Chat ======== -->
+    <string name="settings_show_chat">Sohbeti göster</string>
+    <string name="settings_show_chat_about">Canlı yayınlarda sohbeti otomatik açar</string>
+    <string name="settings_chat_side">Sohbet tarafı</string>
+    <string name="settings_chat_side_about">Sohbetin ekranın hangi yanında duracağı</string>
+    <string name="settings_chat_side_ask">Kendi düzeni olmayan kanallarda kullanılır.</string>
+    <string name="side_left">Sol</string>
+    <string name="side_right">Sağ</string>
+    <string name="settings_chat_position">Sohbet konumu</string>
+    <string name="settings_chat_position_about">Sohbetin yayına göre nerede duracağı</string>
+    <string name="chat_beside">Videonun yanında</string>
+    <string name="chat_beside_about">Video küçülüp yer açar</string>
+    <string name="chat_beside_short">Yanında</string>
+    <string name="chat_beside_left_short">Yanında, solda</string>
+    <string name="chat_over">Videonun üstünde</string>
+    <string name="chat_over_about">Üstte yarı saydam panel</string>
+    <string name="chat_over_short">Üstünde</string>
+    <string name="settings_chat_width">Sohbet genişliği</string>
+    <string name="settings_chat_width_about">Sohbetin videonun yanında ne kadar yer kaplayacağı</string>
+    <string name="settings_chat_width_ask">Sohbetin videonun yanında ne kadar yer kaplayacağı.</string>
+    <string name="settings_channel_layouts">Kanal düzenleri</string>
+    <string name="settings_channel_layouts_about">Oynatıcıda belirli kanallar için kaydettiğin düzenler (Sohbet → Düzeni özelleştir)</string>
+    <plurals name="settings_layouts_saved">
+        <item quantity="one">%1$d kayıtlı</item>
+        <item quantity="other">%1$d kayıtlı</item>
+    </plurals>
+    <string name="settings_channel_layouts_confirm">Kanal düzenleri silinsin mi?</string>
+    <string name="settings_channel_layouts_confirm_about">Tüm kanallar varsayılan sohbet düzenine döner.</string>
+    <string name="settings_channel_layouts_forget">Düzenleri sil</string>
+    <string name="settings_chat_text_size">Sohbet yazı boyutu</string>
+    <string name="settings_chat_text_size_about">Sohbet mesajlarının büyüklüğü</string>
+    <string name="chat_text_sample">izleyici: selam chat!</string>
+    <string name="settings_message_spacing">Mesaj aralığı</string>
+    <string name="settings_message_spacing_about">Sohbet mesajları arasındaki boşluk</string>
+    <string name="settings_emote_size">Emote boyutu</string>
+    <string name="settings_emote_size_about">Emote\'ların yazıya göre büyüklüğü</string>
+    <string name="settings_pinned_message">Sabitlenmiş mesaj</string>
+    <string name="settings_pinned_message_about">Kanalın sabitlenmiş mesajını sohbetin üstünde gösterir</string>
+    <string name="settings_polls">Anketler ve tahminler</string>
+    <string name="settings_polls_about">Canlı sonuçları sohbetin üstünde gösterir</string>
+    <string name="settings_timestamps">Mesaj saatleri</string>
+    <string name="settings_timestamps_about">Her mesajın ne zaman geldiğini gösterir</string>
+    <string name="settings_show_deleted">Silinen mesajları göster</string>
+    <string name="settings_show_deleted_about">Moderatörlerin sildiği mesajlar silindi işaretiyle kalır</string>
+    <string name="settings_animated_emotes">Hareketli emote\'lar</string>
+    <string name="settings_animated_emotes_about">Sohbette hareketli emote\'ları oynatır. Daha çok bellek kullanır; küçük TV\'lerde varsayılan olarak kapalıdır.</string>
+    <string name="settings_seventv">7TV emote\'ları</string>
+    <string name="settings_seventv_about">Kanalların 7TV emote\'larını resim olarak gösterir</string>
+    <string name="settings_hide_bots">Bot mesajlarını gizle</string>
+    <string name="settings_hide_bots_about">Botrix, Kickbot ve bot rozeti olan herkes</string>
+    <string name="settings_muted_words">Gizlenen kelimeler</string>
+    <string name="settings_muted_words_about">Bu kelimeleri veya ifadeleri içeren mesajları gizler</string>
+    <string name="settings_blocked_users">Engellenen kullanıcılar</string>
+    <string name="settings_blocked_users_about">Bu kişilerin mesajları asla gösterilmez</string>
+    <string name="settings_hide_commands">!komutları gizle</string>
+    <string name="settings_hide_commands_about">! ile başlayan mesajlar</string>
+    <string name="settings_chat_replay">Sohbet tekrarı</string>
+    <string name="settings_chat_replay_about">Geçmiş yayının sohbetini videoyla birlikte oynatır</string>
+    <string name="settings_calm_chat">Yoğun sohbeti yavaşlat</string>
+    <string name="settings_calm_chat_about">Okunabilir, sabit bir hız; sohbet çok hızlanınca bazı mesajları atlar</string>
+    <string name="chat_filters">Sohbet filtreleri</string>
+    <string name="muted_words_about">Bunlardan birini tam kelime veya ifade olarak içeren mesajlar gizlenir. Kaldırmak için birini seç.</string>
+    <string name="muted_words_add">Kelime veya ifade ekle</string>
+    <string name="muted_words_hint">Kelime veya ifade</string>
+    <string name="blocked_users_about">Mesajları ne TV\'de ne de telefonundaki sohbette görünür. Engelini kaldırmak için birini seç.</string>
+    <string name="blocked_users_add">Birini engelle</string>
+    <string name="blocked_users_hint">Kick kullanıcı adı</string>
+    <string name="chat_filters_remove">Kaldır</string>
+    <string name="chat_filters_add_button">Ekle</string>
+
+    <!-- ======== Settings: Browsing ======== -->
+    <string name="settings_previews">Önizlemeler</string>
+    <string name="settings_previews_about">Bir canlı yayının üzerinde durunca sessiz önizleme oynatır</string>
+    <string name="settings_previews_ask">Canlı yayın kartının üzerinde bu kadar durunca sessiz önizleme başlar.</string>
+    <string name="settings_previews_after">%1$d sn sonra</string>
+    <string name="settings_card_size">Kart boyutu</string>
+    <string name="settings_card_size_about">Ana sayfadaki kartların büyüklüğü</string>
+    <string name="settings_card_size_ask">Kartlar küçüldükçe Ana sayfada her satıra daha fazlası sığar.</string>
+    <string name="settings_start_page">Başlangıç sayfası</string>
+    <string name="settings_start_page_about">Uygulamanın açıldığı sayfa</string>
+    <string name="settings_start_page_ask">Sidekick\'in açılacağı sayfa.</string>
+    <string name="settings_stream_language">Yayın dili</string>
+    <string name="settings_stream_language_about">Ana sayfadaki satırları filtreler</string>
+    <string name="settings_stream_language_ask">Ana sayfada bu dildeki yayınlar gösterilir.</string>
+    <string name="settings_hide_categories">Kategorileri gizle</string>
+    <string name="settings_hide_categories_about">İstemediğin kategorileri Ana sayfa, Göz at ve Ara sayfalarında göstermez</string>
+    <string name="settings_hide_categories_ask">Bunlardaki yayınlar ve klipler Ana sayfa, Göz at ve Ara sayfalarında görünmez.</string>
+    <plurals name="settings_categories_hidden">
+        <item quantity="one">%1$d gizli</item>
+        <item quantity="other">%1$d gizli</item>
+    </plurals>
+    <string name="settings_categories_loading">Kategoriler yükleniyor…</string>
+    <string name="settings_category_hidden">Gizli</string>
+    <string name="settings_live_alerts">Canlı yayın bildirimleri</string>
+    <string name="settings_live_alerts_about">Uygulama açıkken takip ettiğin biri yayına başlayınca haber verir</string>
+    <string name="settings_clear_searches">Arama geçmişini temizle</string>
+    <string name="settings_clear_searches_about">Son aramalarını siler</string>
+    <plurals name="settings_searches_saved">
+        <item quantity="one">%1$d kayıtlı</item>
+        <item quantity="other">%1$d kayıtlı</item>
+    </plurals>
+    <string name="settings_clear_searches_confirm">Arama geçmişi temizlensin mi?</string>
+    <string name="settings_clear_searches_confirm_about">Ara sayfasındaki son aramalar silinir.</string>
+    <string name="settings_clear_searches_confirm_button">Aramaları temizle</string>
+    <string name="settings_clear_searches_done">Arama geçmişi temizlendi</string>
+    <string name="settings_clear_history">İzleme geçmişini temizle</string>
+    <string name="settings_clear_history_about">İzlemeye devam et ve Son izlenenler satırlarını boşaltır</string>
+    <string name="settings_clear_history_confirm">İzleme geçmişi temizlensin mi?</string>
+    <string name="settings_clear_history_confirm_about">Geçmiş yayınlarda kaldığın yerler de silinir.</string>
+    <string name="settings_clear_history_confirm_button">Geçmişi temizle</string>
+    <string name="settings_clear_history_done">İzleme geçmişi temizlendi</string>
+
+    <!-- ======== Settings: Appearance ======== -->
+    <string name="settings_font">Yazı tipi</string>
+    <string name="settings_font_about">Uygulama genelinde kullanılan yazı tipi</string>
+    <string name="settings_font_ask">Her ad kendi yazı tipiyle gösterilir.</string>
+    <string name="font_figtree_about">Sıcak ve yuvarlak hatlı (varsayılan)</string>
+    <string name="font_inter_about">Sade ve derli toplu</string>
+    <string name="font_manrope_about">Modern ve geometrik</string>
+    <string name="font_system">Sistem</string>
+    <string name="font_system_about">TV\'nin kendi yazı tipi</string>
+    <string name="settings_reduce_motion">Hareketi azalt</string>
+    <string name="settings_reduce_motion_about">Kayma efektlerini, süzülen resimleri, yanıp sönen parıltıları ve açılış animasyonunu kapatır</string>
+    <string name="settings_larger_text">Daha büyük yazı</string>
+    <string name="settings_larger_text_about">Kartlarda daha büyük başlıklar ve adlar, koltuktan okuması daha kolay</string>
+    <string name="settings_page_transitions">Sayfa geçişleri</string>
+    <string name="settings_page_transitions_about">Sayfalar yan menüde gittiğin yönden kayarak gelir</string>
+
+    <!-- ======== Settings: App ======== -->
+    <string name="settings_about">Sidekick hakkında</string>
+    <string name="settings_about_about">Resmi olmayan uygulama • Kick ile bağlantılı değil • gizlilik ve lisans</string>
+    <string name="settings_check_updates">Güncellemeleri denetle</string>
+    <string name="settings_check_updates_about">Güncellemelerin kaynağı: <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g></string>
+    <string name="settings_auto_updates">Otomatik güncellemeler</string>
+    <string name="settings_auto_updates_about">Yeni sürümün ne zaman aranıp önerileceği</string>
+    <string name="settings_auto_updates_ask">Yeni sürümler uygulamayı açtığında önerilir.</string>
+    <string name="settings_clear_cache">Önbelleği temizle</string>
+    <string name="settings_clear_cache_about">Yer açmak için kayıtlı resimleri ve sorgu sonuçlarını siler. Sen gezindikçe geri gelirler.</string>
+    <string name="settings_clear_cache_confirm">Önbellek temizlensin mi?</string>
+    <string name="settings_clear_cache_confirm_about">Şu an <xliff:g id="size" example="12 MB">%1$s</xliff:g> yer kaplıyor. Ayarların, takip ettiklerin ve geçmişin kalır.</string>
+    <string name="settings_clear_cache_confirm_about_unknown">Şu an biraz yer kaplıyor. Ayarların, takip ettiklerin ve geçmişin kalır.</string>
+    <string name="settings_clear_cache_confirm_button">Önbelleği temizle</string>
+    <string name="settings_clear_cache_done">Önbellek temizlendi</string>
+    <string name="settings_test_connection">Bağlantımı test et</string>
+    <string name="settings_test_connection_about">İnternetini, Kick sunucularını ve sohbeti kontrol eder, sorun varsa ne yapacağını söyler</string>
+    <string name="settings_backup">Yedekle ve geri yükle</string>
+    <string name="settings_backup_about">Ayarlarını, favorilerini ve geçmişini telefonuna kaydet veya bu TV\'ye geri yükle</string>
+    <string name="backup_qr_body">Telefonuna yedek kaydetmek veya yedeği geri yüklemek için telefonunla tara (aynı Wi-Fi ağında). Kick oturumun yedeğe dahil değildir.</string>
+    <string name="backup_no_network">Önce TV\'yi ev ağına bağla</string>
+    <string name="restore_confirm">Bu yedek geri yüklensin mi?</string>
+    <string name="restore_confirm_about">İçinde <xliff:g id="favourites" example="3 favourites">%1$s</xliff:g>, <xliff:g id="watched" example="12 watched">%2$s</xliff:g> ve <xliff:g id="settings" example="40 settings in all">%3$s</xliff:g> var. Bu TV\'deki ayarların, favorilerin ve geçmişin yedektekilerle değiştirilir; Kick oturumun kalır.</string>
+    <plurals name="restore_favourites">
+        <item quantity="one">%1$d favori</item>
+        <item quantity="other">%1$d favori</item>
+    </plurals>
+    <plurals name="restore_watched">
+        <item quantity="one">%1$d izleme kaydı</item>
+        <item quantity="other">%1$d izleme kaydı</item>
+    </plurals>
+    <plurals name="restore_settings">
+        <item quantity="one">toplam %1$d ayar</item>
+        <item quantity="other">toplam %1$d ayar</item>
+    </plurals>
+    <string name="restore_confirm_button">Geri yükle</string>
+    <string name="restore_done">Yedek geri yüklendi</string>
+    <string name="settings_unpair">Telefon eşleşmelerini kaldır</string>
+    <string name="settings_unpair_about">Sohbet kodunu taramış telefonlar artık sohbeti okuyamaz ve yazamaz; sonraki taramada yeni kod verilir</string>
+    <string name="settings_unpair_confirm">Telefon eşleşmeleri kaldırılsın mı?</string>
+    <string name="settings_unpair_confirm_about">Sohbet kodunu taramış tüm telefonlar, yeni kodu tarayana kadar çalışmaz.</string>
+    <string name="settings_unpair_confirm_button">Eşleşmeleri kaldır</string>
+    <string name="settings_unpair_done">Telefon eşleşmeleri kaldırıldı</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • Kick için resmi olmayan bir uygulama, Kick ile bağlantılı değildir\nİpuçları: Kanalını açmak için yayının üzerinde OK tuşunu basılı tut (veya ☰ tuşuna bas).\nOynatıcıda: ◀ ▶ sarar (hızlanmak için basılı tut), ▲ ▼ kontrolleri gösterir, ☰ ayarları açar (çoklu izleme, uyku zamanlayıcısı).</string>
+    <string name="about_subtitle">Kick izlemek için ücretsiz, açık kaynaklı TV uygulaması.</string>
+    <string name="about_unofficial">Kick ile bağlantılı değil</string>
+    <string name="about_unofficial_about">Sidekick resmi olmayan bir uygulamadır. Kick tarafından yapılmamıştır, onaylanmaz ve desteklenmez. \"Kick\", sahibinin ticari markasıdır. Uygulama, Kick\'in herkese açık web sitesini kullanır; bu site her an değişebilir.</string>
+    <string name="about_privacy">Gizlilik</string>
+    <string name="about_privacy_about">Hesap, reklam veya kullanıcı takibi yok. Kick oturumun bu TV\'de şifrelenmiş olarak kalır ve yalnızca Kick\'e gönderilir. Ayarlar ve izleme geçmişi cihazdan asla çıkmaz.</string>
+    <string name="about_privacy_about_reports">Hesap, reklam veya kullanıcı takibi yok. Kick oturumun bu TV\'de şifrelenmiş olarak kalır ve yalnızca Kick\'e gönderilir. Ayarlar ve izleme geçmişi cihazdan asla çıkmaz. Sorun raporları yalnızca Ayarlar → Geri bildirim bölümünden açarsan, orada yazdıkların ise yalnızca Gönder\'e bastığında gönderilir.</string>
+    <string name="about_open_source">Açık kaynak • MIT lisansı</string>
+</resources>

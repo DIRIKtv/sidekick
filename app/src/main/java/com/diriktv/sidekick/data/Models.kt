@@ -1,5 +1,7 @@
 package com.diriktv.sidekick.data
 
+import com.diriktv.sidekick.R
+
 /** A live stream as shown on a browse card. */
 data class LiveStream(
     val slug: String,
@@ -57,6 +59,7 @@ data class ChannelInfo(
 data class Video(
     val uuid: String,
     val title: String,
+    /** Usually empty: Kick gives the address out when it's played ([KickApi.recording]). */
     val source: String,
     val thumbnail: String?,
     val durationMs: Long,
@@ -107,6 +110,9 @@ data class DropReward(
     val claimed: Boolean = false,
     val inAppType: String? = null,
 ) {
+    /** Kick's name for it, or a plain "Drop reward" when it has none. */
+    val title: UiText get() = if (name.isEmpty()) uiText(R.string.drops_unnamed_reward) else UiText.Plain(name)
+
     val readyToClaim: Boolean
         get() = !claimed && (progress >= 1.0 - 1e-6 || (requiredMinutes > 0 && watchedMinutes >= requiredMinutes))
 
@@ -173,12 +179,12 @@ data class DropCampaign(
 
     companion object {
         /** Formats drop watch time like "30m", "2h", "2h 30m". */
-        fun formatMinutes(minutes: Int): String {
+        fun formatMinutes(minutes: Int): UiText {
             val m = minutes.coerceAtLeast(0)
             return when {
-                m >= 60 && m % 60 == 0 -> "${m / 60}h"
-                m >= 60 -> "${m / 60}h ${m % 60}m"
-                else -> "${m}m"
+                m >= 60 && m % 60 == 0 -> uiText(R.string.duration_hours, m / 60)
+                m >= 60 -> uiText(R.string.duration_hours_minutes, m / 60, m % 60)
+                else -> uiText(R.string.duration_minutes, m)
             }
         }
     }

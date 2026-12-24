@@ -31,16 +31,16 @@ internal object StreamPicker {
                 .take(24)
             if (sheet.isShowing) sheet.refresh()
         }
-        return OptionSheet.Page(title, subtitle = "Live now • ♥ = following") {
+        return OptionSheet.Page(title, subtitle = act.getString(R.string.picker_about)) {
             val list = options
             when {
-                list == null -> listOf(OptionSheet.Item("Finding live channels…", shimmer = true) {})
-                list.isEmpty() -> listOf(OptionSheet.Item("Couldn't find anyone else live", icon = R.drawable.ic_info) { it.back() })
+                list == null -> listOf(OptionSheet.Item(act.getString(R.string.finding_live), shimmer = true) {})
+                list.isEmpty() -> listOf(OptionSheet.Item(act.getString(R.string.picker_none), icon = R.drawable.ic_info) { it.back() })
                 else -> list.map { (s, followed) ->
                     OptionSheet.Item(
                         s.username,
-                        sub = listOfNotNull(s.category, s.title.takeIf { it.isNotBlank() }).joinToString(" • ").let { if (it.length > 48) it.take(47).trimEnd() + "…" else it },
-                        value = Fmt.count(s.viewers),
+                        sub = com.diriktv.sidekick.ui.Fmt.join(act, listOfNotNull(s.category, s.title.takeIf { it.isNotBlank() })).let { if (it.length > 48) it.take(47).trimEnd() + "…" else it },
+                        value = Fmt.count(act, s.viewers),
                         icon = if (followed) R.drawable.ic_heart else R.drawable.ic_play,
                     ) { sh ->
                         sh.dismiss()

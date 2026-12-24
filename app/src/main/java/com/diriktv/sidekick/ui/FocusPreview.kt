@@ -122,6 +122,7 @@ object FocusPreview {
             p.setVideoTextureView(tv)
             p.addListener(firstFrame)
             PlayerFactory.setLowLatency(p, lowLatency)
+            PlayerFactory.steadyPreview(p, maxHeight, lowLatency)
             p.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), lowLatency = lowLatency))
             p.prepare()
             p.play()

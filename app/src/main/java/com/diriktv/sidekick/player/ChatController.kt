@@ -10,9 +10,15 @@ import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.ChannelInfo
 import com.diriktv.sidekick.data.ChatClient
 import com.diriktv.sidekick.data.ChatMessage
+import com.diriktv.sidekick.data.Deletions
 import com.diriktv.sidekick.data.KickApi
 import com.diriktv.sidekick.data.PhoneChat
+import com.diriktv.sidekick.data.Removal
 import com.diriktv.sidekick.data.SevenTv
+import com.diriktv.sidekick.data.UiText
+import com.diriktv.sidekick.data.moderate
+import com.diriktv.sidekick.data.uiText
+import com.diriktv.sidekick.ui.Fmt
 import com.diriktv.sidekick.ui.dp
 import com.diriktv.sidekick.ui.setVisible
 import kotlinx.coroutines.launch
@@ -54,6 +60,8 @@ internal class ChatController(private val act: PlayerActivity) {
     /** A prediction event came in: look it up once things settle (they come in bursts). */
     private val predictionCheck = Runnable { checkPolls() }
     private val filter = ChatFilter(prefs)
+    /** What moderators removed in this channel, for messages that turn up after they were deleted. */
+    private val deletions = Deletions()
 
     private var client: ChatClient? = null
     private var connecting = false
@@ -182,6 +190,7 @@ internal class ChatController(private val act: PlayerActivity) {
 
     fun connect(c: ChannelInfo) {
         val gen = generation
+        refreshDeleted()
         if (liveChannel?.id != c.id) {
             liveChannel = c
             modes = c.chatModes
@@ -193,7 +202,7 @@ internal class ChatController(private val act: PlayerActivity) {
                 pinned = recent.pinned
                 showPinned()
                 if (!adapter.hasMessages) {
-                    val earlier = recent.messages.filter { filter.allows(it) && !adapter.contains(it.id) }
+                    val earlier = deletions.applyTo(recent.messages.filter { filter.allows(it) && !has(it.id) }, prefs.chatShowDeleted)
                     adapter.prepend(earlier)
                     if (act.mode != PlayerActivity.Mode.VOD) earlier.forEach { PhoneChat.record(it) }
                     if (panel.visibility == View.VISIBLE) list.scrollToPosition((adapter.itemCount - 1).coerceAtLeast(0))
@@ -218,24 +227,27 @@ internal class ChatController(private val act: PlayerActivity) {
                 appKey = key,
                 cluster = cluster,
                 onMessage = { receive(it) },
-                onDeleted = { id -> backlog.removeAll { it.id == id }; incoming.removeAll { it.id == id }; adapter.remove(id); PhoneChat.delete(id) },
+                onDeleted = { id, by ->
+                    deletions.deleted(id, by)
+                    moderate(by) { it.id == id }
+                    PhoneChat.delete(id, by)
+                },
                 onStatus = { system(it) },
                 channelId = c.id,
                 onRaid = { act.onRaid(it) },
                 onPinned = { pinned = it; showPinned() },
                 onPoll = { poll = it; showPoll() },
                 onBan = { user, line ->
-                    backlog.removeAll { it.username.equals(user, true) }
-                    incoming.removeAll { it.username.equals(user, true) }
-                    adapter.removeUser(user)
+                    deletions.banned(user)
+                    moderate { !it.isSystem && it.username.equals(user, true) }
                     PhoneChat.removeUser(user)
                     system(line)
                 },
                 onCleared = {
-                    backlog.clear()
-                    incoming.clear()
-                    adapter.clear()
-                    system("Chat was cleared by a moderator")
+                    moderate { !it.isSystem }
+                    PhoneChat.clear()
+                    if (!prefs.chatShowDeleted) adapter.clear()
+                    system(uiText(R.string.chat_cleared))
                 },
                 onEvent = { system(it.text) },
                 onModes = { modes = it; showModes() },
@@ -251,7 +263,7 @@ internal class ChatController(private val act: PlayerActivity) {
         }
     }
 
-    private fun system(text: String) = add(ChatMessage("sys-${System.nanoTime()}", "", null, text, emptyList(), isSystem = true))
+    private fun system(text: UiText) = add(ChatMessage("sys-${System.nanoTime()}", "", null, text.resolve(act), emptyList(), isSystem = true))
 
     /** Back after an outage: adds the messages Kick has from while chat was down. */
     private fun catchUp(c: ChannelInfo, gen: Int) {
@@ -259,9 +271,33 @@ internal class ChatController(private val act: PlayerActivity) {
         act.lifecycleScope.launch {
             val recent = runCatching { KickApi.recentChat(c.id) }.getOrNull() ?: return@launch
             if (gen != generation) return@launch
-            val missed = recent.messages.filter { it.receivedAt > since && filter.allows(it) && !adapter.contains(it.id) && incoming.none { m -> m.id == it.id } }
-            missed.forEach { add(it) }
+            val missed = recent.messages.filter { it.receivedAt > since && filter.allows(it) && !has(it.id) }
+            deletions.applyTo(missed, prefs.chatShowDeleted).forEach { add(it) }
         }
+    }
+
+    /** Message [id] is in chat already, or on its way in. */
+    private fun has(id: String) = adapter.contains(id) || incoming.any { it.id == id } || backlog.any { it.id == id }
+
+    /**
+     * A moderator removed the messages [which] picks, wherever they've got to: marked as removed
+     * [by] them if the viewer keeps deleted messages, gone otherwise.
+     */
+    private fun moderate(by: Removal = Removal.MODERATOR, which: (ChatMessage) -> Boolean) {
+        val keep = prefs.chatShowDeleted
+        PhoneChat.keepDeleted = keep
+        backlog.moderate(keep, by, which)
+        incoming.moderate(keep, by, which)
+        if (keep) adapter.markDeleted(by, which) else adapter.remove(which)
+    }
+
+    /** "Show deleted messages" may have changed: turned off, the ones marked so far go. */
+    fun refreshDeleted() {
+        PhoneChat.keepDeleted = prefs.chatShowDeleted
+        if (prefs.chatShowDeleted) return
+        backlog.removeAll { it.deleted }
+        incoming.removeAll { it.deleted }
+        adapter.remove { it.deleted }
     }
 
     private var modes = com.diriktv.sidekick.data.ChatModes()
@@ -271,7 +307,7 @@ internal class ChatController(private val act: PlayerActivity) {
         if (act.mode != PlayerActivity.Mode.VOD) PhoneChat.modes = modes
         val text = modes.describe()?.takeIf { act.mode != PlayerActivity.Mode.VOD }
         modesView.setVisible(text != null)
-        modesView.text = text
+        modesView.text = text?.resolve(act)
     }
 
     /** (Re)loads 7TV emotes for [c], or clears them when they're turned off. */
@@ -376,14 +412,15 @@ internal class ChatController(private val act: PlayerActivity) {
     private fun pollHeadText(p: com.diriktv.sidekick.data.ChatPoll): String {
         val left = p.secondsLeftNow()
         val prediction = p.kind == com.diriktv.sidekick.data.ChatPoll.PREDICTION
-        return when {
-            prediction && p.state == "RESOLVED" -> "PREDICTION • DECIDED"
-            prediction && p.state == "CANCELLED" -> "PREDICTION • CANCELLED"
-            prediction && (p.state == "LOCKED" || (p.state == "ACTIVE" && left == 0)) -> "PREDICTION • LOCKED"
-            prediction -> "PREDICTION"
-            p.state == "ENDED" || left == 0 && p.secondsLeft > 0 -> "POLL • RESULTS"
-            else -> "POLL"
-        } + if (left > 0) "  •  ${left / 60}:${"%02d".format(left % 60)} left" else ""
+        val state = when {
+            prediction && p.state == "RESOLVED" -> R.string.chat_poll_decided
+            prediction && p.state == "CANCELLED" -> R.string.chat_poll_cancelled
+            prediction && (p.state == "LOCKED" || (p.state == "ACTIVE" && left == 0)) -> R.string.chat_poll_locked
+            !prediction && (p.state == "ENDED" || left == 0 && p.secondsLeft > 0) -> R.string.chat_poll_results
+            else -> null
+        }
+        val head = listOfNotNull(if (prediction) R.string.chat_poll_prediction else R.string.chat_poll_poll, state).joinToString(" • ") { act.getString(it) }
+        return if (left > 0) "$head  •  ${act.getString(R.string.chat_poll_time_left, Fmt.time(left * 1000L))}" else head
     }
 
     /**
@@ -415,7 +452,7 @@ internal class ChatController(private val act: PlayerActivity) {
             pollHead = android.widget.TextView(act).apply {
                 text = pollHeadText(p)
                 textSize = 11f
-                letterSpacing = 0.08f
+                letterSpacing = Fmt.spacing(act, 0.08f)
                 com.diriktv.sidekick.ui.AppFonts.get(act, com.diriktv.sidekick.ui.AppFonts.Weight.MEDIUM).let { typeface = it }
                 setTextColor(act.getColor(R.color.kick_green))
             }
@@ -434,7 +471,7 @@ internal class ChatController(private val act: PlayerActivity) {
                     })
             }
             if (canVote(p)) pollView.addView(android.widget.TextView(act).apply {
-                text = "☰  to vote"
+                setText(R.string.chat_poll_vote_hint)
                 textSize = 11f
                 setTextColor(act.getColor(R.color.text_secondary))
                 setPadding(0, act.dp(6), 0, 0)
@@ -500,6 +537,7 @@ internal class ChatController(private val act: PlayerActivity) {
         showPinned()
         showPoll()
         incoming.clear()
+        deletions.clear()
         adapter.clear()
         adapter.subscriberBadges = emptyList()
         adapter.thirdPartyEmotes = emptyMap()
@@ -597,7 +635,8 @@ internal class ChatController(private val act: PlayerActivity) {
     }
 
     private fun updatePill() {
-        pill.text = if (newWhilePaused > 0) "↓  Back to newest  •  $newWhilePaused new" else "↓  Back to newest"
+        val back = act.getString(R.string.chat_back_to_newest)
+        pill.text = if (newWhilePaused > 0) "$back  •  ${act.resources.getQuantityString(R.plurals.chat_new_messages, newWhilePaused, newWhilePaused)}" else back
     }
 
     /** Keys while chat is paused. */
@@ -671,6 +710,8 @@ internal class ChatController(private val act: PlayerActivity) {
     fun applyLayout(animate: Boolean = false) {
         val l = layout
         val show = shown
+        // Back from picture-in-picture, the setting may have been changed in Settings meanwhile.
+        if (show) refreshDeleted()
         val beside = l.beside
         val panelVisible = show && (beside || !act.controls.up)
         panel.setBackgroundColor(if (beside) act.getColor(R.color.chat_bg) else (l.backing * 255 / 100 shl 24))
@@ -762,7 +803,7 @@ private class PollBar(context: android.content.Context, private val label: Strin
             interpolator = android.view.animation.DecelerateInterpolator()
             addUpdateListener {
                 share = it.animatedValue as Float
-                pct = "${(share * 100).toInt()}%"
+                pct = com.diriktv.sidekick.ui.Fmt.percent((share * 100).toInt())
                 invalidate()
             }
             start()
@@ -778,7 +819,7 @@ private class PollBar(context: android.content.Context, private val label: Strin
         typeface = com.diriktv.sidekick.ui.AppFonts.get(context, com.diriktv.sidekick.ui.AppFonts.Weight.MEDIUM)
     }
     private val rect = android.graphics.RectF()
-    private var pct = "${(share * 100).toInt()}%"
+    private var pct = com.diriktv.sidekick.ui.Fmt.percent((share * 100).toInt())
     private var shown: CharSequence = label
     private var shownFor = -1f
 

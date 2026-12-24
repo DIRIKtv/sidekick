@@ -44,9 +44,9 @@ class ChatEventParseTest {
         val (user, line) = parseBan(JSONObject("""{"id":"x","user":{"id":1,"username":"Spammer","slug":"spammer"},
             "banned_by":{"username":"mod"},"permanent":false,"duration":10}"""))!!
         assertEquals("Spammer", user)
-        assertEquals("Spammer was timed out for 10 minutes", line)
-        assertEquals("Troll was banned", parseBan(JSONObject("""{"user":{"username":"Troll"},"permanent":true}"""))!!.second)
-        assertEquals("A was timed out for 1 day", parseBan(JSONObject("""{"user":{"username":"A"},"duration":1440}"""))!!.second)
+        assertEquals("Spammer was timed out for 10 minutes", line.english())
+        assertEquals("Troll was banned", parseBan(JSONObject("""{"user":{"username":"Troll"},"permanent":true}"""))!!.second.english())
+        assertEquals("A was timed out for 1 day", parseBan(JSONObject("""{"user":{"username":"A"},"duration":1440}"""))!!.second.english())
     }
 
     @Test
@@ -54,14 +54,14 @@ class ChatEventParseTest {
         // The flat shape /api/v2/channels/<slug> returns for its chatroom.
         val m = parseChatModes(JSONObject("""{"id":1,"slow_mode":true,"followers_mode":true,"subscribers_mode":false,
             "emotes_mode":false,"message_interval":7,"following_min_duration":1440}"""))
-        assertEquals("Slow mode 7s  •  Followers only (1440 min)", m.describe())
+        assertEquals("Slow mode 7s  •  Followers only (1440 min)", m.describe()?.english())
     }
 
     @Test
     fun chatModesFromAnUpdateEvent() {
         val m = parseChatModes(JSONObject("""{"id":1,"slow_mode":{"enabled":false,"message_interval":5},
             "subscribers_mode":{"enabled":true},"followers_mode":{"enabled":false,"min_duration":0},"emotes_mode":{"enabled":false}}"""))
-        assertEquals("Subscribers only", m.describe())
+        assertEquals("Subscribers only", m.describe()?.english())
         assertNull(parseChatModes(JSONObject("""{"slow_mode":{"enabled":false}}""")).describe())
     }
 
@@ -81,11 +81,11 @@ class ChatEventParseTest {
     @Test
     fun subsGiftsAndHosts() {
         assertEquals("ann subscribed for 3 months",
-            parseChatEvent("App\\Events\\SubscriptionEvent", JSONObject("""{"username":"ann","months":3}"""))?.text)
+            parseChatEvent("App\\Events\\SubscriptionEvent", JSONObject("""{"username":"ann","months":3}"""))?.text?.english())
         assertEquals("bob gifted 5 subs", parseChatEvent("App\\Events\\GiftedSubscriptionsEvent",
-            JSONObject("""{"gifter_username":"bob","gifted_usernames":["a","b","c","d","e"]}"""))?.text)
+            JSONObject("""{"gifter_username":"bob","gifted_usernames":["a","b","c","d","e"]}"""))?.text?.english())
         assertEquals("cat is hosting with 40 viewers",
-            parseChatEvent("App\\Events\\StreamHostEvent", JSONObject("""{"host_username":"cat","number_viewers":40}"""))?.text)
+            parseChatEvent("App\\Events\\StreamHostEvent", JSONObject("""{"host_username":"cat","number_viewers":40}"""))?.text?.english())
         assertNull(parseChatEvent("App\\Events\\Other", JSONObject("{}")))
     }
 }

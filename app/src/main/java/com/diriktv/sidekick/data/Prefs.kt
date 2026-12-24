@@ -2,6 +2,8 @@ package com.diriktv.sidekick.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
+import com.diriktv.sidekick.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -16,16 +18,17 @@ data class Favorite(
 /** Local settings, favorites and watch history. */
 class Prefs(context: Context) {
     companion object {
-        val CHAT_TEXT_SIZES = listOf(13 to "Small", 15 to "Medium", 17 to "Large", 20 to "Extra large")
-        val CHAT_WIDTHS = listOf(250 to "Narrow", 300 to "Normal", 360 to "Wide")
+        // Each value with the string that names it.
+        val CHAT_TEXT_SIZES = listOf(13 to R.string.size_small, 15 to R.string.size_medium, 17 to R.string.size_large, 20 to R.string.size_extra_large)
+        val CHAT_WIDTHS = listOf(250 to R.string.width_narrow, 300 to R.string.width_normal, 360 to R.string.width_wide)
 
         /** Space above and below each chat message, in dp. */
-        val CHAT_SPACINGS = listOf(1 to "Compact", 3 to "Comfortable", 6 to "Roomy")
-        val EMOTE_SIZES = listOf(1.0f to "Small", 1.25f to "Medium", 1.6f to "Large", 2.0f to "Extra large")
+        val CHAT_SPACINGS = listOf(1 to R.string.spacing_compact, 3 to R.string.spacing_comfortable, 6 to R.string.spacing_roomy)
+        val EMOTE_SIZES = listOf(1.0f to R.string.size_small, 1.25f to R.string.size_medium, 1.6f to R.string.size_large, 2.0f to R.string.size_extra_large)
 
-        fun emoteSizeLabel(scale: Float) = EMOTE_SIZES.firstOrNull { it.first == scale }?.second ?: "Medium"
+        @StringRes fun emoteSizeLabel(scale: Float) = EMOTE_SIZES.firstOrNull { it.first == scale }?.second ?: R.string.size_medium
 
-        fun chatWidthLabel(dp: Int) = CHAT_WIDTHS.firstOrNull { it.first == dp }?.second ?: "${dp}dp"
+        fun chatWidthLabel(dp: Int) = CHAT_WIDTHS.firstOrNull { it.first == dp }?.let { uiText(it.second) } ?: uiText(R.string.unit_dp, dp)
 
         /** Channels with a chat layout of their own kept at most; the least recently watched go first. */
         const val MAX_CHAT_LAYOUTS = 40
@@ -83,6 +86,11 @@ class Prefs(context: Context) {
     var lowLatency: Boolean
         get() = sp.getBoolean("low_latency_v2", false)
         set(v) = sp.edit().putBoolean("low_latency_v2", v).apply()
+
+    /** Who looks up server addresses for the app (see [AppDns]). */
+    var dnsServer: DnsProvider
+        get() = DnsProvider.of(sp.getString("dns_server", null))
+        set(v) = sp.edit().putString("dns_server", v.key).apply()
 
     /** Automatically report live watch time to Kick so Drops & Rewards accumulate while watching. */
     var dropsAutoTrack: Boolean
@@ -156,6 +164,11 @@ class Prefs(context: Context) {
     var chatHideCommands: Boolean
         get() = sp.getBoolean("chat_hide_commands", false)
         set(v) = sp.edit().putBoolean("chat_hide_commands", v).apply()
+
+    /** Keep messages removed by moderators in chat, marked as deleted, instead of taking them out. */
+    var chatShowDeleted: Boolean
+        get() = sp.getBoolean("chat_show_deleted", false)
+        set(v) = sp.edit().putBoolean("chat_show_deleted", v).apply()
 
     /** Pace busy chats so messages stay readable, skipping some when chat runs far ahead. */
     var chatCalm: Boolean
@@ -350,6 +363,16 @@ class Prefs(context: Context) {
     var whatsNewSeen: String?
         get() = sp.getString("whats_new_seen", null)
         set(v) = sp.edit().putString("whats_new_seen", v).apply()
+
+    /** When this TV turned on [ProblemReports], or 0 while they're off. Never in a backup. */
+    var problemReportsSince: Long
+        get() = sp.getLong("problem_reports_since", 0)
+        set(v) = sp.edit().putLong("problem_reports_since", v).apply()
+
+    /** The after-a-crash sheet has offered [ProblemReports] once; it doesn't ask again. */
+    var problemReportsOffered: Boolean
+        get() = sp.getBoolean("problem_reports_offered", false)
+        set(v) = sp.edit().putBoolean("problem_reports_offered", v).apply()
 
     /** Pages slide in from the direction you moved in the side menu. */
     var pageTransitions: Boolean

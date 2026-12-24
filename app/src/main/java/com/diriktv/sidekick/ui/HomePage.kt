@@ -106,6 +106,8 @@ class HomePage(private val act: FragmentActivity) : MainPage {
     }
 
     private inner class Row(
+        /** Tells the row apart from the others across reloads. */
+        val id: String,
         val title: String,
         /** Built from this TV's watch history rather than loaded from Kick. */
         val local: Boolean = false,
@@ -168,7 +170,7 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         }
 
         override fun getItemId(position: Int) =
-            if (position < heroOffset) Long.MIN_VALUE else stableId("row:" + rows[position - heroOffset].title)
+            if (position < heroOffset) Long.MIN_VALUE else stableId("row:" + rows[position - heroOffset].id)
 
         override fun getItemCount() = rows.size + heroOffset
 
@@ -287,7 +289,7 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         loadedHistory = historyStamp()
         rows += historyRows()
         val top = snap.top.filterNot { prefs.isHiddenCategory(it.category) }
-        if (top.isNotEmpty()) rows += Row(topTitle(lang)) { Page(top.map { GridItem.Stream(it) }, null) }
+        if (top.isNotEmpty()) rows += Row("top", topTitle(lang)) { Page(top.map { GridItem.Stream(it) }, null) }
         rows.forEach { it.loadMore() }
         rowAdapter.notifyItemRangeInserted(0, rows.size + heroOffset)
         progress.setVisible(false)
@@ -303,7 +305,8 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         Thread({ runCatching { file.writeText(json) } }, "home-snapshot").start()
     }
 
-    private fun topTitle(lang: String?) = if (lang == null) "Top live" else "Top live • ${Languages.label(lang)}"
+    private fun topTitle(lang: String?) = if (lang == null) act.getString(R.string.home_top_live)
+        else act.getString(R.string.home_top_live_in, Languages.label(act, lang))
 
     /**
      * Home has been on screen a while: viewer counts, titles and thumbnails on its live cards
@@ -422,18 +425,18 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         v.findViewById<ImageView>(R.id.heroAvatar).loadAvatar(s.avatar, s.username)
         v.findViewById<TextView>(R.id.heroName).text = s.username
         v.findViewById<TextView>(R.id.heroTitle).text = Fmt.cleanTitle(s.title)
-        v.findViewById<TextView>(R.id.heroViewers).text = Fmt.viewers(s.viewers)
+        v.findViewById<TextView>(R.id.heroViewers).text = Fmt.viewers(act, s.viewers)
         v.findViewById<TextView>(R.id.heroCategory).apply {
             text = s.category
             setVisible(!s.category.isNullOrBlank())
         }
         v.findViewById<TextView>(R.id.heroUptime).apply {
-            text = Fmt.uptimeShort(s.startTime)
+            text = Fmt.uptimeShort(act, s.startTime)
             setVisible(text.isNotEmpty())
         }
         v.findViewById<TextView>(R.id.heroEyebrow).text = SpannableStringBuilder()
-            .append("LIVE", BoldSpan(AppFonts.get(act, AppFonts.Weight.BLACK)), 0)
-            .append(if (heroFromFollows) "  ·  Following" else "  ·  Featured")
+            .append(act.getString(R.string.live_badge), BoldSpan(AppFonts.get(act, AppFonts.Weight.BLACK)), 0)
+            .append("  ·  ").append(act.getString(if (heroFromFollows) R.string.following else R.string.home_featured))
 
         v.findViewById<StepPlayerView>(R.id.heroSteps).apply {
             bind(heroItems.size, heroIndex)
@@ -466,11 +469,11 @@ class HomePage(private val act: FragmentActivity) : MainPage {
 
     /** Past broadcasts started but not finished, most recent first. */
     private fun continueWatching(): List<GridItem> = prefs.history
-        .filter { it.kind == HistoryEntry.VOD && it.source != null && it.videoId != null }
+        .filter { it.kind == HistoryEntry.VOD && it.videoId != null }
         .mapNotNull { e ->
             val pos = prefs.vodPosition(e.videoId!!)
             if (pos < 10_000 || (e.durationMs > 0 && pos > e.durationMs - 60_000)) return@mapNotNull null
-            val video = Video(e.videoId, e.title, e.source!!, e.thumbnail, e.durationMs, 0, e.createdAt, e.category)
+            val video = Video(e.videoId, e.title, e.source.orEmpty(), e.thumbnail, e.durationMs, 0, e.createdAt, e.category)
             GridItem.Vod(video, e.slug, if (e.durationMs > 0) pos.toFloat() / e.durationMs else 0f, channelName = e.username)
         }
         .take(20)
@@ -480,15 +483,15 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         val seen = HashSet<String>()
         return prefs.history.filter { seen.add(it.slug.lowercase()) }.take(20).map { e ->
             val live = e.slug.lowercase() in liveSlugs
-            GridItem.Channel(e.slug, e.username, e.avatar, live, if (live) "Live now" else "Watched ${Fmt.ago(e.watchedAt)}")
+            GridItem.Channel(e.slug, e.username, e.avatar, live, if (live) act.getString(R.string.live_now) else act.getString(R.string.home_watched, Fmt.ago(act, e.watchedAt)))
         }
     }
 
     private fun historyRows(): List<Row> = buildList {
         val cont = continueWatching()
-        if (cont.isNotEmpty()) add(Row("Continue watching", local = true) { Page(cont, null) })
+        if (cont.isNotEmpty()) add(Row("continue", act.getString(R.string.home_continue_watching), local = true) { Page(cont, null) })
         val recent = recentlyWatched()
-        if (recent.isNotEmpty()) add(Row("Recently watched", local = true, circles = true) { Page(recent, null) })
+        if (recent.isNotEmpty()) add(Row("recent", act.getString(R.string.home_recently_watched), local = true, circles = true) { Page(recent, null) })
     }
 
     /** After watching something, update just the history rows instead of reloading Home. */
@@ -547,19 +550,19 @@ class HomePage(private val act: FragmentActivity) : MainPage {
                 saveSnapshot(heroItems, heroFromFollows, top?.items.orEmpty())
                 // The first page is already here; later asks (more cards, an in-place refresh) go to Kick.
                 var firstTop = top
-                newRows += Row(topTitle(lang)) { cursor ->
+                newRows += Row("top", topTitle(lang)) { cursor ->
                     val ready = if (cursor == null) firstTop.also { firstTop = null } else null
                     (ready ?: KickApi.livestreams(cursor = cursor, language = lang)).asCards()
                 }
                 if (lang != null) {
-                    newRows += Row("Top live • All languages") { KickApi.livestreams(cursor = it).asCards() }
+                    newRows += Row("top_all", topTitle("")) { KickApi.livestreams(cursor = it).asCards() }
                 }
-                newRows += Row("Top clips today") { cursor ->
+                newRows += Row("clips", act.getString(R.string.home_top_clips)) { cursor ->
                     val page = KickApi.clips(cursor = cursor, time = "day")
                     Page(page.items.map { GridItem.Clip(it) }, page.next)
                 }
                 for (cat in categoriesResult.getOrDefault(emptyList()).filterNot { prefs.isHiddenCategory(it.name) }) {
-                    newRows += Row(cat.name) { KickApi.livestreams(cursor = it, categoryId = cat.id, language = lang).asCards() }
+                    newRows += Row("category:${cat.id}", cat.name) { KickApi.livestreams(cursor = it, categoryId = cat.id, language = lang).asCards() }
                 }
 
                 rows.clear()
@@ -590,7 +593,7 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         lastLoad = 0 // try again next time Home is shown
         if (rows.any { !it.local && it.adapter.itemCount > 0 }) {
             // Already showing something: keep it rather than swapping it for an error.
-            android.widget.Toast.makeText(act, "Couldn't refresh Home. ${com.diriktv.sidekick.data.KickErrors.describe(e)}",
+            android.widget.Toast.makeText(act, act.getString(R.string.home_error_refresh, com.diriktv.sidekick.data.KickErrors.describe(e).resolve(act)),
                 android.widget.Toast.LENGTH_LONG).show()
             return
         }
@@ -599,8 +602,8 @@ class HomePage(private val act: FragmentActivity) : MainPage {
         @Suppress("NotifyDataSetChanged") // everything went
         rowAdapter.notifyDataSetChanged()
         status.gravity = android.view.Gravity.CENTER
-        status.text = "Couldn't reach Kick\n\n${com.diriktv.sidekick.data.KickErrors.describe(e)}\n\n" +
-            "Press ☰ to try again. Home also reloads by itself when the connection comes back."
+        status.text = listOf(act.getString(R.string.home_error_load), com.diriktv.sidekick.data.KickErrors.describe(e).resolve(act),
+            act.getString(R.string.home_error_retry)).joinToString("\n\n")
     }
 
     /** The internet came back: if Home couldn't load, or rows failed, load them now. */
@@ -659,12 +662,16 @@ private class HomeSnapshot(val hero: List<LiveStream>, val heroFromFollows: Bool
     }
 }
 
+/** The languages streams can be filtered by: Kick's code for each, and the string that names it. */
 object Languages {
     val all = listOf(
-        "" to "All languages", "en" to "English", "es" to "Spanish", "pt" to "Portuguese", "de" to "German",
-        "fr" to "French", "it" to "Italian", "ar" to "Arabic", "tr" to "Turkish", "ru" to "Russian",
-        "pl" to "Polish", "nl" to "Dutch", "ja" to "Japanese", "ko" to "Korean",
+        "" to R.string.language_all, "en" to R.string.language_en, "es" to R.string.language_es,
+        "pt" to R.string.language_pt, "de" to R.string.language_de, "fr" to R.string.language_fr,
+        "it" to R.string.language_it, "ar" to R.string.language_ar, "tr" to R.string.language_tr,
+        "ru" to R.string.language_ru, "pl" to R.string.language_pl, "nl" to R.string.language_nl,
+        "ja" to R.string.language_ja, "ko" to R.string.language_ko,
     )
 
-    fun label(code: String) = all.firstOrNull { it.first == code }?.second ?: code
+    fun label(c: android.content.Context, code: String): String =
+        all.firstOrNull { it.first == code }?.let { c.getString(it.second) } ?: code
 }

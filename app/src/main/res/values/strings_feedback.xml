@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → Feedback: writing to Sidekick's developer from the TV, or on a phone through a page the TV serves. -->
+<resources>
+    <!-- Name of the section in Settings, and the small heading above its menus. -->
+    <string name="feedback_section">Feedback</string>
+
+    <!-- Rows in Settings → Feedback; also the titles of the screens they open. -->
+    <string name="feedback_bug">Report a bug</string>
+    <string name="feedback_bug_summary">Something not working? Tell Sidekick\'s developer, from your phone or here</string>
+    <!-- The same row in copies of the app that can only link to GitHub, a website for reporting problems in software. -->
+    <string name="feedback_bug_summary_github">Opens a bug report on GitHub on your phone, with this TV\'s details filled in</string>
+    <string name="feedback_suggest">Suggest a feature</string>
+    <string name="feedback_suggest_summary">Something you\'d like Sidekick to do, or do better</string>
+    <!-- A switch. Sentry is the name of a service. -->
+    <string name="feedback_reports">Send problem reports</string>
+    <string name="feedback_reports_summary">When Sidekick crashes or a stream won\'t play, sends the technical details to its developer through Sentry. Your account, the channels you watch, your searches and chat are never included.</string>
+
+    <!-- What is sent along with the message. %1$s: app version, like 1.12.0. %2$s: the TV's maker and model. %3$s: Android version, like 12. -->
+    <string name="feedback_included">Sent with it: Sidekick %1$s, %2$s, Android %3$s.</string>
+    <string name="feedback_never">Your Kick account and what you watch are never included.</string>
+
+    <!-- The menu that opens first. -->
+    <string name="feedback_on_phone">Write it on your phone</string>
+    <string name="feedback_on_phone_sub">Scan a code and type there</string>
+    <string name="feedback_on_tv">Write it on this TV</string>
+    <string name="feedback_on_tv_sub">With the TV\'s keyboard</string>
+    <string name="feedback_crash_include">Include the last crash</string>
+    <!-- Under "Include the last crash". -->
+    <string name="feedback_crash_include_sub">Which error it was and where in Sidekick\'s code. You can read it before sending.</string>
+    <!-- Whether the crash is included. -->
+    <string name="feedback_crash_on">Yes</string>
+    <string name="feedback_crash_off">No</string>
+    <string name="feedback_test_connection">Test my connection first</string>
+    <string name="feedback_test_connection_sub">If streams buffer or won\'t load, this can tell you why</string>
+    <string name="feedback_on_github">Use GitHub instead</string>
+    <string name="feedback_on_github_sub">For people with a GitHub account. Posts there are public.</string>
+
+    <!-- The QR code for writing on a phone. -->
+    <string name="feedback_phone_body">Scan with your phone\'s camera and write it there. Your phone needs to be on the same Wi-Fi, and this screen has to stay open until you\'ve sent it.</string>
+    <string name="feedback_no_network">The phone page needs the TV to be on Wi-Fi or Ethernet. You can write it here instead.</string>
+
+    <!-- Writing on the TV, or on the phone page. -->
+    <string name="feedback_bug_hint">What happened, and what were you doing?</string>
+    <string name="feedback_suggest_hint">What would you like, and how would you use it?</string>
+    <string name="feedback_email">Email, only if you\'d like a reply</string>
+    <string name="feedback_bad_email">That email address doesn\'t look right. Fix it, or leave it empty.</string>
+    <string name="feedback_write_first">Write something first</string>
+    <!-- Buttons. -->
+    <string name="feedback_send">Send</string>
+    <string name="feedback_close">Close</string>
+    <string name="feedback_try_again">Try again</string>
+    <string name="feedback_edit">Change it</string>
+
+    <!-- While sending, and how it went. -->
+    <string name="feedback_sending">Sending…</string>
+    <string name="feedback_sent">Sent. Thank you!</string>
+    <string name="feedback_sent_about">It\'s with Sidekick\'s developer now. If you left an email address, you may get a reply there.</string>
+    <string name="feedback_failed">Couldn\'t send it</string>
+    <string name="feedback_failed_offline">It didn\'t get through. Check the TV\'s internet connection and try again in a moment. What you wrote is kept until you close Sidekick.</string>
+    <plurals name="feedback_failed_wait">
+        <item quantity="one">Too many messages right now. Try again in %1$d minute. What you wrote is kept until you close Sidekick.</item>
+        <item quantity="other">Too many messages right now. Try again in %1$d minutes. What you wrote is kept until you close Sidekick.</item>
+    </plurals>
+    <string name="feedback_failed_refused">Sidekick can\'t take messages here at the moment. Scan with your phone to post it on GitHub instead, with what you wrote filled in. Posts there are public.</string>
+
+    <!-- The QR code for GitHub. -->
+    <string name="feedback_github_bug_body">Scan with your phone to open a bug report on GitHub. Sidekick\'s version and this TV\'s model are filled in for you. Nothing is sent until you submit it, and it\'s public.\n\nStreams buffering? Try Test my connection first, in Settings → App.</string>
+    <!-- The same, when Sidekick crashed before. -->
+    <string name="feedback_github_crash_body">Scan with your phone to open a bug report on GitHub. Sidekick\'s version, this TV\'s model and the details of the last crash are filled in for you. Nothing is sent until you submit it, and it\'s public.</string>
+    <string name="feedback_github_suggest_body">Scan with your phone to post your idea on GitHub. Nothing is sent until you submit it, and it\'s public.</string>
+
+    <!-- The sheet that opens after a crash. -->
+    <string name="feedback_after_crash">A report helps get it fixed. You can see what\'s in it first, and nothing is sent until you say so.</string>
+    <string name="feedback_after_crash_report">Report it</string>
+
+    <!-- The page on the phone. -->
+    <string name="feedback_page_title">Sidekick feedback</string>
+    <string name="feedback_page_tip">Streams buffering? In Sidekick on your TV, Settings → App → Test my connection can tell you why.</string>
+    <string name="feedback_page_crash_show">See what\'s in it</string>
+    <string name="feedback_page_empty">Write something first.</string>
+    <string name="feedback_page_refused">Couldn\'t send it. Your TV shows a code for posting it on GitHub instead.</string>
+    <string name="feedback_page_busy">Your TV is still sending the last one.</string>
+    <string name="feedback_page_too_many">Too many tries. Wait a minute.</string>
+    <string name="feedback_page_expired">This page has expired. Open Settings → Feedback on your TV and scan the new code.</string>
+    <string name="feedback_page_unreachable">Couldn\'t reach your TV. Is the code still on its screen, and your phone on the same Wi-Fi?</string>
+</resources>

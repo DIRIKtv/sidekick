@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Watching: the player, its menu, chat and multi-view, in Arabic. Notes on each text: values/strings_player.xml. -->
+
+    <!-- ======== Watching: words used in several places ======== -->
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="play">تشغيل</string>
+    <string name="paused">متوقف مؤقتًا</string>
+    <string name="quality">الجودة</string>
+    <string name="quality_auto">تلقائي</string>
+    <string name="captions">الترجمة النصية</string>
+    <string name="chat">الدردشة</string>
+    <string name="past_broadcast">بث سابق</string>
+    <string name="stream_ended">انتهى البث</string>
+    <string name="watch_channel">مشاهدة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="go_to_channel">الانتقال إلى القناة</string>
+    <string name="stay_here">البقاء هنا</string>
+    <plurals name="minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="zero">%1$d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
+    </plurals>
+    <string name="finding_live">جارٍ البحث عن قنوات مباشرة…</string>
+
+    <!-- ======== The player's controls ======== -->
+    <string name="go_live">للمباشر</string>
+    <string name="tooltip_back">ترجيع %1$d ث</string>
+    <string name="tooltip_forward">تقديم %1$d ث</string>
+    <string name="tooltip_at_live">المشاهدة مباشرة الآن</string>
+    <string name="tooltip_jump_to_live">الانتقال إلى المباشر</string>
+    <string name="tooltip_hide_chat">إخفاء الدردشة</string>
+    <string name="tooltip_go_to">الانتقال إلى <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="rewind">ترجيع</string>
+    <string name="forward">تقديم</string>
+    <string name="play_pause">تشغيل/إيقاف مؤقت</string>
+    <string name="player_sleep">النوم: <xliff:g id="when" example="12:34 left">%1$s</xliff:g></string>
+
+    <!-- ======== Short notes over the picture ======== -->
+    <string name="paused_other_sound">توقف مؤقتًا: تطبيق آخر يشغّل صوتًا</string>
+    <string name="low_latency_turned_on">التأخير المنخفض مفعّل</string>
+    <string name="low_latency_turned_off">التأخير المنخفض متوقف</string>
+    <string name="loudness_turned_on">موازنة مستوى الصوت مفعّلة</string>
+    <string name="loudness_turned_off">موازنة مستوى الصوت متوقفة</string>
+    <string name="picture_size_changed">حجم الصورة: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="quality_changed">الجودة: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="speed_changed">السرعة: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
+    <string name="rewind_unavailable">الترجيع غير متاح لهذا البث</string>
+    <string name="watching_behind">المشاهدة متأخرة <xliff:g id="time" example="12:34">%1$s</xliff:g> عن المباشر</string>
+    <string name="back_to_live">عودة إلى المباشر</string>
+    <string name="resuming_from">الاستئناف من <xliff:g id="time" example="12:34">%1$s</xliff:g></string>
+    <string name="followed_channel">تمت متابعة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="unfollowed_channel">أُلغيت متابعة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="stream_stalled">تعثّر البث، جارٍ إعادة الاتصال…</string>
+    <string name="zap_error">تعذّر التحقق من القنوات المباشرة</string>
+    <string name="zap_none">لا قناة متابَعة أخرى تبث الآن</string>
+    <string name="quality_too_much">جودة <xliff:g id="quality" example="1080p">%1$s</xliff:g> فوق قدرة هذا التلفزيون، جارٍ التبديل إلى <xliff:g id="lower_quality" example="720p">%2$s</xliff:g></string>
+    <string name="steady_low_latency_paused">ما زال البث يتقطّع، لذا أُوقف التأخير المنخفض مؤقتًا لهذا البث</string>
+    <string name="steady_auto_lowered">اتصالك أبطأ من أن يكفي لجودة <xliff:g id="quality" example="1080p">%1$s</xliff:g>، لذا يبقى «تلقائي» عند <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> أو أقل مؤقتًا</string>
+    <string name="steady_lowered">اتصالك أبطأ من أن يكفي لجودة <xliff:g id="quality" example="1080p">%1$s</xliff:g>، لذا خُفّضت إلى <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> مؤقتًا</string>
+    <string name="steady_raised">أصبح اتصالك أكثر ثباتًا، جارٍ العودة إلى <xliff:g id="quality" example="1080p">%1$s</xliff:g></string>
+    <string name="drop_claimed">تم استلام المكافأة: <xliff:g id="reward">%1$s</xliff:g></string>
+    <plurals name="drops_claimed_count">
+        <item quantity="zero">لم تُستلَم أي مكافأة</item>
+        <item quantity="one">تم استلام مكافأة واحدة</item>
+        <item quantity="two">تم استلام مكافأتين</item>
+        <item quantity="few">تم استلام %1$d مكافآت</item>
+        <item quantity="many">تم استلام %1$d مكافأة</item>
+        <item quantity="other">تم استلام %1$d مكافأة</item>
+    </plurals>
+    <string name="drop_ready">مكافأة جاهزة: <xliff:g id="reward">%1$s</xliff:g> • ☰ ← مكافآت Drops</string>
+
+    <!-- ======== Going on with a past broadcast ======== -->
+    <string name="resume_title">المتابعة من حيث توقفت؟</string>
+    <string name="resume_about">توقفت عند <xliff:g id="time" example="1:12:34">%1$s</xliff:g>.</string>
+    <string name="resume_from">الاستئناف من <xliff:g id="time" example="1:12:34">%1$s</xliff:g></string>
+    <string name="start_over">البدء من جديد</string>
+
+    <!-- ======== Raids ======== -->
+    <string name="raid_title">رايد!</string>
+    <string name="raid_about">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهديها إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>.</string>
+    <plurals name="raid_about_viewers">
+        <item quantity="zero">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهديها إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>.</item>
+        <item quantity="one">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهدًا واحدًا إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>.</item>
+        <item quantity="two">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهدَين اثنين إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>.</item>
+        <item quantity="few">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهديها إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>، وهم <xliff:g id="count" example="12.3K">%3$s</xliff:g> مشاهدين.</item>
+        <item quantity="many">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهديها إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>، وهم <xliff:g id="count" example="12.3K">%3$s</xliff:g> مشاهدًا.</item>
+        <item quantity="other">ترسل قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> مشاهديها إلى قناة <xliff:g id="target" example="bob">%2$s</xliff:g>، وهم <xliff:g id="count" example="12.3K">%3$s</xliff:g> مشاهد.</item>
+    </plurals>
+    <string name="raid_going">رايد من <xliff:g id="channel" example="ann">%1$s</xliff:g> على <xliff:g id="target" example="bob">%2$s</xliff:g>، جارٍ نقلك إلى هناك</string>
+
+    <!-- ======== When a stream won't play ======== -->
+    <string name="error_load_channel">تعذّر تحميل <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="error_offline_retries">يُرجى التحقق من اتصال الإنترنت؛ تُعاد المحاولة تلقائيًا عند عودة الاتصال.</string>
+    <string name="error_lost_connection">انقطع الاتصال</string>
+    <string name="error_lost_connection_about">توقف تحميل الفيديو. يُرجى التحقق من الإنترنت؛ يُستأنف التشغيل تلقائيًا عند عودة الاتصال.</string>
+    <string name="error_video_unavailable">هذا الفيديو غير متاح</string>
+    <string name="error_video_unavailable_about">لم يرسله Kick. ربما أُزيل، أو انتهى البث للتو.</string>
+    <string name="error_decoder">تعذّر على تلفزيونك تشغيل هذا</string>
+    <string name="error_decoder_about">يمكنك تجربة جودة أقل؛ فهي أسهل على التلفزيون.</string>
+    <string name="error_playback">حدث خطأ ما</string>
+    <string name="error_playback_about">توقف التشغيل بشكل غير متوقع. عادةً ما تحل إعادة المحاولة المشكلة.</string>
+    <string name="error_offline">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> لا تبث الآن</string>
+    <string name="error_offline_about">يمكنك مشاهدة البثوث السابقة والمقاطع في صفحة القناة.</string>
+    <string name="error_lower_quality">جودة أقل</string>
+    <string name="error_open_channel">فتح القناة</string>
+    <string name="error_go_back">رجوع</string>
+
+    <!-- ======== When a stream ends ======== -->
+    <string name="end_eyebrow_ended">انتهى البث</string>
+    <string name="end_eyebrow_offline">غير متصل</string>
+    <string name="end_title_ended">انتهى بث قناة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="end_title_offline">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> لا تبث الآن</string>
+    <string name="end_thanks_streamed">شكرًا على المشاهدة. استمر البث <xliff:g id="time" example="5h 12m">%1$s</xliff:g>.</string>
+    <string name="end_thanks">شكرًا على المشاهدة.</string>
+    <string name="end_check_back">يمكنك العودة لاحقًا، أو مشاهدة بث سابق.</string>
+    <string name="end_up_next">"التالي  ·  <xliff:g id="reason" example="POPULAR IN CHESS">%1$s</xliff:g>"</string>
+    <string name="end_reason_raid">رايد من <xliff:g id="channel" example="ann">%1$s</xliff:g> على <xliff:g id="target" example="bob">%2$s</xliff:g></string>
+    <string name="end_reason_following">مباشر من قنواتك المتابَعة</string>
+    <string name="end_reason_category">رائج في <xliff:g id="category" example="Chess">%1$s</xliff:g></string>
+    <string name="end_reason_popular">رائج على Kick الآن</string>
+    <string name="end_watch_in">مشاهدة <xliff:g id="channel" example="ann">%1$s</xliff:g> خلال %2$d</string>
+    <string name="end_open_channel">فتح <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+
+    <string name="clip_next_in">التالي خلال %1$d</string>
+    <string name="clip_next_hint">"زر OK  التشغيل الآن     زر الرجوع  البقاء هنا"</string>
+
+    <!-- ======== Channels you follow, over the picture ======== -->
+    <string name="rail_title">مباشر الآن من قنواتك المتابَعة</string>
+    <string name="rail_error">تعذّر التحقق من القنوات المباشرة. يمكنك إعادة المحاولة بعد لحظات.</string>
+    <string name="rail_no_follows">بعد متابعة قنوات (أو تسجيل الدخول إلى Kick)، تظهر هنا القنوات المباشرة.</string>
+    <string name="rail_none">لا قناة متابَعة أخرى تبث الآن.</string>
+
+    <!-- ======== Sleep timer ======== -->
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="sleep_about">يتوقف التشغيل ويمكن للتلفزيون الدخول في وضع السكون.</string>
+    <string name="sleep_hour_and_a_half">ساعة ونصف</string>
+    <string name="sleep_stream_ends">عند انتهاء هذا البث</string>
+    <string name="sleep_stream_ends_about">بدلًا من الانتقال إلى البث التالي</string>
+    <string name="sleep_video_ends">عند نهاية هذا الفيديو</string>
+    <string name="sleep_time_left">بقي <xliff:g id="time" example="12:34">%1$s</xliff:g></string>
+    <string name="sleep_end_of_video">نهاية الفيديو</string>
+    <string name="sleep_end_of_stream">نهاية البث</string>
+    <string name="sleep_set">مؤقت النوم: <xliff:g id="time" example="30 minutes">%1$s</xliff:g></string>
+    <string name="sleep_stopping_channel">سيتوقف التشغيل عند انتهاء بث <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="sleep_stopping_stream">سيتوقف التشغيل عند انتهاء هذا البث</string>
+    <string name="sleep_stopping_video">سيتوقف التشغيل عند نهاية هذا الفيديو</string>
+    <string name="sleep_turned_off">مؤقت النوم متوقف</string>
+    <string name="sleep_warning">مؤقت النوم: يتوقف التشغيل بعد دقيقة واحدة</string>
+    <string name="sleep_still_watching">هل المشاهدة مستمرة؟</string>
+    <string name="sleep_still_watching_about">يتوقف التشغيل بعد دقيقة واحدة.</string>
+    <string name="sleep_extend">مواصلة المشاهدة 15 دقيقة أخرى</string>
+    <string name="sleep_turn_off">إيقاف مؤقت النوم</string>
+    <string name="sleep_let_stop">التوقف بعد دقيقة</string>
+    <string name="sleep_stopped">أوقف مؤقت النوم التشغيل.</string>
+    <string name="sleep_keep_watching">مواصلة المشاهدة</string>
+
+    <!-- ======== The player's menu (☰) ======== -->
+    <string name="menu_player">المشغّل</string>
+    <string name="menu_went_live">بدأ البث للتو</string>
+    <string name="menu_low_latency_about">أقرب إلى اللحظة المباشرة؛ يعود إليها إن تأخر البث</string>
+    <string name="menu_low_latency_paused_about">متوقف مؤقتًا لهذا البث بسبب استمرار التقطّع</string>
+    <string name="menu_chat_hidden">مخفية</string>
+    <string name="menu_loudness_about">ترفع الكلام الخافت وتخفض الأصوات العالية</string>
+    <string name="menu_multiview_about">مشاهدة قناة مباشرة أخرى إلى جانب هذه</string>
+    <string name="menu_pip_about">مواصلة المشاهدة في زاوية الشاشة أثناء التصفّح</string>
+    <string name="menu_stats">إحصاءات تقنية</string>
+    <string name="menu_test_connection_about">يوقف الفيديو لحظات لمعرفة ما هو بطيء أو لا يستجيب</string>
+    <string name="menu_alerts_about">إشعار عندما تبدأ قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> البث</string>
+    <string name="menu_alerts_about_channel">إشعار عندما تبدأ هذه القناة البث</string>
+    <string name="menu_channel_about">البثوث السابقة والمقاطع والمعلومات</string>
+
+    <!-- ======== Quality, speed, captions and picture size ======== -->
+    <string name="quality_auto_about">تتكيّف مع اتصالك • الآن <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="quality_remembered">يُحفظ اختيارك للمرة القادمة.</string>
+    <string name="quality_held">مثبّتة عند <xliff:g id="quality" example="720p">%1$s</xliff:g> أو أقل مؤقتًا بسبب بطء اتصالك. لتجربة جودة مجددًا، يكفي اختيارها.</string>
+    <string name="quality_source">المصدر</string>
+    <string name="menu_speed">سرعة التشغيل</string>
+    <string name="speed_normal">عادية</string>
+    <string name="speed_times"><xliff:g id="speed" example="1.5">%1$s</xliff:g>x</string>
+    <string name="captions_about">مُنشأة تلقائيًا من Kick • يُحفظ اختيارك للمرة القادمة</string>
+    <string name="captions_track">المسار %1$d</string>
+    <string name="picture_size">حجم الصورة</string>
+    <string name="picture_size_about">للبثوث بأبعاد 4:3 والبثوث فائقة العرض</string>
+    <string name="picture_size_remembered">يُحفظ لكل البثوث.</string>
+    <string name="picture_fit">ملاءمة</string>
+    <string name="picture_fit_about">الصورة كاملة، مع أشرطة سوداء إن لم تطابق الشاشة</string>
+    <string name="picture_stretch">تمديد</string>
+    <string name="picture_stretch_about">تُمدَّد الصورة لتملأ الشاشة</string>
+    <string name="picture_zoom">تكبير</string>
+    <string name="picture_zoom_about">تملأ الشاشة مع قص الأطراف</string>
+
+    <!-- ======== The menu's chat page ======== -->
+    <string name="menu_layout">تخصيص التخطيط</string>
+    <string name="menu_layout_about">وضع الدردشة في أي مكان وبأي حجم، ويُحفظ ذلك لقناة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="menu_layout_about_channel">وضع الدردشة في أي مكان وبأي حجم، ويُحفظ ذلك لهذه القناة</string>
+    <string name="menu_scroll_back">الرجوع في الدردشة</string>
+    <string name="menu_scroll_back_about">إيقاف الدردشة مؤقتًا لقراءة رسائل سابقة (▲▼، وزر OK للعودة)</string>
+    <string name="menu_scroll_back_hidden">يلزم إظهار الدردشة أولًا</string>
+    <string name="menu_filters">الفلاتر</string>
+    <plurals name="menu_filters_on">
+        <item quantity="zero">لا فلاتر</item>
+        <item quantity="one">فلتر واحد</item>
+        <item quantity="two">فلتران</item>
+        <item quantity="few">%1$d فلاتر</item>
+        <item quantity="many">%1$d فلترًا</item>
+        <item quantity="other">%1$d فلتر</item>
+    </plurals>
+    <string name="menu_filters_about">تُطبَّق على الرسائل الجديدة.</string>
+    <string name="menu_text_size">حجم النص</string>
+    <string name="menu_muted_words_about">إخفاء الرسائل التي تحتوي على هذه الكلمات أو العبارات</string>
+    <string name="menu_calm_chat_about">وتيرة ثابتة؛ مع تخطي بعض الرسائل عند ازدحام الدردشة</string>
+    <string name="menu_animated_emotes_about">تشغيل الإيموتات المتحركة (تستهلك ذاكرة أكثر)</string>
+    <string name="menu_seventv_about">إظهار إيموتات 7TV الخاصة بالقناة كصور</string>
+
+    <!-- ======== Voting ======== -->
+    <string name="menu_vote">تصويت</string>
+    <string name="menu_predict">توقّع</string>
+    <string name="menu_poll">استطلاع</string>
+    <string name="menu_prediction">توقّع</string>
+    <string name="predict_points_title">كم نقطة؟</string>
+    <plurals name="predict_points">
+        <item quantity="zero">لا نقاط</item>
+        <item quantity="one">نقطة واحدة</item>
+        <item quantity="two">نقطتان</item>
+        <item quantity="few"><xliff:g id="count" example="1K">%1$s</xliff:g> نقاط</item>
+        <item quantity="many"><xliff:g id="count" example="1K">%1$s</xliff:g> نقطة</item>
+        <item quantity="other"><xliff:g id="count" example="1K">%1$s</xliff:g> نقطة</item>
+    </plurals>
+    <string name="vote_sent">تم إرسال التصويت</string>
+
+    <!-- ======== The menu's Drops page ======== -->
+    <string name="menu_drops">مكافآت Drops</string>
+    <plurals name="menu_drops_ready">
+        <item quantity="zero">لا شيء جاهز</item>
+        <item quantity="one">واحدة جاهزة</item>
+        <item quantity="two">اثنتان جاهزتان</item>
+        <item quantity="few">%1$d جاهزة</item>
+        <item quantity="many">%1$d جاهزة</item>
+        <item quantity="other">%1$d جاهزة</item>
+    </plurals>
+    <string name="menu_drops_active">نشطة</string>
+    <string name="menu_drops_tracking">قيد الاحتساب</string>
+    <string name="menu_drops_sign_in">تسجيل الدخول لكسب Drops</string>
+    <string name="menu_drops_sign_in_about">لا يُحتسب وقت المشاهدة إلا بعد تسجيل الدخول إلى حسابك على Kick</string>
+    <string name="menu_drops_track">احتساب وقت المشاهدة</string>
+    <string name="menu_drops_track_about">يبلّغ Kick بوقت مشاهدة البث المباشر تلقائيًا</string>
+    <string name="menu_drops_track_counting">تُحتسب الدقائق ضمن <xliff:g id="campaign">%1$s</xliff:g></string>
+    <string name="menu_drops_auto_claim_about" formatted="false">استلام المكافآت تلقائيًا عندما يصل وقت المشاهدة إلى 100%</string>
+    <string name="menu_drops_select">جاهزة — يمكن استلامها باختيارها</string>
+    <string name="menu_drops_none">لا Drops نشطة لهذه القناة</string>
+    <string name="menu_drops_none_about">لتصفّح كل الحملات النشطة، يمكنك فتح Drops من القائمة الرئيسية</string>
+    <string name="menu_drops_refresh">تحديث التقدّم</string>
+
+    <!-- ======== Arranging chat ======== -->
+    <string name="layout_tool_mode">التخطيط</string>
+    <string name="layout_tool_move">النقل</string>
+    <string name="layout_tool_size">الحجم</string>
+    <string name="layout_tool_text">النص</string>
+    <string name="layout_tool_clear">الشفافية</string>
+    <string name="layout_hint_beside_left">"▲ ▼  بجانب الفيديو     \u200E◀ ▶\u200E  الجهة اليسرى"</string>
+    <string name="layout_hint_beside_right">"▲ ▼  بجانب الفيديو     \u200E◀ ▶\u200E  الجهة اليمنى"</string>
+    <string name="layout_hint_over">"▲ ▼  فوق الفيديو     \u200E◀ ▶\u200E  القفز إلى حافة"</string>
+    <string name="layout_hint_move">"\u200F\u200E◀ ▶ ▲ ▼\u200E  النقل إلى أي مكان (الضغط المطوّل للتسريع)"</string>
+    <string name="layout_hint_width">"\u200F\u200E◀ ▶\u200E  العرض %1$ddp"</string>
+    <string name="layout_hint_size">"\u200F\u200E◀ ▶\u200E  العرض %1$ddp     ▲ ▼  الارتفاع <xliff:g id="height" example="80%">%2$s</xliff:g>"</string>
+    <string name="layout_hint_text">"\u200F\u200E◀ ▶\u200E  حجم النص %1$dsp  (الأصغر يتسع لرسائل أكثر)"</string>
+    <string name="layout_hint_clear">"\u200F\u200E◀ ▶\u200E  الشفافية <xliff:g id="transparency" example="40%">%1$s</xliff:g>"</string>
+    <string name="layout_hint_clear_full">"\u200F\u200E◀ ▶\u200E  الشفافية <xliff:g id="transparency" example="100%">%1$s</xliff:g> (بلا خلفية)"</string>
+    <string name="layout_hint_keys">"زر OK  التالي  •  زر الرجوع  الحفظ لقناة <xliff:g id="channel" example="ann">%1$s</xliff:g>  •  ☰  الحفظ لكل القنوات"</string>
+    <string name="layout_hint_keys_channel">"زر OK  التالي  •  زر الرجوع  الحفظ لهذه القناة  •  ☰  الحفظ لكل القنوات"</string>
+    <string name="layout_saved">حُفظ تخطيط الدردشة لقناة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="layout_saved_channel">حُفظ تخطيط الدردشة لهذه القناة</string>
+    <string name="layout_saved_all">حُفظ تخطيط الدردشة لكل القنوات</string>
+
+    <!-- ======== Multi-view ======== -->
+    <string name="multiview">العرض المتعدد</string>
+    <string name="multiview_add">إضافة بث</string>
+    <string name="multiview_add_about">اختيار قناة مباشرة لمشاهدتها إلى جانب هذه</string>
+    <string name="multiview_last">آخر عرض متعدد لك</string>
+    <string name="multiview_hint">"زر OK  ملء الشاشة     ☰  إضافة أو تبديل أو إزالة     الصوت من البث المحدَّد"</string>
+    <plurals name="multiview_streams">
+        <item quantity="zero">لا بثوث</item>
+        <item quantity="one">بث واحد</item>
+        <item quantity="two">بثّان</item>
+        <item quantity="few">%1$d بثوث</item>
+        <item quantity="many">%1$d بثًا</item>
+        <item quantity="other">%1$d بث</item>
+    </plurals>
+    <string name="multiview_quality_warning">كلما زادت البثوث قلّت جودة كل منها</string>
+    <plurals name="multiview_limit_warning">
+        <item quantity="zero">قد لا يشغّل تلفزيونك أي بث إضافي</item>
+        <item quantity="one">قد لا يشغّل تلفزيونك أكثر من بث واحد</item>
+        <item quantity="two">قد لا يشغّل تلفزيونك أكثر من بثّين معًا</item>
+        <item quantity="few">قد لا يشغّل تلفزيونك أكثر من %1$d بثوث معًا</item>
+        <item quantity="many">قد لا يشغّل تلفزيونك أكثر من %1$d بثًا معًا</item>
+        <item quantity="other">قد لا يشغّل تلفزيونك أكثر من %1$d بث معًا</item>
+    </plurals>
+    <plurals name="multiview_decoder_limit">
+        <item quantity="zero">لا يستطيع تلفزيونك تشغيل هذا البث الآن\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+        <item quantity="one">لا يشغّل تلفزيونك أكثر من بث واحد\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+        <item quantity="two">لا يشغّل تلفزيونك أكثر من بثّين معًا\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+        <item quantity="few">لا يشغّل تلفزيونك أكثر من %1$d بثوث معًا\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+        <item quantity="many">لا يشغّل تلفزيونك أكثر من %1$d بثًا معًا\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+        <item quantity="other">لا يشغّل تلفزيونك أكثر من %1$d بث معًا\n☰ لإزالة بث، أو زر OK لمشاهدة هذا بملء الشاشة</item>
+    </plurals>
+    <string name="multiview_problem">مشكلة في التشغيل\nتُعاد المحاولة بعد دقيقة</string>
+    <string name="multiview_load_error">تعذّر تحميل <xliff:g id="channel" example="ann">%1$s</xliff:g>\nتُعاد المحاولة بعد دقيقة</string>
+    <string name="multiview_offline">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> لا تبث الآن\nيبدأ العرض تلقائيًا عند بدء البث</string>
+    <string name="multiview_swap">تبديل <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="multiview_swap_about">وضع قناة مباشرة أخرى مكانها</string>
+    <string name="multiview_swap_title">تبديل <xliff:g id="channel" example="ann">%1$s</xliff:g> بقناة…</string>
+    <string name="multiview_full_screen">مشاهدة <xliff:g id="channel" example="ann">%1$s</xliff:g> بملء الشاشة</string>
+    <string name="multiview_make_big">جعل <xliff:g id="channel" example="ann">%1$s</xliff:g> البث الكبير</string>
+    <string name="multiview_remove">إزالة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="multiview_remove_last">إزالة <xliff:g id="channel" example="ann">%1$s</xliff:g> (العودة إلى بث واحد)</string>
+    <string name="multiview_layout">التخطيط</string>
+    <string name="multiview_layout_big">بث كبير</string>
+    <string name="multiview_layout_big_about">بث واحد كبير والبقية بجانبه</string>
+    <string name="multiview_layout_grid">شبكة</string>
+    <string name="multiview_layout_grid_about">كلها بالحجم نفسه</string>
+    <string name="picker_about">مباشر الآن • ♥ = أتابعها</string>
+    <string name="picker_none">تعذّر العثور على قنوات مباشرة أخرى</string>
+
+    <!-- ======== Chat from your phone ======== -->
+    <string name="phone_chat_title">الدردشة من هاتفك</string>
+    <string name="phone_chat_about">يمكنك مسح الرمز بكاميرا هاتفك لقراءة الدردشة والإرسال فيها. تتبع الصفحة ما يعرضه تلفزيونك، فيكفي المسح مرة واحدة.\n\nيجب أن يكون هاتفك على شبكة Wi-Fi نفسها.</string>
+    <string name="phone_chat_signed_out">لإرسال الرسائل، يلزم تسجيل الدخول إلى Kick على التلفزيون (الإعدادات ← الحساب). لا يزال بإمكانك قراءة الدردشة.</string>
+    <string name="phone_chat_no_network">للدردشة من هاتفك، يجب أن يكون التلفزيون متصلًا بشبكة Wi-Fi أو Ethernet.</string>
+    <string name="phone_chat_qr_description">رمز QR للمسح والدردشة من هاتفك</string>
+
+    <!-- ======== Lines in chat ======== -->
+    <string name="chat_connected">تم الاتصال بالدردشة</string>
+    <string name="chat_disconnected">انقطع الاتصال بالدردشة، جارٍ إعادة الاتصال…</string>
+    <string name="chat_cleared">مسح أحد المشرفين الدردشة</string>
+    <string name="chat_deleted">محذوفة</string>
+    <string name="chat_deleted_by_ai">حذفها الذكاء الاصطناعي</string>
+    <string name="chat_replying">↪ ردًا على \u200E@<xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <string name="chat_replying_quote">↪ ردًا على \u200E@<xliff:g id="user" example="ann">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="chat_banned">تم حظر <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <plurals name="chat_timed_out_minutes">
+        <item quantity="zero">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا</item>
+        <item quantity="one">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة دقيقة واحدة</item>
+        <item quantity="two">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة دقيقتين</item>
+        <item quantity="few">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d دقائق</item>
+        <item quantity="many">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d دقيقة</item>
+        <item quantity="other">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d دقيقة</item>
+    </plurals>
+    <plurals name="chat_timed_out_hours">
+        <item quantity="zero">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا</item>
+        <item quantity="one">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة ساعة واحدة</item>
+        <item quantity="two">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة ساعتين</item>
+        <item quantity="few">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d ساعات</item>
+        <item quantity="many">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d ساعة</item>
+        <item quantity="other">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d ساعة</item>
+    </plurals>
+    <plurals name="chat_timed_out_days">
+        <item quantity="zero">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا</item>
+        <item quantity="one">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة يوم واحد</item>
+        <item quantity="two">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة يومين</item>
+        <item quantity="few">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d أيام</item>
+        <item quantity="many">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d يومًا</item>
+        <item quantity="other">تم إيقاف <xliff:g id="user" example="ann">%1$s</xliff:g> مؤقتًا لمدة %2$d يوم</item>
+    </plurals>
+    <string name="chat_subscribed">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <plurals name="chat_subscribed_months">
+        <item quantity="zero">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="one">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g> لمدة شهر واحد</item>
+        <item quantity="two">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g> لمدة شهرين</item>
+        <item quantity="few">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g> لمدة %2$d أشهر</item>
+        <item quantity="many">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g> لمدة %2$d شهرًا</item>
+        <item quantity="other">اشتراك من <xliff:g id="user" example="ann">%1$s</xliff:g> لمدة %2$d شهر</item>
+    </plurals>
+    <string name="chat_gifted_sub_to">اشتراك هدية من <xliff:g id="user" example="ann">%1$s</xliff:g> إلى <xliff:g id="receiver" example="bob">%2$s</xliff:g></string>
+    <plurals name="chat_gifted_subs">
+        <item quantity="zero">لا اشتراكات هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="one">اشتراك واحد هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="two">اشتراكان هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="few">%2$d اشتراكات هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="many">%2$d اشتراكًا هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="other">%2$d اشتراك هدية من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+    </plurals>
+    <string name="chat_anonymous_gifter">مجهول</string>
+    <string name="chat_hosting">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <plurals name="chat_hosting_viewers">
+        <item quantity="zero">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g></item>
+        <item quantity="one">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g> مع مشاهد واحد</item>
+        <item quantity="two">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g> مع مشاهدَين</item>
+        <item quantity="few">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g> مع %2$d مشاهدين</item>
+        <item quantity="many">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g> مع %2$d مشاهدًا</item>
+        <item quantity="other">استضافة من <xliff:g id="user" example="ann">%1$s</xliff:g> مع %2$d مشاهد</item>
+    </plurals>
+
+    <string name="chat_mode_slow">الوضع البطيء %1$d ث</string>
+    <string name="chat_mode_followers">للمتابعين فقط</string>
+    <string name="chat_mode_followers_for">للمتابعين فقط (%1$d د)</string>
+    <string name="chat_mode_subscribers">للمشتركين فقط</string>
+    <string name="chat_mode_emotes">إيموتات فقط</string>
+
+    <!-- ======== Polls and predictions above chat ======== -->
+    <string name="chat_poll_prediction">توقّع</string>
+    <string name="chat_poll_poll">استطلاع</string>
+    <string name="chat_poll_decided">حُسم</string>
+    <string name="chat_poll_cancelled">أُلغي</string>
+    <string name="chat_poll_locked">مغلق</string>
+    <string name="chat_poll_results">النتائج</string>
+    <string name="chat_poll_time_left">بقي <xliff:g id="time" example="1:45">%1$s</xliff:g></string>
+    <string name="chat_poll_vote_hint">"☰  للتصويت"</string>
+
+    <!-- ======== Around chat ======== -->
+    <string name="chat_title">دردشة البث</string>
+    <string name="chat_back_to_newest">"↓  العودة إلى الأحدث"</string>
+    <plurals name="chat_new_messages">
+        <item quantity="zero">لا جديد</item>
+        <item quantity="one">رسالة جديدة</item>
+        <item quantity="two">رسالتان جديدتان</item>
+        <item quantity="few">%1$d رسائل جديدة</item>
+        <item quantity="many">%1$d رسالة جديدة</item>
+        <item quantity="other">%1$d رسالة جديدة</item>
+    </plurals>
+</resources>

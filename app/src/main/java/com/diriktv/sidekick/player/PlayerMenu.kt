@@ -7,13 +7,13 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.Prefs
+import com.diriktv.sidekick.data.UiText
 import com.diriktv.sidekick.ui.LiveAlerts
 import com.diriktv.sidekick.ui.Nav
 import com.diriktv.sidekick.ui.OptionSheet
 import com.diriktv.sidekick.ui.setVisible
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /** The player's settings sheet (☰) and the track choices behind it. */
 internal class PlayerMenu(private val act: PlayerActivity) {
@@ -54,10 +54,15 @@ internal class PlayerMenu(private val act: PlayerActivity) {
         return videoTracks().any { overrides.containsKey(it.group.mediaTrackGroup) }
     }
 
+    /** What's playing, "720p" or "1080p60". */
+    internal fun playingQuality() = qualityLabel(player.videoFormat)
+
     internal fun currentQualityLabel(): String {
-        val playing = qualityLabel(player.videoFormat)
-        return if (isQualityOverridden()) playing else "Auto • $playing"
+        val playing = playingQuality()
+        return if (isQualityOverridden()) playing else "${act.getString(R.string.quality_auto)} • $playing"
     }
+
+    private fun onOff(b: Boolean) = act.getString(if (b) R.string.on else R.string.off)
 
     /** Lock to the preferred height whenever a new set of tracks shows up (new stream, live ↔ DVR). */
     fun applyQualityPreference() {
@@ -69,14 +74,25 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             ?: tracks.minByOrNull { it.format.height }
             ?: return
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setOverrideForType(TrackSelectionOverride(pick.group.mediaTrackGroup, pick.index))
+            .setOverrideForType(lockTo(pick))
             .build()
     }
 
+    /**
+     * Locks the quality to [pick], with the lower ones along for [SteadyQuality] to fall back on:
+     * [QualitySteer] keeps to the pick until then.
+     */
+    private fun lockTo(pick: TrackChoice): TrackSelectionOverride {
+        val lower = videoTracks().filter {
+            it.group.mediaTrackGroup == pick.group.mediaTrackGroup && it.format.height in 1 until pick.format.height && it.format.sampleMimeType == pick.format.sampleMimeType
+        }
+        return TrackSelectionOverride(pick.group.mediaTrackGroup, (listOf(pick) + lower).map { it.index })
+    }
+
     fun currentCaptionLabel(): String {
-        if (player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)) return "Off"
+        if (player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)) return act.getString(R.string.off)
         val f = textTracks().firstOrNull { it.group.isTrackSelected(it.index) }?.format
-        return f?.label ?: f?.language ?: "On"
+        return f?.label ?: f?.language ?: act.getString(R.string.on)
     }
 
     // endregion
@@ -84,77 +100,84 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     // region pages
 
     private val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
-    private fun speedLabel(s: Float) = if (s == 1f) "Normal" else "${s}x".replace(".0x", "x")
+    private fun speedLabel(s: Float) = if (s == 1f) act.getString(R.string.speed_normal)
+        else act.getString(R.string.speed_times, java.text.NumberFormat.getInstance().format(s.toDouble()))
 
-    private fun settingsPage() = OptionSheet.Page("Settings", eyebrow = act.channel?.username ?: "Player") {
+    private fun settingsPage() = OptionSheet.Page(act.getString(R.string.nav_settings), eyebrow = act.channel?.username ?: act.getString(R.string.menu_player)) {
         buildList {
             LiveAlerts.recent(exclude = act.slug)?.let { s ->
-                add(OptionSheet.Item("Watch ${s.username}", sub = "Just went live • ${s.title}".take(70), icon = R.drawable.ic_skip_live) {
+                add(OptionSheet.Item(act.getString(R.string.watch_channel, s.username), sub = "${act.getString(R.string.menu_went_live)} • ${s.title}".take(70), icon = R.drawable.ic_skip_live) {
                     it.dismiss()
                     Nav.watchLive(act, s.slug)
                 })
             }
             act.chat.votable?.let { p ->
                 val prediction = p.kind == com.diriktv.sidekick.data.ChatPoll.PREDICTION
-                add(OptionSheet.Item(if (prediction) "Predict" else "Vote", sub = p.title.take(70), icon = R.drawable.ic_poll, submenu = true) {
+                add(OptionSheet.Item(act.getString(if (prediction) R.string.menu_predict else R.string.menu_vote), sub = p.title.take(70), icon = R.drawable.ic_poll, submenu = true) {
                     it.push(votePage(p))
                 })
             }
-            add(OptionSheet.Item("Quality", value = currentQualityLabel(), icon = R.drawable.ic_hd, submenu = true) { it.push(qualityPage()) })
+            add(OptionSheet.Item(act.getString(R.string.quality), value = currentQualityLabel(), icon = R.drawable.ic_hd, submenu = true) { it.push(qualityPage()) })
             if (act.mode == PlayerActivity.Mode.LIVE) {
-                add(OptionSheet.Item("Low latency", sub = "Closer to live; snaps back if the stream falls behind",
-                    value = if (prefs.lowLatency) "On" else "Off", icon = R.drawable.ic_bolt) {
+                val paused = prefs.lowLatency && !act.lowLatencyNow
+                add(OptionSheet.Item(act.getString(R.string.settings_low_latency),
+                    sub = act.getString(if (paused) R.string.menu_low_latency_paused_about else R.string.menu_low_latency_about),
+                    value = if (paused) act.getString(R.string.paused) else onOff(prefs.lowLatency), icon = R.drawable.ic_bolt) {
                     act.toggleLowLatency()
                     it.refresh()
                 })
             }
             if (act.mode != PlayerActivity.Mode.LIVE) {
-                add(OptionSheet.Item("Playback speed", value = speedLabel(act.speed), icon = R.drawable.ic_speed, submenu = true) { it.push(speedPage()) })
+                add(OptionSheet.Item(act.getString(R.string.menu_speed), value = speedLabel(act.speed), icon = R.drawable.ic_speed, submenu = true) { it.push(speedPage()) })
             }
             if (textTracks().isNotEmpty()) {
-                add(OptionSheet.Item("Captions", value = currentCaptionLabel(), icon = R.drawable.ic_cc, submenu = true) { it.push(captionsPage()) })
+                add(OptionSheet.Item(act.getString(R.string.captions), value = currentCaptionLabel(), icon = R.drawable.ic_cc, submenu = true) { it.push(captionsPage()) })
             }
             if (act.mode != PlayerActivity.Mode.VOD || act.chat.canReplay) {
-                add(OptionSheet.Item("Chat", value = if (!act.chat.wanted) "Hidden" else layoutLabel(),
+                add(OptionSheet.Item(act.getString(R.string.chat), value = if (!act.chat.wanted) act.getString(R.string.menu_chat_hidden) else layoutLabel(),
                     icon = R.drawable.ic_chat, submenu = true) { it.push(chatPage()) })
             }
-            add(OptionSheet.Item("Loudness equalization", sub = "Turns quiet talking up, loud moments down",
-                value = if (act.leveler.enabled) "On" else "Off", icon = R.drawable.ic_volume) {
+            add(OptionSheet.Item(act.getString(R.string.settings_loudness), sub = act.getString(R.string.menu_loudness_about),
+                value = onOff(act.leveler.enabled), icon = R.drawable.ic_volume) {
                 prefs.loudnessEq = !prefs.loudnessEq
                 act.leveler.enabled = prefs.loudnessEq
-                act.controls.flashOsd(if (prefs.loudnessEq) "Loudness equalization on" else "Loudness equalization off", R.drawable.ic_volume)
+                act.controls.flashOsd(act.getString(if (prefs.loudnessEq) R.string.loudness_turned_on else R.string.loudness_turned_off), R.drawable.ic_volume)
                 it.refresh()
             })
-            add(OptionSheet.Item("Sleep timer", value = act.sleepTimer.label(), icon = R.drawable.ic_timer, submenu = true) { it.push(sleepPage()) })
-            add(OptionSheet.Item("Picture size", sub = "For 4:3 and ultrawide streams", value = act.pictureSizeLabel(),
+            add(OptionSheet.Item(act.getString(R.string.sleep_timer), value = act.sleepTimer.label().resolve(act), icon = R.drawable.ic_timer, submenu = true) { it.push(sleepPage()) })
+            add(OptionSheet.Item(act.getString(R.string.picture_size), sub = act.getString(R.string.picture_size_about), value = act.pictureSizeLabel(),
                 icon = R.drawable.ic_tv, submenu = true) { it.push(pictureSizePage()) })
             if (act.mode != PlayerActivity.Mode.VOD) {
-                add(OptionSheet.Item("Drops & rewards", value = dropsSummary(), icon = R.drawable.ic_gift, submenu = true) {
+                add(OptionSheet.Item(act.getString(R.string.menu_drops), value = dropsSummary(), icon = R.drawable.ic_gift, submenu = true) {
                     it.push(dropsPage(it))
                 })
-                add(OptionSheet.Item("Multi-view", sub = "Watch another live channel alongside", icon = R.drawable.ic_multiview, submenu = true) {
+                add(OptionSheet.Item(act.getString(R.string.multiview), sub = act.getString(R.string.menu_multiview_about), icon = R.drawable.ic_multiview, submenu = true) {
                     it.push(multiViewPage(it))
                 })
             }
             if (act.canPip) {
-                add(OptionSheet.Item("Picture-in-picture", sub = "Keep watching in a corner while you browse", icon = R.drawable.ic_pip) {
+                add(OptionSheet.Item(act.getString(R.string.settings_pip), sub = act.getString(R.string.menu_pip_about), icon = R.drawable.ic_pip) {
                     it.dismiss()
                     act.enterPip()
                 })
             }
-            add(OptionSheet.Item("Stats for nerds", value = if (act.stats.visibility == View.VISIBLE) "On" else "Off", icon = R.drawable.ic_info) {
+            add(OptionSheet.Item(act.getString(R.string.menu_stats), value = onOff(act.stats.visibility == View.VISIBLE), icon = R.drawable.ic_info) {
                 act.stats.setVisible(act.stats.visibility != View.VISIBLE)
                 it.refresh()
             })
+            add(OptionSheet.Item(act.getString(R.string.settings_test_connection), sub = act.getString(R.string.menu_test_connection_about), icon = R.drawable.ic_speed) {
+                it.dismiss()
+                act.testConnection()
+            })
             if (prefs.liveAlerts && com.diriktv.sidekick.data.Follows.isFollowing(act, act.slug)) {
                 val key = act.slug.lowercase()
-                add(OptionSheet.Item("Go-live alerts", sub = "A notice when ${act.channel?.username ?: "this channel"} goes live",
-                    value = if (key in prefs.mutedAlerts) "Off" else "On", icon = R.drawable.ic_broadcast) {
+                add(OptionSheet.Item(act.getString(R.string.settings_live_alerts), sub = act.channel?.let { c -> act.getString(R.string.menu_alerts_about, c.username) } ?: act.getString(R.string.menu_alerts_about_channel),
+                    value = onOff(key !in prefs.mutedAlerts), icon = R.drawable.ic_broadcast) {
                     prefs.mutedAlerts = if (key in prefs.mutedAlerts) prefs.mutedAlerts - key else prefs.mutedAlerts + key
                     it.refresh()
                 })
             }
-            add(OptionSheet.Item("Go to channel", sub = "Past broadcasts, clips & info", icon = R.drawable.ic_person) {
+            add(OptionSheet.Item(act.getString(R.string.go_to_channel), sub = act.getString(R.string.menu_channel_about), icon = R.drawable.ic_person) {
                 it.dismiss()
                 Nav.channel(act, act.slug)
                 act.finish()
@@ -165,9 +188,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     /** The answers of the poll (or prediction) in chat; a prediction then asks how many points. */
     private fun votePage(p: com.diriktv.sidekick.data.ChatPoll): OptionSheet.Page {
         val prediction = p.kind == com.diriktv.sidekick.data.ChatPoll.PREDICTION
-        return OptionSheet.Page(p.title, eyebrow = if (prediction) "Prediction" else "Poll") {
+        return OptionSheet.Page(p.title, eyebrow = act.getString(if (prediction) R.string.menu_prediction else R.string.menu_poll)) {
             p.options.mapIndexed { i, o ->
-                OptionSheet.Item(o.label, value = if (p.total > 0) "${o.amount * 100 / p.total}%" else null) { sheet ->
+                OptionSheet.Item(o.label, value = if (p.total > 0) com.diriktv.sidekick.ui.Fmt.percent((o.amount * 100 / p.total).toInt()) else null) { sheet ->
                     if (prediction) sheet.push(amountPage(p, o)) else {
                         sheet.dismiss()
                         submitVote { com.diriktv.sidekick.data.KickApi.votePoll(act.slug, i) }
@@ -178,31 +201,31 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     }
 
     private fun amountPage(p: com.diriktv.sidekick.data.ChatPoll, o: com.diriktv.sidekick.data.ChatPoll.Option) =
-        OptionSheet.Page("How many points?", eyebrow = o.label) {
+        OptionSheet.Page(act.getString(R.string.predict_points_title), eyebrow = o.label) {
             listOf(100L, 500L, 1_000L, 5_000L, 10_000L).map { n ->
-                OptionSheet.Item("${com.diriktv.sidekick.ui.Fmt.count(n.toInt())} points") { sheet ->
+                OptionSheet.Item(act.resources.getQuantityString(R.plurals.predict_points, com.diriktv.sidekick.ui.Fmt.shown(n.toInt()), com.diriktv.sidekick.ui.Fmt.count(act, n.toInt()))) { sheet ->
                     sheet.dismiss()
                     submitVote { com.diriktv.sidekick.data.KickApi.votePrediction(act.slug, p.id, o.id, n) }
                 }
             }
         }
 
-    private fun submitVote(send: suspend () -> String?) {
+    private fun submitVote(send: suspend () -> UiText?) {
         act.lifecycleScope.launch {
             val error = send()
             if (error == null) {
-                act.controls.flashOsd("Vote sent", R.drawable.ic_poll)
+                act.controls.flashOsd(act.getString(R.string.vote_sent), R.drawable.ic_poll)
                 act.chat.voted()
             } else {
-                act.controls.flashOsd(error, R.drawable.ic_info, 4000)
+                act.controls.flashOsd(error.resolve(act), R.drawable.ic_info, 4000)
             }
         }
     }
 
     /** Fit (the whole picture, black bars if needed), Fill (stretched to the screen) or Zoom (cropped to fill). */
-    private fun pictureSizePage() = OptionSheet.Page("Picture size", subtitle = "Remembered for every stream.") {
+    private fun pictureSizePage() = OptionSheet.Page(act.getString(R.string.picture_size), subtitle = act.getString(R.string.picture_size_remembered)) {
         PlayerActivity.PICTURE_SIZES.map { (key, label, sub) ->
-            OptionSheet.Item(label, sub = sub, checked = prefs.pictureSize == key) {
+            OptionSheet.Item(act.getString(label), sub = act.getString(sub), checked = prefs.pictureSize == key) {
                 act.setPictureSize(key)
                 it.back()
             }
@@ -212,19 +235,19 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     /** Add a stream to watch alongside, or open the last multi-view set again. */
     private fun multiViewPage(sheet: OptionSheet): OptionSheet.Page {
         val last = prefs.lastMultiView.filterNot { it.equals(act.slug, true) }
-        if (last.isEmpty()) return StreamPicker.page(act, sheet, "Add a stream", exclude = setOf(act.slug)) { picked ->
+        if (last.isEmpty()) return StreamPicker.page(act, sheet, act.getString(R.string.multiview_add), exclude = setOf(act.slug)) { picked ->
             MultiViewActivity.start(act, listOf(act.slug, picked.slug))
             act.finish()
         }
-        return OptionSheet.Page("Multi-view") {
+        return OptionSheet.Page(act.getString(R.string.multiview)) {
             listOf(
-                OptionSheet.Item("Add a stream", sub = "Pick a live channel to watch alongside", icon = R.drawable.ic_multiview, submenu = true) {
-                    it.push(StreamPicker.page(act, it, "Add a stream", exclude = setOf(act.slug)) { picked ->
+                OptionSheet.Item(act.getString(R.string.multiview_add), sub = act.getString(R.string.multiview_add_about), icon = R.drawable.ic_multiview, submenu = true) {
+                    it.push(StreamPicker.page(act, it, act.getString(R.string.multiview_add), exclude = setOf(act.slug)) { picked ->
                         MultiViewActivity.start(act, listOf(act.slug, picked.slug))
                         act.finish()
                     })
                 },
-                OptionSheet.Item("Your last multi-view", sub = (listOf(act.slug) + last).take(MultiViewActivity.MAX_STREAMS).joinToString(", "),
+                OptionSheet.Item(act.getString(R.string.multiview_last), sub = (listOf(act.slug) + last).take(MultiViewActivity.MAX_STREAMS).joinToString(", "),
                     icon = R.drawable.ic_replay) {
                     it.dismiss()
                     MultiViewActivity.start(act, (listOf(act.slug) + last).take(MultiViewActivity.MAX_STREAMS))
@@ -239,16 +262,20 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             .groupBy { qualityLabel(it.format) }
             .map { (_, list) -> list.maxByOrNull { it.format.bitrate }!! }
             .sortedWith(compareByDescending<TrackChoice> { it.format.height }.thenByDescending { it.format.frameRate })
-        return OptionSheet.Page("Quality", subtitle = "Your choice is remembered for next time.") {
+        val lowered = act.steady.loweredTo
+        val subtitle = if (lowered > 0) act.getString(R.string.quality_held, "${lowered}p") else act.getString(R.string.quality_remembered)
+        return OptionSheet.Page(act.getString(R.string.quality), subtitle = subtitle) {
             val overrides = player.trackSelectionParameters.overrides
-            val selected = tracks.indexOfFirst { t -> overrides[t.group.mediaTrackGroup]?.trackIndices?.contains(t.index) == true }
+            // The tallest of the locked qualities is the choice; the rest are only there to fall back on.
+            val selected = tracks.indexOfFirst { t -> overrides[t.group.mediaTrackGroup]?.trackIndices?.let { on ->
+                on.contains(t.index) && t.group.getTrackFormat(t.index).height == on.maxOf { t.group.getTrackFormat(it).height } } == true }
             listOf(
-                OptionSheet.Item("Auto", sub = "Adjusts to your connection • now ${qualityLabel(player.videoFormat)}", checked = selected < 0) {
+                OptionSheet.Item(act.getString(R.string.quality_auto), sub = act.getString(R.string.quality_auto_about, playingQuality()), checked = selected < 0) {
                     setQuality(null); it.dismiss()
                 }
             ) + tracks.mapIndexed { i, t ->
-                val mbps = if (t.format.bitrate > 0) String.format(Locale.US, "%.1f Mbps", t.format.bitrate / 1_000_000f) else null
-                OptionSheet.Item(qualityLabel(t.format), sub = if (i == 0) "Source" else null, value = mbps, checked = i == selected) {
+                val mbps = if (t.format.bitrate > 0) act.getString(R.string.unit_mbps, t.format.bitrate / 1_000_000f) else null
+                OptionSheet.Item(qualityLabel(t.format), sub = if (i == 0) act.getString(R.string.quality_source) else null, value = mbps, checked = i == selected) {
                     setQuality(t); it.dismiss()
                 }
             }
@@ -260,32 +287,33 @@ internal class PlayerMenu(private val act: PlayerActivity) {
         val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
         act.qualityHeight = t?.format?.height ?: 0
-        if (t != null) builder.setOverrideForType(TrackSelectionOverride(t.group.mediaTrackGroup, t.index))
+        act.steady.onQualityChosen()
+        if (t != null) builder.setOverrideForType(lockTo(t))
         player.trackSelectionParameters = builder.build()
         prefs.preferredQuality = act.qualityHeight
-        act.controls.flashOsd("Quality: ${t?.let { qualityLabel(it.format) } ?: "Auto"}", R.drawable.ic_hd)
+        act.controls.flashOsd(act.getString(R.string.quality_changed, t?.let { qualityLabel(it.format) } ?: act.getString(R.string.quality_auto)), R.drawable.ic_hd)
     }
 
-    private fun speedPage() = OptionSheet.Page("Playback speed") {
+    private fun speedPage() = OptionSheet.Page(act.getString(R.string.menu_speed)) {
         speeds.map { s ->
             OptionSheet.Item(speedLabel(s), checked = s == act.speed) {
                 act.setSpeed(s); it.dismiss()
-                act.controls.flashOsd("Speed: ${speedLabel(s)}", R.drawable.ic_speed)
+                act.controls.flashOsd(act.getString(R.string.speed_changed, speedLabel(s)), R.drawable.ic_speed)
             }
         }
     }
 
-    fun captionsPage() = OptionSheet.Page("Captions", subtitle = "Auto-generated by Kick • remembered for next time") {
+    fun captionsPage() = OptionSheet.Page(act.getString(R.string.captions), subtitle = act.getString(R.string.captions_about)) {
         val tracks = textTracks()
         val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        listOf(OptionSheet.Item("Off", checked = disabled) {
+        listOf(OptionSheet.Item(act.getString(R.string.off), checked = disabled) {
             // Remembered for every stream from now on.
             prefs.captionsOn = false
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
             act.controls.updateCaptionButton(); it.dismiss()
         }) + tracks.map { t ->
-            OptionSheet.Item(t.format.label ?: t.format.language ?: "Track ${t.index + 1}", checked = !disabled && t.group.isTrackSelected(t.index)) {
+            OptionSheet.Item(t.format.label ?: t.format.language ?: act.getString(R.string.captions_track, t.index + 1), checked = !disabled && t.group.isTrackSelected(t.index)) {
                 prefs.captionsOn = true
                 prefs.captionLanguage = t.format.language ?: t.format.label
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -301,30 +329,34 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     private fun layoutLabel(): String {
         val l = act.chat.layout
-        return if (l.beside) "Beside video" + if (l.left) ", left" else "" else "Over video"
+        return act.getString(when {
+            !l.beside -> R.string.chat_over_short
+            l.left -> R.string.chat_beside_left_short
+            else -> R.string.chat_beside_short
+        })
     }
 
-    private fun chatPage() = OptionSheet.Page("Chat") {
-        fun onOff(b: Boolean) = if (b) "On" else "Off"
+    private fun chatPage() = OptionSheet.Page(act.getString(R.string.chat)) {
         listOf(
-            OptionSheet.Item("Show chat", value = onOff(act.chat.wanted)) {
+            OptionSheet.Item(act.getString(R.string.settings_show_chat), value = onOff(act.chat.wanted)) {
                 act.chat.wanted = !act.chat.wanted; prefs.chatEnabled = act.chat.wanted; act.chat.applyLayout(animate = true); it.refresh()
             },
-            OptionSheet.Item("Customize layout", sub = "Put chat anywhere, at any size, remembered for ${act.channel?.username ?: "this channel"}",
+            OptionSheet.Item(act.getString(R.string.menu_layout),
+                sub = act.channel?.let { act.getString(R.string.menu_layout_about, it.username) } ?: act.getString(R.string.menu_layout_about_channel),
                 value = layoutLabel(), icon = R.drawable.ic_layout) {
                 it.dismiss()
                 act.layoutEditor.show()
             },
-            OptionSheet.Item("Scroll back", sub = "Pause chat to read earlier messages (▲▼, OK to return)", icon = R.drawable.ic_history) {
+            OptionSheet.Item(act.getString(R.string.menu_scroll_back), sub = act.getString(R.string.menu_scroll_back_about), icon = R.drawable.ic_history) {
                 it.dismiss()
-                if (!act.chat.startScrollBack()) act.controls.flashOsd("Show chat first", R.drawable.ic_chat)
+                if (!act.chat.startScrollBack()) act.controls.flashOsd(act.getString(R.string.menu_scroll_back_hidden), R.drawable.ic_chat)
             },
-            OptionSheet.Item("Filters", value = filterSummary(), submenu = true) { it.push(filtersPage()) },
-            OptionSheet.Item("Text size", value = "${act.chat.layout.textSize.takeIf { it > 0 } ?: prefs.chatTextSize}sp", submenu = true) { sheet ->
-                sheet.push(OptionSheet.Page("Chat text size") {
+            OptionSheet.Item(act.getString(R.string.menu_filters), value = filterSummary(), submenu = true) { it.push(filtersPage()) },
+            OptionSheet.Item(act.getString(R.string.menu_text_size), value = act.getString(R.string.unit_sp, act.chat.layout.textSize.takeIf { it > 0 } ?: prefs.chatTextSize), submenu = true) { sheet ->
+                sheet.push(OptionSheet.Page(act.getString(R.string.settings_chat_text_size)) {
                     Prefs.CHAT_TEXT_SIZES.map { (size, label) ->
-                        OptionSheet.Item(label, sub = "viewer: hi chat!", subSizeSp = size.toFloat(),
-                            value = "${size}sp", checked = (act.chat.layout.textSize.takeIf { it > 0 } ?: prefs.chatTextSize) == size) { s ->
+                        OptionSheet.Item(act.getString(label), sub = act.getString(R.string.chat_text_sample), subSizeSp = size.toFloat(),
+                            value = act.getString(R.string.unit_sp, size), checked = (act.chat.layout.textSize.takeIf { it > 0 } ?: prefs.chatTextSize) == size) { s ->
                             prefs.chatTextSize = size
                             // A layout with its own size takes the new one too, so the pick shows.
                             val l = act.chat.layout
@@ -339,10 +371,10 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                     }
                 })
             },
-            OptionSheet.Item("Message spacing", value = Prefs.CHAT_SPACINGS[prefs.chatSpacing].second, submenu = true) { sheet ->
-                sheet.push(OptionSheet.Page("Message spacing") {
+            OptionSheet.Item(act.getString(R.string.settings_message_spacing), value = act.getString(Prefs.CHAT_SPACINGS[prefs.chatSpacing].second), submenu = true) { sheet ->
+                sheet.push(OptionSheet.Page(act.getString(R.string.settings_message_spacing)) {
                     Prefs.CHAT_SPACINGS.mapIndexed { i, (_, label) ->
-                        OptionSheet.Item(label, checked = prefs.chatSpacing == i) { s ->
+                        OptionSheet.Item(act.getString(label), checked = prefs.chatSpacing == i) { s ->
                             prefs.chatSpacing = i
                             act.chat.refreshStyle()
                             s.back()
@@ -350,10 +382,10 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                     }
                 })
             },
-            OptionSheet.Item("Emote size", value = Prefs.emoteSizeLabel(prefs.chatEmoteScale), submenu = true) { sheet ->
-                sheet.push(OptionSheet.Page("Emote size") {
+            OptionSheet.Item(act.getString(R.string.settings_emote_size), value = act.getString(Prefs.emoteSizeLabel(prefs.chatEmoteScale)), submenu = true) { sheet ->
+                sheet.push(OptionSheet.Page(act.getString(R.string.settings_emote_size)) {
                     Prefs.EMOTE_SIZES.map { (scale, label) ->
-                        OptionSheet.Item(label, checked = prefs.chatEmoteScale == scale) { s ->
+                        OptionSheet.Item(act.getString(label), checked = prefs.chatEmoteScale == scale) { s ->
                             prefs.chatEmoteScale = scale
                             act.chat.refreshStyle()
                             s.back()
@@ -361,17 +393,22 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                     }
                 })
             },
-            OptionSheet.Item("Timestamps", sub = "Show when each message arrived", value = onOff(prefs.chatTimestamps)) {
+            OptionSheet.Item(act.getString(R.string.settings_timestamps), sub = act.getString(R.string.settings_timestamps_about), value = onOff(prefs.chatTimestamps)) {
                 prefs.chatTimestamps = !prefs.chatTimestamps
                 act.chat.setTimestamps(prefs.chatTimestamps)
                 it.refresh()
             },
-            OptionSheet.Item("Pinned message", sub = "Show the channel's pinned message above chat", value = onOff(prefs.chatPinned)) {
+            OptionSheet.Item(act.getString(R.string.settings_show_deleted), sub = act.getString(R.string.settings_show_deleted_about), value = onOff(prefs.chatShowDeleted)) {
+                prefs.chatShowDeleted = !prefs.chatShowDeleted
+                act.chat.refreshDeleted()
+                it.refresh()
+            },
+            OptionSheet.Item(act.getString(R.string.settings_pinned_message), sub = act.getString(R.string.settings_pinned_message_about), value = onOff(prefs.chatPinned)) {
                 prefs.chatPinned = !prefs.chatPinned
                 act.chat.refreshExtras()
                 it.refresh()
             },
-            OptionSheet.Item("Polls & predictions", sub = "Live results above chat", value = onOff(prefs.chatPolls)) {
+            OptionSheet.Item(act.getString(R.string.settings_polls), sub = act.getString(R.string.settings_polls_about), value = onOff(prefs.chatPolls)) {
                 prefs.chatPolls = !prefs.chatPolls
                 act.chat.refreshExtras()
                 it.refresh()
@@ -382,35 +419,34 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     private fun filterSummary(): String {
         val on = listOf(prefs.chatHideBots, prefs.chatHideCommands, prefs.chatCalm,
             prefs.chatMutedWords.isNotEmpty(), prefs.chatBlockedUsers.isNotEmpty()).count { it }
-        return if (on == 0) "Off" else "$on on"
+        return if (on == 0) act.getString(R.string.off) else act.resources.getQuantityString(R.plurals.menu_filters_on, on, on)
     }
 
-    private fun filtersPage() = OptionSheet.Page("Chat filters", subtitle = "Applies to new messages.") {
-        fun onOff(b: Boolean) = if (b) "On" else "Off"
+    private fun filtersPage() = OptionSheet.Page(act.getString(R.string.chat_filters), subtitle = act.getString(R.string.menu_filters_about)) {
         listOf(
-            OptionSheet.Item("Hide bot messages", sub = "Botrix, Kickbot and anyone with a bot badge", value = onOff(prefs.chatHideBots)) {
+            OptionSheet.Item(act.getString(R.string.settings_hide_bots), sub = act.getString(R.string.settings_hide_bots_about), value = onOff(prefs.chatHideBots)) {
                 prefs.chatHideBots = !prefs.chatHideBots; it.refresh()
             },
-            OptionSheet.Item("Muted words", sub = "Hide messages with these words or phrases",
-                value = prefs.chatMutedWords.size.takeIf { it > 0 }?.toString() ?: "None") {
+            OptionSheet.Item(act.getString(R.string.settings_muted_words), sub = act.getString(R.string.menu_muted_words_about),
+                value = prefs.chatMutedWords.size.takeIf { it > 0 }?.let { com.diriktv.sidekick.ui.Fmt.number(it.toLong()) } ?: act.getString(R.string.settings_none)) {
                 com.diriktv.sidekick.ui.ChatFilterLists.mutedWords(act) { it.refresh() }
             },
-            OptionSheet.Item("Blocked users", sub = "Never show these people's messages",
-                value = prefs.chatBlockedUsers.size.takeIf { it > 0 }?.toString() ?: "None") {
+            OptionSheet.Item(act.getString(R.string.settings_blocked_users), sub = act.getString(R.string.settings_blocked_users_about),
+                value = prefs.chatBlockedUsers.size.takeIf { it > 0 }?.let { com.diriktv.sidekick.ui.Fmt.number(it.toLong()) } ?: act.getString(R.string.settings_none)) {
                 com.diriktv.sidekick.ui.ChatFilterLists.blockedUsers(act) { it.refresh() }
             },
-            OptionSheet.Item("Hide !commands", sub = "Messages that start with !", value = onOff(prefs.chatHideCommands)) {
+            OptionSheet.Item(act.getString(R.string.settings_hide_commands), sub = act.getString(R.string.settings_hide_commands_about), value = onOff(prefs.chatHideCommands)) {
                 prefs.chatHideCommands = !prefs.chatHideCommands; it.refresh()
             },
-            OptionSheet.Item("Calm busy chats", sub = "Steady pace; skips some messages when chat floods", value = onOff(prefs.chatCalm)) {
+            OptionSheet.Item(act.getString(R.string.settings_calm_chat), sub = act.getString(R.string.menu_calm_chat_about), value = onOff(prefs.chatCalm)) {
                 prefs.chatCalm = !prefs.chatCalm; it.refresh()
             },
-            OptionSheet.Item("Animated emotes", sub = "Play moving emotes (uses more memory)", value = onOff(prefs.chatAnimatedEmotes)) {
+            OptionSheet.Item(act.getString(R.string.settings_animated_emotes), sub = act.getString(R.string.menu_animated_emotes_about), value = onOff(prefs.chatAnimatedEmotes)) {
                 prefs.chatAnimatedEmotes = !prefs.chatAnimatedEmotes
                 act.chat.adapter.animatedEmotes = prefs.chatAnimatedEmotes
                 it.refresh()
             },
-            OptionSheet.Item("7TV emotes", sub = "Show the channel's 7TV emotes as images", value = onOff(prefs.sevenTvEmotes)) {
+            OptionSheet.Item(act.getString(R.string.settings_seventv), sub = act.getString(R.string.menu_seventv_about), value = onOff(prefs.sevenTvEmotes)) {
                 prefs.sevenTvEmotes = !prefs.sevenTvEmotes
                 act.channel?.let { c -> act.chat.loadEmotes(c, force = true) }
                 it.refresh()
@@ -418,32 +454,36 @@ internal class PlayerMenu(private val act: PlayerActivity) {
         )
     }
 
-    private fun sleepPage() = OptionSheet.Page("Sleep timer", subtitle = "Playback stops and the TV can go to sleep.") {
+    private fun sleepPage() = OptionSheet.Page(act.getString(R.string.sleep_timer), subtitle = act.getString(R.string.sleep_about)) {
         val timer = act.sleepTimer
         buildList {
-            add(OptionSheet.Item("Off", checked = !timer.active) { timer.cancel(); act.controls.updateMeta(); it.back() })
+            add(OptionSheet.Item(act.getString(R.string.off), checked = !timer.active) { timer.cancel(); act.controls.updateMeta(); it.back() })
             for (m in listOf(15, 30, 45, 60, 90, 120)) {
-                val label = if (m < 60) "$m minutes" else if (m == 60) "1 hour" else "${m / 60.0} hours".replace(".0 ", " ")
+                val label = when {
+                    m < 60 -> act.resources.getQuantityString(R.plurals.minutes, m, m)
+                    m == 90 -> act.getString(R.string.sleep_hour_and_a_half)
+                    else -> act.resources.getQuantityString(R.plurals.hours, m / 60, m / 60)
+                }
                 add(OptionSheet.Item(label) {
                     timer.start(m)
                     act.controls.updateMeta()
-                    act.controls.flashOsd("Sleep timer: $label", R.drawable.ic_timer)
+                    act.controls.flashOsd(act.getString(R.string.sleep_set, label), R.drawable.ic_timer)
                     it.dismiss()
                 })
             }
             if (act.mode != PlayerActivity.Mode.VOD) {
-                add(OptionSheet.Item("When this stream ends", sub = "Instead of moving on to what's next", checked = timer.endOfStream) {
+                add(OptionSheet.Item(act.getString(R.string.sleep_stream_ends), sub = act.getString(R.string.sleep_stream_ends_about), checked = timer.endOfStream) {
                     timer.startEndOfStream()
                     act.controls.updateMeta()
-                    act.controls.flashOsd("Stopping when ${act.channel?.username ?: "this stream"} ends", R.drawable.ic_timer)
+                    act.controls.flashOsd(act.channel?.let { c -> act.getString(R.string.sleep_stopping_channel, c.username) } ?: act.getString(R.string.sleep_stopping_stream), R.drawable.ic_timer)
                     it.dismiss()
                 })
             }
             if (act.mode == PlayerActivity.Mode.VOD) {
-                add(OptionSheet.Item("End of this video", checked = timer.endOfVideo) {
+                add(OptionSheet.Item(act.getString(R.string.sleep_video_ends), checked = timer.endOfVideo) {
                     timer.startEndOfVideo()
                     act.controls.updateMeta()
-                    act.controls.flashOsd("Stopping at the end of this video", R.drawable.ic_timer)
+                    act.controls.flashOsd(act.getString(R.string.sleep_stopping_video), R.drawable.ic_timer)
                     it.dismiss()
                 })
             }
@@ -452,18 +492,28 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     private fun dropsSummary(): String? {
         val ready = com.diriktv.sidekick.data.Drops.readyCount
-        if (ready > 0) return if (ready == 1) "1 ready" else "$ready ready"
+        if (ready > 0) return act.resources.getQuantityString(R.plurals.menu_drops_ready, ready, ready)
         val c = act.channel
         val matching = if (c != null) com.diriktv.sidekick.data.Drops.forChannel(c.slug, c.liveCategoryId) else emptyList()
         val first = matching.firstOrNull()
         if (first != null && first.maxRequiredMinutes > 0) {
             return if (first.progressMinutes > 0) {
-                "${com.diriktv.sidekick.data.DropCampaign.formatMinutes(first.progressMinutes)} / ${com.diriktv.sidekick.data.DropCampaign.formatMinutes(first.maxRequiredMinutes)}"
+                "${watchTime(first.progressMinutes)} / ${watchTime(first.maxRequiredMinutes)}"
             } else {
-                "Active"
+                act.getString(R.string.menu_drops_active)
             }
         }
-        return if (act.watchTracker.active) "Tracking" else null
+        return if (act.watchTracker.active) act.getString(R.string.menu_drops_tracking) else null
+    }
+
+    private fun watchTime(minutes: Int) = com.diriktv.sidekick.data.DropCampaign.formatMinutes(minutes).resolve(act)
+
+    private fun claim(sheet: OptionSheet, camp: com.diriktv.sidekick.data.DropCampaign, r: com.diriktv.sidekick.data.DropReward) {
+        act.lifecycleScope.launch {
+            val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
+            act.controls.flashOsd(err?.text?.resolve(act) ?: act.getString(R.string.drop_claimed, r.title.resolve(act)), R.drawable.ic_gift, 3500)
+            if (sheet.isShowing) sheet.refresh()
+        }
     }
 
     private fun dropsPage(host: OptionSheet): OptionSheet.Page {
@@ -471,28 +521,28 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 15_000L) }
             if (host.isShowing) host.refresh()
         }
-        return OptionSheet.Page("Drops & rewards", eyebrow = act.channel?.username ?: "Kick Drops") {
+        return OptionSheet.Page(act.getString(R.string.menu_drops), eyebrow = act.channel?.username ?: "Kick Drops") {
             val signedIn = com.diriktv.sidekick.data.Follows.signedIn && !com.diriktv.sidekick.data.Follows.sessionExpired
             val c = act.channel
             val matching = if (c != null) com.diriktv.sidekick.data.Drops.forChannel(c.slug, c.liveCategoryId) else emptyList()
             val otherReady = com.diriktv.sidekick.data.Drops.readyRewards().filter { (camp, _) -> matching.none { it.id == camp.id } }
             buildList {
                 if (!signedIn) {
-                    add(OptionSheet.Item("Sign in to earn drops", sub = "Watch time only counts when signed in to your Kick account",
+                    add(OptionSheet.Item(act.getString(R.string.menu_drops_sign_in), sub = act.getString(R.string.menu_drops_sign_in_about),
                         icon = R.drawable.ic_account) { s ->
                         s.dismiss()
                         act.startActivity(android.content.Intent(act, com.diriktv.sidekick.ui.LoginActivity::class.java))
                     })
                 } else {
                     val trackingLabel = when {
-                        !prefs.dropsAutoTrack -> "Off"
-                        act.watchTracker.active -> "Active"
-                        else -> "On"
+                        !prefs.dropsAutoTrack -> act.getString(R.string.off)
+                        act.watchTracker.active -> act.getString(R.string.menu_drops_active)
+                        else -> act.getString(R.string.on)
                     }
                     add(OptionSheet.Item(
-                        "Track watch time",
-                        sub = if (matching.isNotEmpty()) "Counting minutes toward ${matching.first().name}"
-                        else "Reports live watch time to Kick automatically",
+                        act.getString(R.string.menu_drops_track),
+                        sub = if (matching.isNotEmpty()) act.getString(R.string.menu_drops_track_counting, matching.first().name)
+                        else act.getString(R.string.menu_drops_track_about),
                         value = trackingLabel,
                         icon = R.drawable.ic_gift,
                     ) { s ->
@@ -501,9 +551,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                         s.refresh()
                     })
                     add(OptionSheet.Item(
-                        "Auto-claim drops",
-                        sub = "Claim rewards automatically when watch time reaches 100%",
-                        value = if (prefs.dropsAutoClaim) "On" else "Off",
+                        act.getString(R.string.settings_drops_auto_claim),
+                        sub = act.getString(R.string.menu_drops_auto_claim_about),
+                        value = onOff(prefs.dropsAutoClaim),
                         icon = R.drawable.ic_check,
                     ) { s ->
                         prefs.dropsAutoClaim = !prefs.dropsAutoClaim
@@ -512,46 +562,35 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 }
                 for (camp in matching) {
                     for (r in camp.rewards) {
-                        val req = com.diriktv.sidekick.data.DropCampaign.formatMinutes(r.requiredMinutes)
-                        val watched = com.diriktv.sidekick.data.DropCampaign.formatMinutes(r.watchedMinutes)
+                        val req = watchTime(r.requiredMinutes)
+                        val watched = watchTime(r.watchedMinutes)
                         val sub = when {
-                            r.claimed -> "${camp.name} • Claimed"
-                            r.readyToClaim -> "${camp.name} • Ready — select to claim"
-                            signedIn && r.watchedMinutes > 0 -> "${camp.name} • $watched / $req"
-                            else -> "${camp.name} • Watch $req"
+                            r.claimed -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.drops_value_claimed)))
+                            r.readyToClaim -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.menu_drops_select)))
+                            signedIn && r.watchedMinutes > 0 -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, "$watched / $req"))
+                            else -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.drops_watch, req)))
                         }
                         val value = when {
-                            r.claimed -> "Claimed"
-                            r.readyToClaim -> "Claim"
-                            signedIn && r.requiredMinutes > 0 -> "${r.percent}%"
+                            r.claimed -> act.getString(R.string.drops_value_claimed)
+                            r.readyToClaim -> act.getString(R.string.drops_value_claim)
+                            signedIn && r.requiredMinutes > 0 -> com.diriktv.sidekick.ui.Fmt.percent(r.percent)
                             else -> req
                         }
-                        add(OptionSheet.Item(r.name, sub = sub, value = value, icon = R.drawable.ic_gift, checked = r.claimed) { s ->
-                            if (r.readyToClaim && signedIn) {
-                                act.lifecycleScope.launch {
-                                    val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
-                                    act.controls.flashOsd(err ?: "Drop claimed: ${r.name}", R.drawable.ic_gift, 3500)
-                                    if (s.isShowing) s.refresh()
-                                }
-                            }
+                        add(OptionSheet.Item(r.title.resolve(act), sub = sub, value = value, icon = R.drawable.ic_gift, checked = r.claimed) { s ->
+                            if (r.readyToClaim && signedIn) claim(s, camp, r)
                         })
                     }
                 }
                 for ((camp, r) in otherReady) {
-                    add(OptionSheet.Item(r.name, sub = "${camp.name} • Ready — select to claim", value = "Claim", icon = R.drawable.ic_gift) { s ->
-                        act.lifecycleScope.launch {
-                            val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
-                            act.controls.flashOsd(err ?: "Drop claimed: ${r.name}", R.drawable.ic_gift, 3500)
-                            if (s.isShowing) s.refresh()
-                        }
-                    })
+                    add(OptionSheet.Item(r.title.resolve(act), sub = com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.menu_drops_select))),
+                        value = act.getString(R.string.drops_value_claim), icon = R.drawable.ic_gift) { s -> claim(s, camp, r) })
                 }
                 if (matching.isEmpty() && otherReady.isEmpty()) {
-                    add(OptionSheet.Item("No active drop for this channel",
-                        sub = "Open Drops in the main menu to browse all active campaigns",
+                    add(OptionSheet.Item(act.getString(R.string.menu_drops_none),
+                        sub = act.getString(R.string.menu_drops_none_about),
                         icon = R.drawable.ic_info) {})
                 }
-                add(OptionSheet.Item("Refresh progress", icon = R.drawable.ic_refresh) { s ->
+                add(OptionSheet.Item(act.getString(R.string.menu_drops_refresh), icon = R.drawable.ic_refresh) { s ->
                     act.lifecycleScope.launch {
                         runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 0L) }
                         if (s.isShowing) s.refresh()

@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.TrackGroupArray
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
@@ -48,7 +49,8 @@ object PlayerFactory {
         audioFocus: Boolean = true,
         preview: Boolean = false,
     ): ExoPlayer {
-        val dataSource = OkHttpDataSource.Factory(KickApi.http)
+        val steer = QualitySteer()
+        val dataSource = OkHttpDataSource.Factory(KickApi.http).setTransferListener(steer.loads)
         val loadControl = BufferControl(preview)
         val renderers = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
@@ -67,6 +69,7 @@ object PlayerFactory {
             .setTargetLiveOffsetIncrementOnRebufferMs(500L)
             .build()
         val player = ExoPlayer.Builder(context, renderers)
+            .setTrackSelector(DefaultTrackSelector(context, steer))
             .setMediaSourceFactory(PrefetchPlaylists.SourceFactory(dataSource))
             .setBandwidthMeter(SidekickApp.bandwidthMeter(context))
             .setLoadControl(loadControl)
@@ -75,6 +78,7 @@ object PlayerFactory {
             .setHandleAudioBecomingNoisy(audioFocus)
             .build()
         controls[player] = loadControl
+        steers[player] = steer
         // Captions start off; the full-screen player turns them on if the viewer wants them.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
@@ -84,6 +88,25 @@ object PlayerFactory {
     }
 
     private val controls = java.util.WeakHashMap<ExoPlayer, BufferControl>()
+    private val steers = java.util.WeakHashMap<ExoPlayer, QualitySteer>()
+
+    /** Changes the quality of [player] (made by [create]) without reloading what's buffered. */
+    internal fun steer(player: ExoPlayer): QualitySteer = steers.getOrPut(player) { QualitySteer() }
+
+    /**
+     * [player] is a preview or a multi-view tile about to play a stream no taller than [maxHeight].
+     * In low latency, Auto needs help not to end up at the lowest quality (see [QualitySteer.hold]).
+     */
+    fun steadyPreview(player: ExoPlayer, maxHeight: Int, lowLatency: Boolean) {
+        val steer = steer(player)
+        if (lowLatency) (steer.preview ?: SteadyPreview(player, steer).also { steer.preview = it }).start(maxHeight)
+        else steer.preview?.stop()
+    }
+
+    /** The preview or tile [player] now has room for [maxHeight]. */
+    fun resizePreview(player: ExoPlayer, maxHeight: Int) {
+        steer(player).preview?.resize(maxHeight)
+    }
 
     /**
      * A preview player became the full-screen one: it now keeps the appropriate buffer for

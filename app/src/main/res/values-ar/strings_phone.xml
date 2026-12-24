@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Pages a phone opens, in Arabic. Notes on each text: values/strings_phone.xml. -->
+
+    <!-- ======== On all of the pages ======== -->
+    <string name="phone_link_expired">انتهت صلاحية هذا الرابط. يُرجى مسح رمز QR على تلفزيونك مجددًا.</string>
+    <string name="phone_page_connecting">جارٍ الاتصال بتلفزيونك…</string>
+    <string name="phone_page_unreachable">تعذّر الوصول إلى تلفزيونك. هل هاتفك على شبكة Wi-Fi نفسها؟</string>
+    <string name="phone_page_offline">لا يمكن الوصول إلى تلفزيونك. هل هاتفك على شبكة Wi-Fi نفسها؟</string>
+
+    <!-- ======== Signing in ======== -->
+    <string name="pairing_page_title">تسجيل الدخول إلى Sidekick</string>
+    <string name="pairing_page_heading">تسجيل الدخول على تلفزيونك</string>
+    <string name="pairing_page_intro">بعد كتابة بيانات دخول Kick هنا، يسجّل تلفزيونك الدخول.</string>
+    <string name="pairing_page_code_heading">رمز في بريدك الإلكتروني</string>
+    <string name="pairing_page_code_intro">أرسل Kick إليك رمز تحقق. يُرجى إدخاله هنا.</string>
+    <string name="pairing_page_user">البريد أو اسم المستخدم</string>
+    <string name="pairing_page_password">كلمة المرور</string>
+    <string name="pairing_page_code">الرمز</string>
+    <string name="pairing_page_show_password">إظهار كلمة المرور</string>
+    <string name="pairing_page_hide_password">إخفاء كلمة المرور</string>
+    <string name="pairing_page_submit">تسجيل الدخول على التلفزيون</string>
+    <string name="pairing_page_verify">التحقق</string>
+    <string name="pairing_page_signed_in">تم تسجيل الدخول</string>
+    <string name="pairing_page_signed_in_heading">تم تسجيل دخولك</string>
+    <string name="pairing_page_note">تنتقل بيانات دخولك مباشرةً من هذه الصفحة إلى تلفزيونك عبر شبكة منزلك، ومن التلفزيون إلى kick.com. تطبيق Sidekick غير رسمي ولا يتبع Kick.</string>
+    <string name="pairing_page_sending">جارٍ الإرسال إلى تلفزيونك…</string>
+    <string name="pairing_page_sending_code">جارٍ إرسال الرمز…</string>
+    <string name="pairing_page_working">لحظات بينما يتواصل تلفزيونك مع Kick.</string>
+    <string name="pairing_page_went_wrong">حدث خطأ ما. يُرجى إعادة المحاولة.</string>
+    <string name="pairing_page_loading">جارٍ تجهيز kick.com على تلفزيونك…</string>
+    <string name="pairing_page_connected">تم الاتصال بتلفزيونك</string>
+    <string name="pairing_page_offline">لا يمكن الوصول إلى تلفزيونك. يُرجى التأكد من أن هاتفك على شبكة Wi-Fi نفسها.</string>
+
+    <!-- ======== Chat from your phone ======== -->
+    <string name="phone_chat_page_title">دردشة Sidekick</string>
+    <string name="phone_chat_page_hint">إرسال رسالة</string>
+    <string name="phone_chat_page_send">إرسال</string>
+    <string name="phone_chat_page_tab_channel">القناة</string>
+    <string name="phone_chat_page_subscriber_emote">الإيموت <xliff:g id="emote" example="KEKW">%1$s</xliff:g> (للمشتركين)</string>
+    <string name="phone_chat_page_replying">ردًا على \u200E@<xliff:g id="user" example="ann">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="phone_chat_page_points"><xliff:g id="points" example="1,000">%1$s</xliff:g> نقطة</string>
+    <string name="phone_chat_page_state_resolved">حُسم</string>
+    <string name="phone_chat_page_state_ended">انتهى</string>
+    <string name="phone_chat_page_tap_to_vote">التصويت باللمس</string>
+    <string name="phone_chat_page_vote_sent">تم إرسال التصويت.</string>
+    <string name="phone_chat_page_unreachable">تعذّر الوصول إلى تلفزيونك.</string>
+    <string name="phone_chat_page_chatting">الدردشة على تلفزيونك</string>
+    <string name="phone_chat_page_nothing_playing">لا شيء يُعرض على تلفزيونك</string>
+    <string name="phone_chat_page_sign_in">للدردشة، يلزم تسجيل الدخول إلى Kick على تلفزيونك (الإعدادات ← الحساب). لا يزال بإمكانك قراءة الدردشة.</string>
+    <string name="phone_chat_page_start_stream">يُرجى تشغيل بث مباشر على تلفزيونك. تتبع هذه الصفحة ما يعرضه.</string>
+
+    <string name="phone_chat_too_fast">رسائلك متلاحقة جدًا. يُرجى الانتظار قليلًا.</string>
+    <string name="phone_chat_empty">يُرجى كتابة رسالة أولًا.</string>
+    <string name="phone_chat_reply_deleted">حُذفت تلك الرسالة، لذا لا يمكنك الرد عليها.</string>
+    <string name="phone_chat_nothing_playing">لا شيء يُعرض على تلفزيونك الآن.</string>
+    <string name="phone_chat_sign_in_first">يلزم أولًا تسجيل الدخول إلى Kick على تلفزيونك (الإعدادات ← الحساب).</string>
+    <string name="phone_chat_vote_closed">أُغلق التصويت.</string>
+    <string name="phone_chat_vote_pick">يُرجى اختيار إجابة.</string>
+    <string name="phone_chat_vote_points">يُرجى اختيار عدد النقاط.</string>
+    <string name="send_not_accepted">لم يقبل Kick الرسالة. ربما كانت الدردشة للمتابعين أو للمشتركين فقط.</string>
+    <string name="send_too_fast">رسائلك متلاحقة جدًا.</string>
+    <string name="send_failed">تعذّر على Kick إرسال تلك الرسالة. يمكنك إعادة المحاولة بعد لحظات.</string>
+    <string name="vote_sign_in_expired">انتهت صلاحية تسجيل دخولك إلى Kick. يمكنك تسجيل الدخول مجددًا من الإعدادات ← الحساب.</string>
+    <string name="vote_not_taken">لم يقبل Kick التصويت. ربما أُغلق التصويت، أو سبق لك التصويت.</string>
+    <string name="vote_failed">تعذّر على Kick تسجيل التصويت الآن.</string>
+    <string name="phone_chat_why_slow">الوضع البطيء مفعّل الآن (رسالة واحدة كل %1$d ث).</string>
+    <string name="phone_chat_why_followers">الدردشة الآن للمتابعين فقط.</string>
+    <plurals name="phone_chat_why_followers_for">
+        <item quantity="zero">الدردشة الآن للمتابعين فقط.</item>
+        <item quantity="one">الدردشة الآن للمتابعين فقط، بعد دقيقة واحدة من المتابعة.</item>
+        <item quantity="two">الدردشة الآن للمتابعين فقط، بعد دقيقتين من المتابعة.</item>
+        <item quantity="few">الدردشة الآن للمتابعين فقط، بعد %1$d دقائق من المتابعة.</item>
+        <item quantity="many">الدردشة الآن للمتابعين فقط، بعد %1$d دقيقة من المتابعة.</item>
+        <item quantity="other">الدردشة الآن للمتابعين فقط، بعد %1$d دقيقة من المتابعة.</item>
+    </plurals>
+    <string name="phone_chat_why_subscribers">الدردشة الآن للمشتركين فقط.</string>
+    <string name="phone_chat_why_emotes">الدردشة الآن بالإيموتات فقط.</string>
+
+    <!-- ======== Back up and restore ======== -->
+    <string name="backup_link_expired">انتهت صلاحية هذا الرابط. يُرجى فتح «النسخ الاحتياطي والاستعادة» على تلفزيونك مجددًا.</string>
+    <string name="backup_too_many_requests">طلبات كثيرة جدًا. يُرجى الانتظار قليلًا.</string>
+    <string name="backup_not_a_backup">هذا ليس ملف نسخة احتياطية من Sidekick.</string>
+    <string name="backup_page_title">نسخة Sidekick الاحتياطية</string>
+    <string name="backup_page_heading">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_page_intro">إعداداتك في Sidekick ومفضلتك وسجل مشاهدتك ومواضع توقفك في البثوث السابقة. لا تتضمن النسخة تسجيل دخولك إلى Kick.</string>
+    <string name="backup_page_save">حفظ نسخة احتياطية</string>
+    <string name="backup_page_save_about">يحفظ ملفًا على هذا الهاتف.</string>
+    <string name="backup_page_download">تنزيل النسخة الاحتياطية</string>
+    <string name="backup_page_restore">استعادة</string>
+    <string name="backup_page_restore_about">يمكنك اختيار ملف نسخة احتياطية. يسأل تلفزيونك قبل استبدال أي شيء.</string>
+    <string name="backup_page_choose">اختيار ملف نسخة احتياطية</string>
+    <string name="backup_page_too_big">هذا الملف أكبر من أن يكون نسخة احتياطية من Sidekick.</string>
+    <string name="backup_page_sent">تم الإرسال. لاستعادتها، يلزم التأكيد على تلفزيونك.</string>
+</resources>

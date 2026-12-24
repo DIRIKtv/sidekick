@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Turkish. Address: "sen". Notes for translators are at the top of values/strings.xml. -->
+
+    <!-- ======== Watching: words used in several places ======== -->
+    <string name="pause">Duraklat</string>
+    <string name="play">Oynat</string>
+    <string name="paused">Duraklatıldı</string>
+    <string name="quality">Kalite</string>
+    <string name="quality_auto">Otomatik</string>
+    <string name="captions">Altyazı</string>
+    <string name="chat">Sohbet</string>
+    <string name="past_broadcast">Geçmiş yayın</string>
+    <string name="stream_ended">Yayın bitti</string>
+    <string name="watch_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını izle</string>
+    <string name="go_to_channel">Kanala git</string>
+    <string name="stay_here">Burada kal</string>
+    <plurals name="minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%1$d saat</item>
+        <item quantity="other">%1$d saat</item>
+    </plurals>
+    <string name="finding_live">Canlı kanallar aranıyor…</string>
+
+    <!-- ======== The player's controls ======== -->
+    <string name="go_live">CANLIYA DÖN</string>
+    <string name="tooltip_back">%1$d sn geri</string>
+    <string name="tooltip_forward">%1$d sn ileri</string>
+    <string name="tooltip_at_live">Canlı izliyorsun</string>
+    <string name="tooltip_jump_to_live">Canlıya dön</string>
+    <string name="tooltip_hide_chat">Sohbeti gizle</string>
+    <string name="tooltip_go_to"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalına git</string>
+    <string name="rewind">Geri sar</string>
+    <string name="forward">İleri sar</string>
+    <string name="play_pause">Oynat/Duraklat</string>
+    <string name="player_sleep">uyku: <xliff:g id="when" example="12:34 left">%1$s</xliff:g></string>
+
+    <!-- ======== Short notes over the picture ======== -->
+    <string name="paused_other_sound">Duraklatıldı: başka bir uygulama ses çalıyor</string>
+    <string name="low_latency_turned_on">Düşük gecikme açık</string>
+    <string name="low_latency_turned_off">Düşük gecikme kapalı</string>
+    <string name="loudness_turned_on">Ses seviyesi dengeleme açık</string>
+    <string name="loudness_turned_off">Ses seviyesi dengeleme kapalı</string>
+    <string name="picture_size_changed">Görüntü boyutu: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="quality_changed">Kalite: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="speed_changed">Hız: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
+    <string name="rewind_unavailable">Bu yayında geri sarılamıyor</string>
+    <string name="watching_behind">Canlının <xliff:g id="time" example="12:34">%1$s</xliff:g> gerisindesin</string>
+    <string name="back_to_live">Canlıya dönüldü</string>
+    <string name="resuming_from">Devam edilen yer: <xliff:g id="time" example="12:34">%1$s</xliff:g></string>
+    <string name="followed_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> takip ediliyor</string>
+    <string name="unfollowed_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> takipten çıkarıldı</string>
+    <string name="stream_stalled">Yayın takıldı, tekrar bağlanılıyor…</string>
+    <string name="zap_error">Kimlerin yayında olduğuna bakılamadı</string>
+    <string name="zap_none">Takip ettiğin başka kimse yayında değil</string>
+    <string name="quality_too_much"><xliff:g id="quality" example="1080p">%1$s</xliff:g> bu TV\'ye ağır geldi, <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> kalitesine geçiliyor</string>
+    <string name="steady_low_latency_paused">Hâlâ takılıyor, bu yayında düşük gecikme duraklatıldı</string>
+    <string name="steady_auto_lowered">Bağlantın <xliff:g id="quality" example="1080p">%1$s</xliff:g> için çok yavaş; Otomatik şimdilik en fazla <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> kullanacak</string>
+    <string name="steady_lowered">Bağlantın <xliff:g id="quality" example="1080p">%1$s</xliff:g> için çok yavaş, kalite şimdilik <xliff:g id="lower_quality" example="720p">%2$s</xliff:g></string>
+    <string name="steady_raised">Bağlantın toparlandı, kalite tekrar <xliff:g id="quality" example="1080p">%1$s</xliff:g></string>
+    <string name="drop_claimed">Ödül alındı: <xliff:g id="reward">%1$s</xliff:g></string>
+    <plurals name="drops_claimed_count">
+        <item quantity="one">%1$d ödül alındı</item>
+        <item quantity="other">%1$d ödül alındı</item>
+    </plurals>
+    <string name="drop_ready">Ödül hazır: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops ve ödüller</string>
+
+    <!-- ======== Going on with a past broadcast ======== -->
+    <string name="resume_title">Kaldığın yerden devam edilsin mi?</string>
+    <string name="resume_about"><xliff:g id="time" example="1:12:34">%1$s</xliff:g> noktasında durmuştun.</string>
+    <string name="resume_from">Devam et (<xliff:g id="time" example="1:12:34">%1$s</xliff:g>)</string>
+    <string name="start_over">Baştan başla</string>
+
+    <!-- ======== Raids ======== -->
+    <string name="raid_title">Raid!</string>
+    <string name="raid_about"><xliff:g id="channel" example="ann">%1$s</xliff:g>, izleyicilerini <xliff:g id="target" example="bob">%2$s</xliff:g> kanalına gönderiyor.</string>
+    <plurals name="raid_about_viewers">
+        <item quantity="one"><xliff:g id="channel" example="ann">%1$s</xliff:g>, <xliff:g id="count" example="1">%3$s</xliff:g> izleyicisini <xliff:g id="target" example="bob">%2$s</xliff:g> kanalına gönderiyor.</item>
+        <item quantity="other"><xliff:g id="channel" example="ann">%1$s</xliff:g>, <xliff:g id="count" example="12.3K">%3$s</xliff:g> izleyicisini <xliff:g id="target" example="bob">%2$s</xliff:g> kanalına gönderiyor.</item>
+    </plurals>
+    <string name="raid_going"><xliff:g id="channel" example="ann">%1$s</xliff:g> raid attı, <xliff:g id="target" example="bob">%2$s</xliff:g> kanalına gidiyorsun</string>
+
+    <!-- ======== When a stream won't play ======== -->
+    <string name="error_load_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> yüklenemedi</string>
+    <string name="error_offline_retries">İnternet bağlantını kontrol et; bağlantı gelince kendiliğinden tekrar dener.</string>
+    <string name="error_lost_connection">Bağlantı koptu</string>
+    <string name="error_lost_connection_about">Video yüklenmez oldu. İnternetini kontrol et; bağlantı gelince kendiliğinden devam eder.</string>
+    <string name="error_video_unavailable">Bu video kullanılamıyor</string>
+    <string name="error_video_unavailable_about">Kick videoyu göndermedi. Kaldırılmış veya yayın yeni bitmiş olabilir.</string>
+    <string name="error_decoder">TV bunu oynatamadı</string>
+    <string name="error_decoder_about">Daha düşük bir kalite dene; TV\'yi daha az zorlar.</string>
+    <string name="error_playback">Bir sorun oldu</string>
+    <string name="error_playback_about">Oynatma beklenmedik şekilde durdu. Tekrar denemek genelde işe yarar.</string>
+    <string name="error_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> çevrimdışı</string>
+    <string name="error_offline_about">Geçmiş yayınlarını ve kliplerini kanalında izleyebilirsin.</string>
+    <string name="error_lower_quality">Kaliteyi düşür</string>
+    <string name="error_open_channel">Kanalı aç</string>
+    <string name="error_go_back">Geri dön</string>
+
+    <!-- ======== When a stream ends ======== -->
+    <string name="end_eyebrow_ended">YAYIN BİTTİ</string>
+    <string name="end_eyebrow_offline">ÇEVRİMDIŞI</string>
+    <string name="end_title_ended"><xliff:g id="channel" example="ann">%1$s</xliff:g> yayını kapattı</string>
+    <string name="end_title_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> şu an yayında değil</string>
+    <string name="end_thanks_streamed">İzlediğin için teşekkürler. Yayın süresi: <xliff:g id="time" example="5h 12m">%1$s</xliff:g>.</string>
+    <string name="end_thanks">İzlediğin için teşekkürler.</string>
+    <string name="end_check_back">Daha sonra tekrar bak ya da geçmiş yayınlarından birini izle.</string>
+    <string name="end_up_next">"SIRADAKİ  ·  <xliff:g id="reason" example="POPULAR IN CHESS">%1$s</xliff:g>"</string>
+    <string name="end_reason_raid"><xliff:g id="channel" example="ann">%1$s</xliff:g> raid attı: <xliff:g id="target" example="bob">%2$s</xliff:g></string>
+    <string name="end_reason_following">Takip ettiğin bir kanal canlı</string>
+    <string name="end_reason_category">Popüler: <xliff:g id="category" example="Chess">%1$s</xliff:g></string>
+    <string name="end_reason_popular">Şu an Kick\'te popüler</string>
+    <string name="end_watch_in"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını izle (%2$d)</string>
+    <string name="end_open_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını aç</string>
+    <string name="clip_next_in">SIRADAKİ: %1$d SN</string>
+    <string name="clip_next_hint">"OK  hemen oynat     Geri  burada kal"</string>
+
+    <!-- ======== Channels you follow, over the picture ======== -->
+    <string name="rail_title">Takip ettiklerinden şu an canlı</string>
+    <string name="rail_error">Kimlerin yayında olduğuna bakılamadı. Birazdan tekrar dene.</string>
+    <string name="rail_no_follows">Kimlerin yayında olduğunu burada görmek için kanalları takip et (veya Kick\'e giriş yap).</string>
+    <string name="rail_none">Takip ettiğin başka kimse şu an yayında değil.</string>
+
+    <!-- ======== Sleep timer ======== -->
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="sleep_about">Oynatma durur ve TV uyku moduna geçebilir.</string>
+    <string name="sleep_hour_and_a_half">1,5 saat</string>
+    <string name="sleep_stream_ends">Bu yayın bitince</string>
+    <string name="sleep_stream_ends_about">Sıradakine geçmek yerine durur</string>
+    <string name="sleep_video_ends">Bu video bitince</string>
+    <string name="sleep_time_left"><xliff:g id="time" example="12:34">%1$s</xliff:g> kaldı</string>
+    <string name="sleep_end_of_video">Video bitince</string>
+    <string name="sleep_end_of_stream">Yayın bitince</string>
+    <string name="sleep_set">Uyku zamanlayıcısı: <xliff:g id="time" example="30 minutes">%1$s</xliff:g></string>
+    <string name="sleep_stopping_channel"><xliff:g id="channel" example="ann">%1$s</xliff:g> yayını bitince durur</string>
+    <string name="sleep_stopping_stream">Bu yayın bitince durur</string>
+    <string name="sleep_stopping_video">Bu video bitince durur</string>
+    <string name="sleep_turned_off">Uyku zamanlayıcısı kapalı</string>
+    <string name="sleep_warning">Uyku zamanlayıcısı: 1 dakika sonra duracak</string>
+    <string name="sleep_still_watching">Hâlâ izliyor musun?</string>
+    <string name="sleep_still_watching_about">Oynatma 1 dakika sonra durur.</string>
+    <string name="sleep_extend">15 dakika daha izle</string>
+    <string name="sleep_turn_off">Uyku zamanlayıcısını kapat</string>
+    <string name="sleep_let_stop">Bir dakika sonra dursun</string>
+    <string name="sleep_stopped">Uyku zamanlayıcısı oynatmayı durdurdu.</string>
+    <string name="sleep_keep_watching">İzlemeye devam et</string>
+
+    <!-- ======== The player's menu (☰) ======== -->
+    <string name="menu_player">Oynatıcı</string>
+    <string name="menu_went_live">Yayına yeni başladı</string>
+    <string name="menu_low_latency_about">Canlıya daha yakın; yayın geride kalırsa hemen yetişir</string>
+    <string name="menu_low_latency_paused_about">Sürekli takıldığı için bu yayında duraklatıldı</string>
+    <string name="menu_chat_hidden">Gizli</string>
+    <string name="menu_loudness_about">Kısık konuşmaların sesini açar, yüksek sesleri kısar</string>
+    <string name="menu_multiview_about">Yanında başka bir canlı kanal daha izle</string>
+    <string name="menu_pip_about">Sen gezinirken yayın köşede devam eder</string>
+    <string name="menu_stats">Meraklısı için istatistikler</string>
+    <string name="menu_test_connection_about">Neyin yavaş olduğunu veya yanıt vermediğini görmek için videoyu bir an durdurur</string>
+    <string name="menu_alerts_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> yayına başlayınca haber verir</string>
+    <string name="menu_alerts_about_channel">Bu kanal yayına başlayınca haber verir</string>
+    <string name="menu_channel_about">Geçmiş yayınlar, klipler ve bilgiler</string>
+
+    <!-- ======== Quality, speed, captions and picture size ======== -->
+    <string name="quality_auto_about">Bağlantına göre ayarlanır • şu an <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="quality_remembered">Seçimin sonraki sefer için hatırlanır.</string>
+    <string name="quality_held">Bağlantın yavaş olduğu için şimdilik en fazla <xliff:g id="quality" example="720p">%1$s</xliff:g> kullanılıyor. Tekrar denemek için bir kalite seç.</string>
+    <string name="quality_source">Kaynak</string>
+    <string name="menu_speed">Oynatma hızı</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_times"><xliff:g id="speed" example="1.5">%1$s</xliff:g>x</string>
+    <string name="captions_about">Kick otomatik oluşturur • sonraki sefer için hatırlanır</string>
+    <string name="captions_track">Altyazı %1$d</string>
+    <string name="picture_size">Görüntü boyutu</string>
+    <string name="picture_size_about">4:3 ve ultra geniş yayınlar için</string>
+    <string name="picture_size_remembered">Tüm yayınlar için hatırlanır.</string>
+    <string name="picture_fit">Sığdır</string>
+    <string name="picture_fit_about">Görüntünün tamamı; ekrana uymazsa siyah şeritlerle</string>
+    <string name="picture_stretch">Uzat</string>
+    <string name="picture_stretch_about">Ekranı dolduracak şekilde uzatılır</string>
+    <string name="picture_zoom">Yakınlaştır</string>
+    <string name="picture_zoom_about">Ekranı doldurur, kenarları keser</string>
+
+    <!-- ======== The menu's chat page ======== -->
+    <string name="menu_layout">Düzeni özelleştir</string>
+    <string name="menu_layout_about">Sohbeti istediğin yere, istediğin boyutta koy; <xliff:g id="channel" example="ann">%1$s</xliff:g> için hatırlanır</string>
+    <string name="menu_layout_about_channel">Sohbeti istediğin yere, istediğin boyutta koy; bu kanal için hatırlanır</string>
+    <string name="menu_scroll_back">Eski mesajlara bak</string>
+    <string name="menu_scroll_back_about">Önceki mesajları okumak için sohbeti duraklatır (▲▼, dönmek için OK)</string>
+    <string name="menu_scroll_back_hidden">Önce sohbeti göster</string>
+    <string name="menu_filters">Filtreler</string>
+    <plurals name="menu_filters_on">
+        <item quantity="one">%1$d açık</item>
+        <item quantity="other">%1$d açık</item>
+    </plurals>
+    <string name="menu_filters_about">Yeni mesajlara uygulanır.</string>
+    <string name="menu_text_size">Yazı boyutu</string>
+    <string name="menu_muted_words_about">Bu kelimeleri veya ifadeleri içeren mesajları gizler</string>
+    <string name="menu_calm_chat_about">Sabit hız; sohbet çok hızlanınca bazı mesajları atlar</string>
+    <string name="menu_animated_emotes_about">Hareketli emote\'ları oynatır (daha çok bellek kullanır)</string>
+    <string name="menu_seventv_about">Kanalın 7TV emote\'larını resim olarak gösterir</string>
+
+    <!-- ======== Voting ======== -->
+    <string name="menu_vote">Oy ver</string>
+    <string name="menu_predict">Tahmin yap</string>
+    <string name="menu_poll">Anket</string>
+    <string name="menu_prediction">Tahmin</string>
+    <string name="predict_points_title">Kaç puan?</string>
+    <plurals name="predict_points">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> puan</item>
+        <item quantity="other"><xliff:g id="count" example="1K">%1$s</xliff:g> puan</item>
+    </plurals>
+    <string name="vote_sent">Oy gönderildi</string>
+
+    <!-- ======== The menu's Drops page ======== -->
+    <string name="menu_drops">Drops ve ödüller</string>
+    <plurals name="menu_drops_ready">
+        <item quantity="one">%1$d hazır</item>
+        <item quantity="other">%1$d hazır</item>
+    </plurals>
+    <string name="menu_drops_active">Aktif</string>
+    <string name="menu_drops_tracking">Sayılıyor</string>
+    <string name="menu_drops_sign_in">Ödül kazanmak için giriş yap</string>
+    <string name="menu_drops_sign_in_about">İzleme süresi yalnızca Kick hesabına giriş yapmışken sayılır</string>
+    <string name="menu_drops_track">İzleme süresini say</string>
+    <string name="menu_drops_track_about">Canlı izleme süreni Kick\'e otomatik bildirir</string>
+    <string name="menu_drops_track_counting">Süre bu kampanyaya sayılıyor: <xliff:g id="campaign">%1$s</xliff:g></string>
+    <string name="menu_drops_auto_claim_about" formatted="false">İzleme süresi %100 olunca ödülleri otomatik alır</string>
+    <string name="menu_drops_select">Hazır — almak için seç</string>
+    <string name="menu_drops_none">Bu kanalda aktif Drops yok</string>
+    <string name="menu_drops_none_about">Tüm aktif kampanyalar için ana menüden Drops sayfasını aç</string>
+    <string name="menu_drops_refresh">İlerlemeyi yenile</string>
+
+    <!-- ======== Arranging chat ======== -->
+    <string name="layout_tool_mode">Düzen</string>
+    <string name="layout_tool_move">Taşı</string>
+    <string name="layout_tool_size">Boyut</string>
+    <string name="layout_tool_text">Yazı</string>
+    <string name="layout_tool_clear">Şeffaflık</string>
+    <string name="layout_hint_beside_left">"▲ ▼  Videonun yanında     ◀ ▶  Sol taraf"</string>
+    <string name="layout_hint_beside_right">"▲ ▼  Videonun yanında     ◀ ▶  Sağ taraf"</string>
+    <string name="layout_hint_over">"▲ ▼  Videonun üstünde     ◀ ▶  kenara atla"</string>
+    <string name="layout_hint_move">"◀ ▶ ▲ ▼  istediğin yere taşı (hızlanmak için basılı tut)"</string>
+    <string name="layout_hint_width">"◀ ▶  genişlik %1$d dp"</string>
+    <string name="layout_hint_size">"◀ ▶  genişlik %1$d dp     ▲ ▼  yükseklik <xliff:g id="height" example="80%">%2$s</xliff:g>"</string>
+    <string name="layout_hint_text">"◀ ▶  yazı boyutu %1$d sp  (küçüldükçe daha çok mesaj sığar)"</string>
+    <string name="layout_hint_clear">"◀ ▶  şeffaflık <xliff:g id="transparency" example="40%">%1$s</xliff:g>"</string>
+    <string name="layout_hint_clear_full">"◀ ▶  şeffaflık <xliff:g id="transparency" example="100%">%1$s</xliff:g> (arka plan yok)"</string>
+    <string name="layout_hint_keys">"OK sonraki  •  GERİ <xliff:g id="channel" example="ann">%1$s</xliff:g> için kaydet  •  ☰ tüm kanallar için kaydet"</string>
+    <string name="layout_hint_keys_channel">"OK sonraki  •  GERİ bu kanal için kaydet  •  ☰ tüm kanallar için kaydet"</string>
+    <string name="layout_saved">Sohbet düzeni <xliff:g id="channel" example="ann">%1$s</xliff:g> için kaydedildi</string>
+    <string name="layout_saved_channel">Sohbet düzeni bu kanal için kaydedildi</string>
+    <string name="layout_saved_all">Sohbet düzeni tüm kanallar için kaydedildi</string>
+
+    <!-- ======== Multi-view ======== -->
+    <string name="multiview">Çoklu izleme</string>
+    <string name="multiview_add">Yayın ekle</string>
+    <string name="multiview_add_about">Birlikte izlemek için bir canlı kanal seç</string>
+    <string name="multiview_last">Son çoklu izlemen</string>
+    <string name="multiview_hint">"OK  tam ekran     ☰  ekle, değiştir veya kaldır     Ses, seçili yayından gelir"</string>
+    <plurals name="multiview_streams">
+        <item quantity="one">%1$d yayın</item>
+        <item quantity="other">%1$d yayın</item>
+    </plurals>
+    <string name="multiview_quality_warning">Yayın sayısı arttıkça her birinin kalitesi düşer</string>
+    <plurals name="multiview_limit_warning">
+        <item quantity="one">TV aynı anda en fazla %1$d yayın oynatabilir</item>
+        <item quantity="other">TV aynı anda en fazla %1$d yayın oynatabilir</item>
+    </plurals>
+    <plurals name="multiview_decoder_limit">
+        <item quantity="one">TV aynı anda en fazla %1$d yayın oynatabiliyor\nBirini kaldırmak için ☰, bunu tam ekran izlemek için OK</item>
+        <item quantity="other">TV aynı anda en fazla %1$d yayın oynatabiliyor\nBirini kaldırmak için ☰, bunu tam ekran izlemek için OK</item>
+    </plurals>
+    <string name="multiview_problem">Oynatma sorunu\nBir dakika sonra tekrar denenecek</string>
+    <string name="multiview_load_error"><xliff:g id="channel" example="ann">%1$s</xliff:g> yüklenemedi\nBir dakika sonra tekrar denenecek</string>
+    <string name="multiview_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> çevrimdışı\nYayın açılınca kendiliğinden başlar</string>
+    <string name="multiview_swap"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını değiştir</string>
+    <string name="multiview_swap_about">Yerine başka bir canlı kanal koy</string>
+    <string name="multiview_swap_title"><xliff:g id="channel" example="ann">%1$s</xliff:g> yerine…</string>
+    <string name="multiview_full_screen"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını tam ekran izle</string>
+    <string name="multiview_make_big"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını büyük yap</string>
+    <string name="multiview_remove"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını kaldır</string>
+    <string name="multiview_remove_last"><xliff:g id="channel" example="ann">%1$s</xliff:g> kanalını kaldır (tek yayına dön)</string>
+    <string name="multiview_layout">Düzen</string>
+    <string name="multiview_layout_big">Biri büyük</string>
+    <string name="multiview_layout_big_about">Bir büyük yayın, diğerleri yanında</string>
+    <string name="multiview_layout_grid">Izgara</string>
+    <string name="multiview_layout_grid_about">Hepsi aynı boyutta</string>
+    <string name="picker_about">Şu an canlı • ♥ = takipte</string>
+    <string name="picker_none">Canlı yayında başka kimse bulunamadı</string>
+
+    <!-- ======== Chat from your phone ======== -->
+    <string name="phone_chat_title">Telefonundan sohbet et</string>
+    <string name="phone_chat_about">Sohbeti okumak ve yazmak için telefonunun kamerasıyla tara. Sayfa, TV\'de ne oynuyorsa onu takip eder; yani bir kez taraman yeterli.\n\nTelefonunun aynı Wi-Fi ağında olması gerekir.</string>
+    <string name="phone_chat_signed_out">Mesaj göndermek için TV\'de Kick\'e giriş yap (Ayarlar → Hesap). Giriş yapmadan da sohbeti okuyabilirsin.</string>
+    <string name="phone_chat_no_network">Telefonundan sohbet etmek için TV\'nin Wi-Fi veya Ethernet ağına bağlı olması gerekir.</string>
+    <string name="phone_chat_qr_description">QR kod: telefonundan sohbet etmek için tara</string>
+
+    <!-- ======== Lines in chat ======== -->
+    <string name="chat_connected">Sohbete bağlanıldı</string>
+    <string name="chat_disconnected">Sohbet bağlantısı koptu, tekrar bağlanılıyor…</string>
+    <string name="chat_cleared">Sohbet bir moderatör tarafından temizlendi</string>
+    <string name="chat_deleted">Silindi</string>
+    <string name="chat_deleted_by_ai">Yapay zeka sildi</string>
+    <string name="chat_replying">↪ @<xliff:g id="user" example="ann">%1$s</xliff:g> kullanıcısına yanıt</string>
+    <string name="chat_replying_quote">↪ @<xliff:g id="user" example="ann">%1$s</xliff:g> kullanıcısına yanıt: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="chat_banned"><xliff:g id="user" example="ann">%1$s</xliff:g> banlandı</string>
+    <plurals name="chat_timed_out_minutes">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d dakika susturuldu</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d dakika susturuldu</item>
+    </plurals>
+    <plurals name="chat_timed_out_hours">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d saat susturuldu</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d saat susturuldu</item>
+    </plurals>
+    <plurals name="chat_timed_out_days">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d gün susturuldu</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d gün susturuldu</item>
+    </plurals>
+    <string name="chat_subscribed"><xliff:g id="user" example="ann">%1$s</xliff:g> abone oldu</string>
+    <plurals name="chat_subscribed_months">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d aydır abone</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d aydır abone</item>
+    </plurals>
+    <string name="chat_gifted_sub_to"><xliff:g id="user" example="ann">%1$s</xliff:g>, <xliff:g id="receiver" example="bob">%2$s</xliff:g> kullanıcısına abonelik hediye etti</string>
+    <plurals name="chat_gifted_subs">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d abonelik hediye etti</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d abonelik hediye etti</item>
+    </plurals>
+    <string name="chat_anonymous_gifter">Biri</string>
+    <string name="chat_hosting"><xliff:g id="user" example="ann">%1$s</xliff:g> host atıyor</string>
+    <plurals name="chat_hosting_viewers">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d izleyiciyle host atıyor</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> %2$d izleyiciyle host atıyor</item>
+    </plurals>
+    <string name="chat_mode_slow">Yavaş mod %1$d sn</string>
+    <string name="chat_mode_followers">Yalnızca takipçiler</string>
+    <string name="chat_mode_followers_for">Yalnızca takipçiler (%1$d dk)</string>
+    <string name="chat_mode_subscribers">Yalnızca aboneler</string>
+    <string name="chat_mode_emotes">Yalnızca emote</string>
+
+    <!-- ======== Polls and predictions above chat ======== -->
+    <string name="chat_poll_prediction">TAHMİN</string>
+    <string name="chat_poll_poll">ANKET</string>
+    <string name="chat_poll_decided">SONUÇLANDI</string>
+    <string name="chat_poll_cancelled">İPTAL EDİLDİ</string>
+    <string name="chat_poll_locked">KİLİTLENDİ</string>
+    <string name="chat_poll_results">SONUÇLAR</string>
+    <string name="chat_poll_time_left"><xliff:g id="time" example="1:45">%1$s</xliff:g> kaldı</string>
+    <string name="chat_poll_vote_hint">"☰  oy ver"</string>
+
+    <!-- ======== Around chat ======== -->
+    <string name="chat_title">YAYIN SOHBETİ</string>
+    <string name="chat_back_to_newest">"↓  En yeniye dön"</string>
+    <plurals name="chat_new_messages">
+        <item quantity="one">%1$d yeni</item>
+        <item quantity="other">%1$d yeni</item>
+    </plurals>
+</resources>

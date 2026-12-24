@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, neutral for Latin America and Spain. Notes for translators are in values/strings.xml. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- ======== Choices used by several settings ======== -->
+
+    <string name="width_narrow">Estrecho</string>
+    <string name="width_normal">Normal</string>
+    <string name="width_wide">Ancho</string>
+    <string name="spacing_compact">Compacto</string>
+    <string name="spacing_comfortable">Cómodo</string>
+    <string name="spacing_roomy">Amplio</string>
+    <string name="dns_system">Predeterminado</string>
+    <string name="dns_system_about">El que use tu TV o tu router</string>
+
+    <!-- ======== Settings ======== -->
+
+    <string name="settings_account">Cuenta</string>
+    <string name="settings_playback">Reproducción</string>
+    <string name="settings_chat">Chat</string>
+    <string name="settings_browsing">Navegación</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_app">App</string>
+    <string name="settings_none">Lista vacía</string>
+    <string name="settings_empty">Vacío</string>
+    <string name="unit_sp">%1$d sp</string>
+
+    <!-- ======== Settings: Account ======== -->
+
+    <string name="settings_signed_in">Sesión iniciada</string>
+    <string name="settings_account_expired">Tu sesión de Kick expiró • selecciona para volver a iniciarla</string>
+    <string name="settings_account_signed_in">Sesión iniciada en Kick • los canales que sigues, el chat y Kick Drops están vinculados a tu cuenta</string>
+    <string name="settings_account_signed_out">Trae los canales que sigues y suma tiempo para Kick Drops en la TV</string>
+    <string name="account_eyebrow">Cuenta de Kick</string>
+    <string name="account_expired">Kick ya no acepta la sesión de esta TV. Vuelve a iniciar sesión para recuperar los canales que sigues.</string>
+    <string name="account_sign_in_again">Volver a iniciar sesión</string>
+    <string name="account_refresh_follows">Actualizar canales que sigues</string>
+    <string name="account_sign_out">Cerrar sesión</string>
+    <string name="account_sign_out_about">Se conservan los favoritos guardados en esta TV</string>
+    <string name="settings_drops_track">Contar tiempo para Drops</string>
+    <string name="settings_drops_track_about">Cuenta automáticamente el tiempo que ves en vivo para los Drops y recompensas de Kick</string>
+    <string name="settings_drops_auto_claim">Reclamar automáticamente</string>
+    <string name="settings_drops_auto_claim_about">Reclama los Kick Drops completados mientras ves streams</string>
+
+    <!-- ======== Settings: Playback ======== -->
+
+    <string name="settings_quality">Calidad predeterminada</string>
+    <string name="settings_quality_about">Se usa al empezar un stream. Auto se adapta a tu conexión.</string>
+    <string name="settings_quality_ask">Elige la calidad con la que empiezan los streams.</string>
+    <string name="settings_quality_source">Original en la mayoría de los canales</string>
+    <string name="settings_quality_saver">Ahorro de datos</string>
+    <string name="settings_low_latency">Baja latencia</string>
+    <string name="settings_low_latency_about">Más cerca del vivo, pero con más riesgo de cortes en conexiones lentas</string>
+    <string name="settings_dns">Servidor DNS</string>
+    <string name="settings_dns_about">Cómo encuentra la app los servidores de Kick. Prueba otro si los streams se cortan o no cargan.</string>
+    <string name="settings_dns_ask">Se usa para todo menos la página de inicio de sesión de Kick y los informes de problemas. Si no responde, se usa el predeterminado del sistema.</string>
+    <string name="settings_seek_step">Duración del salto</string>
+    <string name="settings_seek_step_about">Cuánto saltan ◀ ▶ en el reproductor</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d de segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="settings_progress_line">Línea de progreso</string>
+    <string name="settings_progress_line_about">Una línea fina en los streams pasados que muestra por dónde vas con los controles ocultos</string>
+    <string name="settings_ask_to_resume">Preguntar al retomar</string>
+    <string name="settings_ask_to_resume_about">Al volver a abrir un stream pasado, pregunta si quieres seguir donde lo dejaste</string>
+    <string name="settings_raids">Raids</string>
+    <string name="settings_raids_about">Cuando el canal que ves envía a sus espectadores a otro</string>
+    <string name="settings_raids_ask">Cuando el canal que ves hace raid a otro.</string>
+    <string name="raids_ask">Preguntar</string>
+    <string name="raids_ask_about">Te propone ir también</string>
+    <string name="raids_go">Ir siempre</string>
+    <string name="raids_go_about">Te lleva allí enseguida</string>
+    <string name="raids_ignore">Ignorar</string>
+    <string name="raids_ignore_about">Te quedas en el canal</string>
+    <string name="settings_seek_previews">Vistas previas al avanzar</string>
+    <string name="settings_seek_previews_about">Una imagen del punto al que vas cuando te mueves por un stream pasado</string>
+    <string name="settings_up_next">Siguiente al acabar un stream</string>
+    <string name="settings_up_next_about">Pone automáticamente el siguiente canal en vivo tras 10 segundos</string>
+    <string name="settings_player_unfollow">Dejar de seguir desde el video</string>
+    <string name="settings_player_unfollow_about">Muestra el botón del corazón en los canales que ya sigues</string>
+    <string name="settings_loudness">Volumen estable</string>
+    <string name="settings_loudness_about">Sube las voces bajas y baja los ruidos fuertes repentinos</string>
+    <string name="settings_pip">Imagen en imagen</string>
+    <string name="settings_pip_about">El botón de inicio reduce el stream a una esquina en vez de detenerlo</string>
+
+    <!-- ======== Settings: Chat ======== -->
+
+    <string name="settings_show_chat">Mostrar chat</string>
+    <string name="settings_show_chat_about">Abre el chat automáticamente en los streams en vivo</string>
+    <string name="settings_chat_side">Lado del chat</string>
+    <string name="settings_chat_side_about">En qué lado de la pantalla está el chat</string>
+    <string name="settings_chat_side_ask">Se usa en los canales sin diseño propio.</string>
+    <string name="side_left">Izquierda</string>
+    <string name="side_right">Derecha</string>
+    <string name="settings_chat_position">Posición del chat</string>
+    <string name="settings_chat_position_about">Dónde está el chat respecto al stream</string>
+    <string name="chat_beside">Junto al video</string>
+    <string name="chat_beside_about">El video se encoge para dejarle sitio</string>
+    <string name="chat_beside_short">Junto al video</string>
+    <string name="chat_beside_left_short">A la izquierda</string>
+    <string name="chat_over">Sobre el video</string>
+    <string name="chat_over_about">Panel transparente encima</string>
+    <string name="chat_over_short">Sobre el video</string>
+    <string name="settings_chat_width">Ancho del chat</string>
+    <string name="settings_chat_width_about">Cuánto espacio ocupa el chat junto al video</string>
+    <string name="settings_chat_width_ask">Cuánto espacio ocupa el chat junto al video.</string>
+    <string name="settings_channel_layouts">Diseños por canal</string>
+    <string name="settings_channel_layouts_about">Los que guardaste para canales concretos en el reproductor (Chat → Personalizar diseño)</string>
+    <plurals name="settings_layouts_saved">
+        <item quantity="one">%1$d guardado</item>
+        <item quantity="many">%1$d guardados</item>
+        <item quantity="other">%1$d guardados</item>
+    </plurals>
+    <string name="settings_channel_layouts_confirm">¿Olvidar los diseños por canal?</string>
+    <string name="settings_channel_layouts_confirm_about">Todos los canales vuelven al diseño de chat predeterminado.</string>
+    <string name="settings_channel_layouts_forget">Olvidar diseños</string>
+    <string name="settings_chat_text_size">Tamaño del texto del chat</string>
+    <string name="settings_chat_text_size_about">Qué tan grandes son los mensajes del chat</string>
+    <string name="chat_text_sample">viewer: ¡hola, chat!</string>
+    <string name="settings_message_spacing">Espacio entre mensajes</string>
+    <string name="settings_message_spacing_about">Separación entre los mensajes del chat</string>
+    <string name="settings_emote_size">Tamaño de los emotes</string>
+    <string name="settings_emote_size_about">Qué tan grandes son los emotes junto al texto</string>
+    <string name="settings_pinned_message">Mensaje fijado</string>
+    <string name="settings_pinned_message_about">Muestra el mensaje fijado del canal encima del chat</string>
+    <string name="settings_polls">Encuestas y predicciones</string>
+    <string name="settings_polls_about">Resultados en vivo encima del chat</string>
+    <string name="settings_timestamps">Hora de los mensajes</string>
+    <string name="settings_timestamps_about">Muestra cuándo llegó cada mensaje</string>
+    <string name="settings_show_deleted">Mostrar mensajes eliminados</string>
+    <string name="settings_show_deleted_about">Conserva los mensajes que quitaron los moderadores, marcados como eliminados</string>
+    <string name="settings_animated_emotes">Emotes animados</string>
+    <string name="settings_animated_emotes_about">Muestra los emotes en movimiento. Usa más memoria; desactivado por defecto en las TV menos potentes.</string>
+    <string name="settings_seventv">Emotes de 7TV</string>
+    <string name="settings_seventv_about">Muestra como imágenes los emotes de 7TV de los canales</string>
+    <string name="settings_hide_bots">Ocultar mensajes de bots</string>
+    <string name="settings_hide_bots_about">Botrix, Kickbot y cualquiera con insignia de bot</string>
+    <string name="settings_muted_words">Palabras silenciadas</string>
+    <string name="settings_muted_words_about">Oculta los mensajes que contienen estas palabras o frases</string>
+    <string name="settings_blocked_users">Usuarios bloqueados</string>
+    <string name="settings_blocked_users_about">Nunca muestra los mensajes de estas personas</string>
+    <string name="settings_hide_commands">Ocultar !comandos</string>
+    <string name="settings_hide_commands_about">Mensajes que empiezan por !</string>
+    <string name="settings_chat_replay">Repetición del chat</string>
+    <string name="settings_chat_replay_about">Reproduce el chat de un stream pasado junto al video</string>
+    <string name="settings_calm_chat">Calmar chats rápidos</string>
+    <string name="settings_calm_chat_about">Ritmo constante y legible; omite algunos mensajes cuando el chat se llena</string>
+    <string name="chat_filters">Filtros del chat</string>
+    <string name="muted_words_about">Se ocultan los mensajes con cualquiera de estas, como palabra o frase completa. Selecciona una para quitarla.</string>
+    <string name="muted_words_add">Añadir palabra o frase</string>
+    <string name="muted_words_hint">Palabra o frase</string>
+    <string name="blocked_users_about">Sus mensajes nunca aparecen en el chat, ni en la TV ni en tu teléfono. Selecciona a alguien para desbloquearlo.</string>
+    <string name="blocked_users_add">Bloquear a alguien</string>
+    <string name="blocked_users_hint">Usuario de Kick</string>
+    <string name="chat_filters_remove">Quitar</string>
+    <string name="chat_filters_add_button">Añadir</string>
+
+    <!-- ======== Settings: Browsing ======== -->
+
+    <string name="settings_previews">Vistas previas</string>
+    <string name="settings_previews_about">Reproduce una vista previa sin sonido al detenerte en un stream en vivo</string>
+    <string name="settings_previews_ask">La tarjeta de un stream en vivo reproduce una vista previa sin sonido cuando te detienes en ella este tiempo.</string>
+    <string name="settings_previews_after">Tras %1$d s</string>
+    <string name="settings_card_size">Tamaño de las tarjetas</string>
+    <string name="settings_card_size_about">Qué tan grandes son las tarjetas de Inicio</string>
+    <string name="settings_card_size_ask">Con tarjetas más pequeñas caben más en cada fila de Inicio.</string>
+    <string name="settings_start_page">Página inicial</string>
+    <string name="settings_start_page_about">Dónde se abre la app</string>
+    <string name="settings_start_page_ask">La página en la que se abre Sidekick.</string>
+    <string name="settings_stream_language">Idioma de los streams</string>
+    <string name="settings_stream_language_about">Filtra las filas de Inicio</string>
+    <string name="settings_stream_language_ask">Inicio muestra streams en este idioma.</string>
+    <string name="settings_hide_categories">Ocultar categorías</string>
+    <string name="settings_hide_categories_about">Quita de Inicio, Explorar y Buscar las categorías que no quieres ver</string>
+    <string name="settings_hide_categories_ask">Los streams y clips de estas categorías no aparecerán en Inicio, Explorar ni Buscar.</string>
+    <plurals name="settings_categories_hidden">
+        <item quantity="one">%1$d oculta</item>
+        <item quantity="many">%1$d ocultas</item>
+        <item quantity="other">%1$d ocultas</item>
+    </plurals>
+    <string name="settings_categories_loading">Cargando categorías…</string>
+    <string name="settings_category_hidden">Oculta</string>
+    <string name="settings_live_alerts">Avisos de canales en vivo</string>
+    <string name="settings_live_alerts_about">Un aviso cuando alguien que sigues empieza un stream con la app abierta</string>
+    <string name="settings_clear_searches">Borrar historial de búsqueda</string>
+    <string name="settings_clear_searches_about">Olvida tus búsquedas recientes</string>
+    <plurals name="settings_searches_saved">
+        <item quantity="one">%1$d guardada</item>
+        <item quantity="many">%1$d guardadas</item>
+        <item quantity="other">%1$d guardadas</item>
+    </plurals>
+    <string name="settings_clear_searches_confirm">¿Borrar el historial de búsqueda?</string>
+    <string name="settings_clear_searches_confirm_about">Se quitan las búsquedas recientes de la página Buscar.</string>
+    <string name="settings_clear_searches_confirm_button">Borrar búsquedas</string>
+    <string name="settings_clear_searches_done">Historial de búsqueda borrado</string>
+    <string name="settings_clear_history">Borrar historial de reproducción</string>
+    <string name="settings_clear_history_about">Vacía Seguir viendo y Visto recientemente</string>
+    <string name="settings_clear_history_confirm">¿Borrar el historial de reproducción?</string>
+    <string name="settings_clear_history_confirm_about">También se borra el punto donde dejaste cada stream pasado.</string>
+    <string name="settings_clear_history_confirm_button">Borrar historial</string>
+    <string name="settings_clear_history_done">Historial de reproducción borrado</string>
+
+    <!-- ======== Settings: Appearance ======== -->
+
+    <string name="settings_font">Fuente</string>
+    <string name="settings_font_about">El tipo de letra de toda la app</string>
+    <string name="settings_font_ask">Cada nombre se muestra en su propia fuente.</string>
+    <string name="font_figtree_about">Amigable y redondeada (predeterminada)</string>
+    <string name="font_inter_about">Limpia y compacta</string>
+    <string name="font_manrope_about">Moderna y geométrica</string>
+    <string name="font_system">Del sistema</string>
+    <string name="font_system_about">La fuente integrada de tu TV</string>
+    <string name="settings_reduce_motion">Reducir movimiento</string>
+    <string name="settings_reduce_motion_about">Desactiva deslizamientos, imágenes que se desplazan, brillos pulsantes y la animación de apertura</string>
+    <string name="settings_larger_text">Texto más grande</string>
+    <string name="settings_larger_text_about">Títulos y nombres más grandes en las tarjetas, más fáciles de leer desde el sofá</string>
+    <string name="settings_page_transitions">Transiciones entre páginas</string>
+    <string name="settings_page_transitions_about">Las páginas se deslizan en la dirección en que te mueves por el menú lateral</string>
+
+    <!-- ======== Settings: App ======== -->
+
+    <string name="settings_about">Acerca de Sidekick</string>
+    <string name="settings_about_about">App no oficial • sin relación con Kick • privacidad y licencia</string>
+    <string name="settings_check_updates">Buscar actualizaciones</string>
+    <string name="settings_check_updates_about">Las actualizaciones vienen de <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g></string>
+    <string name="settings_auto_updates">Actualizaciones automáticas</string>
+    <string name="settings_auto_updates_about">Cuándo buscar una nueva versión y ofrecértela</string>
+    <string name="settings_auto_updates_ask">Las nuevas versiones se ofrecen al abrir la app.</string>
+    <string name="settings_clear_cache">Borrar caché</string>
+    <string name="settings_clear_cache_about">Imágenes y datos guardados, para liberar espacio. Se recuperan a medida que navegas.</string>
+    <string name="settings_clear_cache_confirm">¿Borrar la caché?</string>
+    <string name="settings_clear_cache_confirm_about">Ahora ocupa <xliff:g id="size" example="12 MB">%1$s</xliff:g>. Se conservan tus ajustes, los canales que sigues y tu historial.</string>
+    <string name="settings_clear_cache_confirm_about_unknown">Ahora ocupa poco. Se conservan tus ajustes, los canales que sigues y tu historial.</string>
+    <string name="settings_clear_cache_confirm_button">Borrar caché</string>
+    <string name="settings_clear_cache_done">Caché borrada</string>
+    <string name="settings_test_connection">Probar mi conexión</string>
+    <string name="settings_test_connection_about">Revisa tu internet, los servidores de Kick y el chat, y te dice qué hacer si algo va mal</string>
+    <string name="settings_backup">Copia y restauración</string>
+    <string name="settings_backup_about">Guarda tus ajustes, favoritos e historial en tu teléfono, o recupéralos en esta TV</string>
+    <string name="backup_qr_body">Escanea el código con tu teléfono (en la misma red Wi-Fi) para guardar allí una copia de seguridad o para restaurar una. Tu sesión de Kick no se incluye.</string>
+    <string name="backup_no_network">Primero conecta la TV a la red de tu casa</string>
+    <string name="restore_confirm">¿Restaurar esta copia?</string>
+    <string name="restore_confirm_about">Tiene <xliff:g id="favourites" example="3 favourites">%1$s</xliff:g>, <xliff:g id="watched" example="12 watched">%2$s</xliff:g> y <xliff:g id="settings" example="40 settings in all">%3$s</xliff:g>. Se reemplazan los ajustes, favoritos e historial de esta TV; tu sesión de Kick se mantiene.</string>
+    <plurals name="restore_favourites">
+        <item quantity="one">%1$d favorito</item>
+        <item quantity="many">%1$d de favoritos</item>
+        <item quantity="other">%1$d favoritos</item>
+    </plurals>
+    <plurals name="restore_watched">
+        <item quantity="one">%1$d visto</item>
+        <item quantity="many">%1$d vistos</item>
+        <item quantity="other">%1$d vistos</item>
+    </plurals>
+    <plurals name="restore_settings">
+        <item quantity="one">%1$d ajuste en total</item>
+        <item quantity="many">%1$d de ajustes en total</item>
+        <item quantity="other">%1$d ajustes en total</item>
+    </plurals>
+    <string name="restore_confirm_button">Restaurar</string>
+    <string name="restore_done">Copia restaurada</string>
+    <string name="settings_unpair">Desvincular teléfonos</string>
+    <string name="settings_unpair_about">Los teléfonos que escanearon el código del chat ya no podrán leerlo ni escribir en él; el próximo escaneo usa un código nuevo</string>
+    <string name="settings_unpair_confirm">¿Desvincular teléfonos?</string>
+    <string name="settings_unpair_confirm_about">Todos los teléfonos que escanearon el código del chat dejan de funcionar hasta que escaneen el nuevo.</string>
+    <string name="settings_unpair_confirm_button">Desvincular</string>
+    <string name="settings_unpair_done">Teléfonos desvinculados</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • una app no oficial para Kick, sin relación con Kick\nConsejos: mantén presionado OK (o presiona ☰) en un stream para abrir su canal.\nEn el reproductor: ◀ ▶ avanzan y retroceden (mantén presionado para ir más rápido), ▲ ▼ muestran los controles, ☰ abre los ajustes (multivista, temporizador de apagado).</string>
+    <string name="about_subtitle">Una app de TV gratuita y de código abierto para ver Kick.</string>
+    <string name="about_unofficial">Sin relación con Kick</string>
+    <string name="about_unofficial_about">Sidekick es una app no oficial. Kick no la creó, no la respalda ni le da soporte. \"Kick\" es una marca registrada de su propietario. Usa el sitio web público de Kick, que puede cambiar en cualquier momento.</string>
+    <string name="about_privacy">Privacidad</string>
+    <string name="about_privacy_about">Sin cuentas, anuncios ni rastreo. Tu sesión de Kick se queda en esta TV, cifrada, y solo se envía a Kick. Los ajustes y el historial de reproducción nunca salen del dispositivo.</string>
+    <string name="about_privacy_about_reports">Sin cuentas, anuncios ni rastreo. Tu sesión de Kick se queda en esta TV, cifrada, y solo se envía a Kick. Los ajustes y el historial de reproducción nunca salen del dispositivo. Los informes de problemas solo se envían si los activas en Ajustes → Comentarios, y lo que escribas allí solo cuando presiones Enviar.</string>
+    <string name="about_open_source">Código abierto • licencia MIT</string>
+</resources>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- General notes for translators are at the top of strings.xml. -->
+
+    <!-- These texts are shown in a phone's web browser, not on the TV: pages a phone opens by scanning a QR code on the
+         TV. There's more room than on the TV except on buttons. -->
+
+    <!-- ======== On all of the pages ======== -->
+
+    <string name="phone_link_expired">This link has expired. Scan the QR code on your TV again.</string>
+    <string name="phone_page_connecting">Connecting to your TV…</string>
+    <string name="phone_page_unreachable">Couldn\'t reach your TV. Is your phone on the same Wi-Fi?</string>
+    <string name="phone_page_offline">Can\'t reach your TV. Is your phone on the same Wi-Fi?</string>
+
+    <!-- ======== Signing in ======== -->
+
+    <!-- Title of the browser tab. -->
+    <string name="pairing_page_title">Sidekick sign in</string>
+    <string name="pairing_page_heading">Sign in on your TV</string>
+    <string name="pairing_page_intro">Type your Kick login here and your TV signs in.</string>
+    <string name="pairing_page_code_heading">Check your email</string>
+    <string name="pairing_page_code_intro">Kick sent you a verification code. Enter it here.</string>
+    <!-- Labels of the boxes to type in. One line, about 25 letters. -->
+    <string name="pairing_page_user">Email or username</string>
+    <string name="pairing_page_password">Password</string>
+    <!-- The verification code from the email. -->
+    <string name="pairing_page_code">Code</string>
+    <!-- Read out by a screen reader for the eye button in the password box. -->
+    <string name="pairing_page_show_password">Show password</string>
+    <string name="pairing_page_hide_password">Hide password</string>
+    <!-- Buttons. One line, about 25 letters. -->
+    <string name="pairing_page_submit">Sign in on TV</string>
+    <!-- Verb: check the code. -->
+    <string name="pairing_page_verify">Verify</string>
+    <!-- On the button once it worked. -->
+    <string name="pairing_page_signed_in">Signed in</string>
+    <!-- The page's heading once it worked. -->
+    <string name="pairing_page_signed_in_heading">You\'re signed in</string>
+    <string name="pairing_page_note">Your login goes straight from this page to your TV over your home network, and from the TV to kick.com. Sidekick is an unofficial app, not affiliated with Kick.</string>
+    <!-- Status lines while it works. -->
+    <string name="pairing_page_sending">Sending to your TV…</string>
+    <string name="pairing_page_sending_code">Sending the code…</string>
+    <string name="pairing_page_working">Hang on while your TV talks to Kick.</string>
+    <string name="pairing_page_went_wrong">Something went wrong. Try again.</string>
+    <string name="pairing_page_loading">Getting kick.com ready on your TV…</string>
+    <string name="pairing_page_connected">Connected to your TV</string>
+    <string name="pairing_page_offline">Can\'t reach your TV. Make sure your phone is on the same Wi-Fi.</string>
+
+    <!-- ======== Chat from your phone ======== -->
+
+    <!-- Title of the browser tab. -->
+    <string name="phone_chat_page_title">Sidekick chat</string>
+    <!-- In the empty box for typing a message. About 25 letters. -->
+    <string name="phone_chat_page_hint">Send a message</string>
+    <!-- Button beside that box. Verb. About 8 letters. -->
+    <string name="phone_chat_page_send">Send</string>
+    <!-- Tab with the emotes of the channel being watched (the other tabs are "Kick" and "7TV"). Noun. -->
+    <string name="phone_chat_page_tab_channel">Channel</string>
+    <!-- Tooltip of an emote only the channel's paying subscribers can use. %1$s is the emote's name. -->
+    <string name="phone_chat_page_subscriber_emote"><xliff:g id="emote" example="KEKW">%1$s</xliff:g> (subscribers)</string>
+    <!-- Above the box while answering someone. %1$s is a name, %2$s the start of their message. -->
+    <string name="phone_chat_page_replying">Replying to @<xliff:g id="user" example="ann">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <!-- Button: how many channel points to bet. "pts" is short for points. About 8 letters. -->
+    <string name="phone_chat_page_points"><xliff:g id="points" example="1,000">%1$s</xliff:g> pts</string>
+    <!-- Small words in the line above a poll or prediction. "Resolved": the prediction's result is known. "Ended": the
+         poll is over. -->
+    <string name="phone_chat_page_state_resolved">RESOLVED</string>
+    <string name="phone_chat_page_state_ended">ENDED</string>
+    <!-- In the same line. "Tap" is touching the phone's screen. -->
+    <string name="phone_chat_page_tap_to_vote">tap to vote</string>
+    <string name="phone_chat_page_vote_sent">Vote sent.</string>
+    <string name="phone_chat_page_unreachable">Couldn\'t reach your TV.</string>
+    <!-- Under the channel's name at the top of the page. -->
+    <string name="phone_chat_page_chatting">Chatting on your TV</string>
+    <string name="phone_chat_page_nothing_playing">Nothing playing on your TV</string>
+    <string name="phone_chat_page_sign_in">Sign in to Kick on your TV to chat (Settings → Account). You can still read along.</string>
+    <string name="phone_chat_page_start_stream">Start a live stream on your TV. This page follows whatever it plays.</string>
+
+    <!-- Why a message or a vote wasn't sent. -->
+    <string name="phone_chat_too_fast">You\'re sending messages too fast. Wait a moment.</string>
+    <string name="phone_chat_empty">Type a message first.</string>
+    <string name="phone_chat_reply_deleted">That message was deleted, so you can\'t reply to it.</string>
+    <string name="phone_chat_nothing_playing">Nothing is playing on your TV right now.</string>
+    <string name="phone_chat_sign_in_first">Sign in to Kick on your TV first (Settings → Account).</string>
+    <string name="phone_chat_vote_closed">Voting has closed.</string>
+    <string name="phone_chat_vote_pick">Pick an answer.</string>
+    <!-- Channel points to bet on a prediction. -->
+    <string name="phone_chat_vote_points">Choose how many points.</string>
+    <string name="send_not_accepted">Kick didn\'t accept the message. Chat may be followers- or subscribers-only.</string>
+    <string name="send_too_fast">You\'re sending messages too fast.</string>
+    <string name="send_failed">Kick couldn\'t send that message. Try again in a moment.</string>
+    <string name="vote_sign_in_expired">Your Kick sign-in has expired. Sign in again in Settings → Account.</string>
+    <string name="vote_not_taken">Kick didn\'t take the vote. Voting may have closed, or you\'ve already voted.</string>
+    <string name="vote_failed">Kick couldn\'t take the vote right now.</string>
+    <!-- One or more of these can follow an error above, as sentences of their own: chat's rules, set by the streamer.
+         "s" is seconds. -->
+    <string name="phone_chat_why_slow">Right now slow mode is on (one message every %1$ds).</string>
+    <string name="phone_chat_why_followers">Right now only followers can chat.</string>
+    <plurals name="phone_chat_why_followers_for">
+        <item quantity="one">Right now only followers can chat, after following for %1$d minute.</item>
+        <item quantity="other">Right now only followers can chat, after following for %1$d minutes.</item>
+    </plurals>
+    <string name="phone_chat_why_subscribers">Right now only subscribers can chat.</string>
+    <string name="phone_chat_why_emotes">Right now chat is emotes only.</string>
+
+    <!-- ======== Back up and restore ======== -->
+
+    <!-- "Back up &amp; restore" is a row in the TV's settings: use the same words as settings_backup. -->
+    <string name="backup_link_expired">This link has expired. Open Back up &amp; restore on your TV again.</string>
+    <string name="backup_too_many_requests">Too many requests. Wait a moment.</string>
+    <string name="backup_not_a_backup">That isn\'t a Sidekick backup file.</string>
+    <!-- Title of the browser tab. -->
+    <string name="backup_page_title">Sidekick backup</string>
+    <string name="backup_page_heading">Back up &amp; restore</string>
+    <string name="backup_page_intro">Your Sidekick settings, favourites, watch history and where you stopped in past broadcasts. Your Kick sign-in isn\'t included.</string>
+    <string name="backup_page_save">Save a backup</string>
+    <string name="backup_page_save_about">Keeps a file on this phone.</string>
+    <!-- Button. About 25 letters. -->
+    <string name="backup_page_download">Download backup</string>
+    <!-- Heading. Putting a backup back on the TV. -->
+    <string name="backup_page_restore">Restore</string>
+    <string name="backup_page_restore_about">Pick a backup file. Your TV asks before replacing anything.</string>
+    <!-- Button. About 25 letters. -->
+    <string name="backup_page_choose">Choose a backup file</string>
+    <string name="backup_page_too_big">That file is too big to be a Sidekick backup.</string>
+    <string name="backup_page_sent">Sent. Confirm on your TV to restore it.</string>
+</resources>

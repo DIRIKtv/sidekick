@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
                 android:fontFamily="sans-serif-black"
-                android:text="Sign in with your phone"
+                android:text="@string/login_title"
                 android:textColor="@color/text_primary"
                 android:textSize="28sp" />
 
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:lineSpacingMultiplier="1.5"
-                android:text="1.  Connect your phone to the same Wi-Fi as this TV\n2.  Scan the code with your phone's camera\n3.  Type your Kick login on your phone"
+                android:text="@string/login_steps"
                 android:textColor="@color/text_secondary"
                 android:textSize="16sp" />
 
@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
                 android:lineSpacingMultiplier="1.25"
-                android:text="BACK cancels  •  ☰ signs in on the TV with the remote instead"
+                android:text="@string/login_hint"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Sidekick is an unofficial app, not affiliated with Kick. Your login is only sent to kick.com."
+                android:text="@string/login_unofficial"
                 android:alpha="0.7"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
@@ -102,7 +102,7 @@
 
                 <ImageView
                     android:id="@+id/qr"
-                    android:contentDescription="QR code: scan it to sign in on your phone"
+                    android:contentDescription="@string/login_qr_description"
                     android:layout_width="240dp"
                     android:layout_height="240dp" />
             </FrameLayout>

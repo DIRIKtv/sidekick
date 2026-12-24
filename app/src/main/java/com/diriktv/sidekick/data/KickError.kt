@@ -1,5 +1,6 @@
 package com.diriktv.sidekick.data
 
+import com.diriktv.sidekick.R
 import java.io.IOException
 
 /** Why a call to Kick failed, so screens can say it in plain words instead of "HTTP 403 for /api/…". */
@@ -19,19 +20,18 @@ class KickException(val kind: Kind, val code: Int = 0, message: String = kind.na
 
 object KickErrors {
     /** A short, friendly sentence for [e], in the same voice as the player's error card. */
-    fun describe(e: Throwable?): String = when {
+    fun describe(e: Throwable?): UiText = uiText(when {
         e is KickException -> when (e.kind) {
-            KickException.Kind.BLOCKED ->
-                "Kick's security check turned Sidekick away for now. This usually clears up within a few minutes."
-            KickException.Kind.RATE_LIMITED -> "Kick is limiting requests right now. Try again in a minute."
-            KickException.Kind.SIGNED_OUT -> "Your Kick sign-in has expired. Sign in again under Settings → Account."
-            KickException.Kind.NOT_FOUND -> "Kick couldn't find that. It may have been renamed or removed."
-            KickException.Kind.SERVER -> "Kick is having trouble right now. Try again in a little while."
-            KickException.Kind.OTHER -> "Kick didn't answer the way Sidekick expected. Try again in a little while."
+            KickException.Kind.BLOCKED -> R.string.error_kick_blocked
+            KickException.Kind.RATE_LIMITED -> R.string.error_kick_rate_limited
+            KickException.Kind.SIGNED_OUT -> R.string.error_sign_in_expired
+            KickException.Kind.NOT_FOUND -> R.string.error_kick_not_found
+            KickException.Kind.SERVER -> R.string.error_kick_server
+            KickException.Kind.OTHER -> R.string.error_kick_unexpected
         }
-        isOffline(e) -> "Sidekick couldn't reach Kick. Check your internet connection, then try again."
-        else -> "Something went wrong talking to Kick. Try again in a little while."
-    }
+        isOffline(e) -> R.string.error_kick_offline
+        else -> R.string.error_kick_other
+    })
 
     /** No connection at all (as opposed to Kick answering with an error). */
     fun isOffline(e: Throwable?): Boolean {

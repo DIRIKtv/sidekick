@@ -124,7 +124,7 @@ object TvHome {
                     put(TvContract.PreviewPrograms.COLUMN_TYPE, TvContract.PreviewPrograms.TYPE_CHANNEL)
                     put(TvContract.PreviewPrograms.COLUMN_TITLE, s.username)
                     put(TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
-                        listOfNotNull(if (followed) "Following" else null, s.category, s.title.takeIf { it.isNotBlank() }).joinToString(" • "))
+                        com.diriktv.sidekick.ui.Fmt.join(ctx, listOfNotNull(if (followed) ctx.getString(R.string.following) else null, s.category, s.title.takeIf { it.isNotBlank() })))
                     put(TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI, Img.thumb(s.thumbnail, 720))
                     put(TvContract.PreviewPrograms.COLUMN_POSTER_ART_ASPECT_RATIO, TvContract.PreviewPrograms.ASPECT_RATIO_16_9)
                     put(TvContract.PreviewPrograms.COLUMN_LOGO_URI, s.avatar)
@@ -152,20 +152,26 @@ object TvHome {
         // shows; only the first channel an app makes is approved automatically) and drop extras.
         val ours = cr.query(
             TvContract.Channels.CONTENT_URI,
-            arrayOf(TvContract.Channels._ID, TvContract.Channels.COLUMN_INTERNAL_PROVIDER_ID, TvContract.Channels.COLUMN_BROWSABLE),
+            arrayOf(TvContract.Channels._ID, TvContract.Channels.COLUMN_INTERNAL_PROVIDER_ID, TvContract.Channels.COLUMN_BROWSABLE,
+                TvContract.Channels.COLUMN_DISPLAY_NAME),
             null, null, null,
         )?.use { c ->
-            buildList { while (c.moveToNext()) if (c.getString(1) == "live") add(c.getLong(0) to (c.getInt(2) == 1)) }
+            buildList { while (c.moveToNext()) if (c.getString(1) == "live") add(Triple(c.getLong(0), c.getInt(2) == 1, c.getString(3))) }
         }.orEmpty()
         if (ours.isNotEmpty()) {
-            val keep = ours.maxBy { (id, browsable) -> (if (browsable) 2 else 0) + (if (id == saved) 1 else 0) }.first
+            val keep = ours.maxBy { (id, browsable, _) -> (if (browsable) 2 else 0) + (if (id == saved) 1 else 0) }.first
             ours.filter { it.first != keep }.forEach { cr.delete(TvContract.buildChannelUri(it.first), null, null) }
             if (keep != saved) sp.edit().putLong(CHANNEL_KEY, keep).apply()
+            // The row was named in the language the TV had when it was made.
+            val name = ctx.getString(R.string.tv_row_live)
+            if (ours.first { it.first == keep }.third != name) {
+                cr.update(TvContract.buildChannelUri(keep), ContentValues().apply { put(TvContract.Channels.COLUMN_DISPLAY_NAME, name) }, null, null)
+            }
             return keep
         }
         val uri = cr.insert(TvContract.Channels.CONTENT_URI, ContentValues().apply {
             put(TvContract.Channels.COLUMN_TYPE, TvContract.Channels.TYPE_PREVIEW)
-            put(TvContract.Channels.COLUMN_DISPLAY_NAME, "Live on Kick")
+            put(TvContract.Channels.COLUMN_DISPLAY_NAME, ctx.getString(R.string.tv_row_live))
             put(TvContract.Channels.COLUMN_APP_LINK_INTENT_URI,
                 Intent(ctx, MainActivity::class.java).toUri(Intent.URI_INTENT_SCHEME))
             put(TvContract.Channels.COLUMN_INTERNAL_PROVIDER_ID, "live")

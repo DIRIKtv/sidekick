@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Turkish. Address: "sen". Notes for translators are at the top of values/strings.xml. -->
+
+    <!-- ======== About this translation ======== -->
+    <string name="translation_language">tr</string>
+
+    <!-- ======== Shared by several screens ======== -->
+    <string name="on">Açık</string>
+    <string name="off">Kapalı</string>
+    <string name="recommended">Önerilen</string>
+    <string name="size_small">Küçük</string>
+    <string name="size_medium">Orta</string>
+    <string name="size_large">Büyük</string>
+    <string name="size_extra_large">Çok büyük</string>
+    <string name="cancel">İptal</string>
+    <string name="close">Kapat</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="trying_again">Tekrar deneniyor…</string>
+    <string name="sign_in">Giriş yap</string>
+    <string name="live_badge">CANLI</string>
+    <string name="live_dot">● CANLI</string>
+    <string name="live">Canlı</string>
+    <string name="live_now">Şu an canlı</string>
+    <string name="offline">Çevrimdışı</string>
+    <string name="clip">Klip</string>
+    <string name="following">Takipte</string>
+
+    <!-- ======== Numbers, sizes and times ======== -->
+    <string name="count_thousands"><xliff:g id="number" example="12.3">%1$s</xliff:g>\u00A0B</string>
+    <string name="count_millions"><xliff:g id="number" example="1.2">%1$s</xliff:g>\u00A0Mn</string>
+    <plurals name="viewers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> izleyici</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> izleyici</item>
+    </plurals>
+    <plurals name="followers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> takipçi</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> takipçi</item>
+    </plurals>
+    <plurals name="views">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> izlenme</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> izlenme</item>
+    </plurals>
+    <string name="size_gb"><xliff:g id="size" example="1.2">%1$s</xliff:g> GB</string>
+    <string name="size_mb"><xliff:g id="size" example="12">%1$s</xliff:g> MB</string>
+    <string name="size_kb"><xliff:g id="size" example="640">%1$s</xliff:g> KB</string>
+    <plurals name="size_bytes">
+        <item quantity="one">%1$d bayt</item>
+        <item quantity="other">%1$d bayt</item>
+    </plurals>
+    <string name="unit_mbps">%1$.1f Mbps</string>
+    <string name="unit_mbps_whole">%1$.0f Mbps</string>
+    <string name="unit_seconds_decimal">%1$.1f sn</string>
+    <string name="unit_dp">%1$d dp</string>
+    <string name="duration_minutes">%1$d\u00A0dk</string>
+    <string name="duration_hours">%1$d\u00A0sa</string>
+    <string name="duration_hours_minutes">%1$d\u00A0sa %2$d\u00A0dk</string>
+    <string name="duration_seconds">%1$d\u00A0sn</string>
+    <string name="duration_minutes_seconds">%1$d\u00A0dk %2$d\u00A0sn</string>
+    <string name="ago_now">az önce</string>
+    <string name="ago_minutes">%1$d dk önce</string>
+    <string name="ago_hours">%1$d sa önce</string>
+    <string name="ago_days">%1$d gün önce</string>
+    <plurals name="ago_months">
+        <item quantity="one">%1$d ay önce</item>
+        <item quantity="other">%1$d ay önce</item>
+    </plurals>
+
+    <!-- ======== Side menus and questions ======== -->
+    <string name="confirm_eyebrow">Emin misin?</string>
+    <string name="sheet_back">"◀  Geri"</string>
+    <string name="sheet_close">Kapatmak için GERİ</string>
+    <string name="recording">● Kayıtta</string>
+
+    <!-- ======== Side menu ======== -->
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_browse">Göz at</string>
+    <string name="nav_search">Ara</string>
+    <string name="nav_drops">Drops</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="nav_sign_in_again">Tekrar giriş yap</string>
+    <string name="nav_badge_many">99+</string>
+    <plurals name="nav_drops_ready">
+        <item quantity="one">Drops, alınmaya hazır %1$d ödül</item>
+        <item quantity="other">Drops, alınmaya hazır %1$d ödül</item>
+    </plurals>
+    <plurals name="nav_following_live">
+        <item quantity="one">Takipte, %1$d canlı kanal</item>
+        <item quantity="other">Takipte, %1$d canlı kanal</item>
+    </plurals>
+    <string name="nav_account_expired">Kick oturumunun süresi doldu. Tekrar giriş yap</string>
+    <string name="signed_in_as"><xliff:g id="user" example="ann">%1$s</xliff:g> olarak giriş yapıldı</string>
+    <string name="sign_in_to_kick">Kick\'e giriş yap</string>
+    <string name="press_back_again">Çıkmak için tekrar Geri\'ye bas</string>
+
+    <!-- ======== Shown when the app opens ======== -->
+    <string name="whats_new">Yenilikler</string>
+    <string name="crash_title">Sidekick beklenmedik şekilde kapandı</string>
+    <string name="crash_eyebrow">Geçen sefer</string>
+    <string name="crash_send_automatically">Sonraki raporları otomatik gönder</string>
+    <string name="crash_send_automatically_about">Bundan sonra çökmelerin ve oynatılamayan yayınların teknik ayrıntıları Sentry üzerinden Sidekick\'in geliştiricisine gider. Hesabın, izlediğin kanallar, aramaların ve sohbet asla dahil edilmez. Bunu Ayarlar → Geri bildirim bölümünden kapatabilirsin.</string>
+    <string name="crash_automatic_on">Sorun raporları açık. Bu çökmeyi yine de buradan bildirebilirsin.</string>
+    <string name="crash_dont_report">Bildirme</string>
+
+    <!-- ======== Home ======== -->
+    <string name="home_top_live">En popüler yayınlar</string>
+    <string name="home_top_live_in">En popüler yayınlar • <xliff:g id="language" example="Spanish">%1$s</xliff:g></string>
+    <string name="home_top_clips">Günün en iyi klipleri</string>
+    <string name="channel_top_clips">En iyi klipler</string>
+    <string name="home_continue_watching">İzlemeye devam et</string>
+    <string name="home_recently_watched">Son izlenenler</string>
+    <string name="home_watched">Son izleme: <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="home_featured">Öne çıkan</string>
+    <string name="home_watch">İzle</string>
+    <string name="home_channel_hint">"☰  Kanal"</string>
+    <string name="home_error_refresh">Ana sayfa yenilenemedi. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g></string>
+    <string name="home_error_load">Kick\'e ulaşılamadı</string>
+    <string name="home_error_retry">Tekrar denemek için ☰ tuşuna bas. Bağlantı geri gelince Ana sayfa kendiliğinden de yenilenir.</string>
+    <string name="language_all">Tüm diller</string>
+    <string name="language_en">İngilizce</string>
+    <string name="language_es">İspanyolca</string>
+    <string name="language_pt">Portekizce</string>
+    <string name="language_de">Almanca</string>
+    <string name="language_fr">Fransızca</string>
+    <string name="language_it">İtalyanca</string>
+    <string name="language_ar">Arapça</string>
+    <string name="language_tr">Türkçe</string>
+    <string name="language_ru">Rusça</string>
+    <string name="language_pl">Lehçe</string>
+    <string name="language_nl">Felemenkçe</string>
+    <string name="language_ja">Japonca</string>
+    <string name="language_ko">Korece</string>
+
+    <!-- ======== Following ======== -->
+    <string name="following_sort">Sıralama: <xliff:g id="order" example="Most viewers">%1$s</xliff:g></string>
+    <string name="following_sort_title">Takip ettiklerini sırala</string>
+    <string name="sort_viewers">En çok izlenen</string>
+    <string name="sort_recent">Son yayın yapan</string>
+    <string name="sort_name">A–Z</string>
+    <string name="following_last_live">Son yayın: <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="following_no_broadcasts">Geçmiş yayın yok</string>
+    <string name="following_expired">Kick oturumunun süresi doldu • tüm takip ettiklerini görmek için Ayarlar → Hesap bölümünden tekrar giriş yap</string>
+    <string name="following_empty_expired">Kick oturumunun süresi dolduğu için hesabında takip ettiklerin yüklenemiyor.\nAyarlar → Hesap bölümünden tekrar giriş yap.</string>
+    <string name="following_empty">Henüz takip ettiğin kanal yok.\n\nKick\'te takip ettiklerini getirmek için Ayarlar\'dan giriş yap\nya da oynatıcıda veya kanal sayfasında ♥ simgesine bas.</string>
+
+    <!-- ======== Browse ======== -->
+    <string name="browse_categories">Kategorilere göz at</string>
+    <string name="browse_error">Kategoriler yüklenemedi</string>
+    <string name="category_empty">Şu an burada yayın yapan yok.</string>
+    <string name="category_error">Yayınlar yüklenemedi</string>
+
+    <!-- ======== Search ======== -->
+    <string name="search_hint">Kick\'te ara</string>
+    <string name="search_about">Kanallar, canlı yayınlar ve kategoriler</string>
+    <string name="key_space">Boşluk</string>
+    <string name="key_delete">Sil</string>
+    <string name="key_clear">Temizle</string>
+    <string name="key_voice">Sesli arama</string>
+    <string name="search_recent">Son aramalar</string>
+    <string name="search_popular">Şu an popüler</string>
+    <string name="search_categories">Kategoriler</string>
+    <string name="search_channels">Kanallar</string>
+    <string name="search_empty">Kanal, oyun veya kategori yaz</string>
+    <string name="search_nothing">Kick\'te “<xliff:g id="query" example="chess">%1$s</xliff:g>” ile eşleşen bir şey yok</string>
+    <string name="search_error">Kick\'te arama yapılamadı</string>
+
+    <!-- ======== A channel's page ======== -->
+    <string name="channel_error">Bu kanal yüklenemedi</string>
+    <string name="channel_watch_live">Canlı izle</string>
+    <string name="follow">Takip et</string>
+    <string name="channel_alerts_on">Bildirim açık</string>
+    <string name="channel_alerts_off">Bildirim kapalı</string>
+    <string name="about">Hakkında</string>
+    <string name="channel_alerts_on_note"><xliff:g id="channel" example="ann">%1$s</xliff:g> yayına başlayınca haber verilecek</string>
+    <string name="channel_alerts_off_note"><xliff:g id="channel" example="ann">%1$s</xliff:g> için artık yayın bildirimi yok</string>
+    <string name="unfollow_confirm"><xliff:g id="channel" example="ann">%1$s</xliff:g> takipten çıkarılsın mı?</string>
+    <string name="unfollow_confirm_about">Takipte sayfasından kaldırılacak.</string>
+    <string name="unfollow">Takibi bırak</string>
+    <string name="channel_broadcasts">Geçmiş yayınlar</string>
+    <string name="channel_clips">Klipler</string>
+    <string name="channel_current_stream">Şu anki yayın</string>
+    <string name="clips_today">Bugün</string>
+    <string name="clips_week">Bu hafta</string>
+    <string name="clips_month">Bu ay</string>
+    <string name="clips_all">Tüm zamanlar</string>
+    <string name="channel_no_clips">Henüz klip yok</string>
+    <string name="channel_broadcasts_error">"Geçmiş yayınlar yüklenemedi. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Tekrar denemek için OK tuşuna bas."</string>
+    <string name="channel_clips_error">"Klipler yüklenemedi. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Tekrar denemek için OK tuşuna bas."</string>
+    <string name="channel_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> hakkında</string>
+    <string name="channel_no_links">Bağlantı yok</string>
+    <string name="channel_no_links_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> henüz bağlantı eklememiş</string>
+    <string name="channel_link_title"><xliff:g id="site" example="Instagram">%2$s</xliff:g> üzerinde <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="channel_link_body">Açmak için telefonunla tara.</string>
+    <string name="qr_description">QR kod: telefonunla tara</string>
+
+    <!-- ======== Signing in ======== -->
+    <string name="login_title">Telefonunla giriş yap</string>
+    <string name="login_steps">"1.  Telefonunu bu TV ile aynı Wi-Fi ağına bağla\n2.  Kodu telefonunun kamerasıyla tara\n3.  Kick giriş bilgilerini telefonunda yaz"</string>
+    <string name="login_hint">"GERİ iptal eder  •  ☰ telefon yerine TV\'de kumandayla giriş yapar"</string>
+    <string name="login_unofficial">Sidekick resmi olmayan bir uygulamadır, Kick ile bağlantılı değildir. Giriş bilgilerin yalnızca <xliff:g id="address">kick.com</xliff:g> adresine gönderilir.</string>
+    <string name="login_qr_description">QR kod: telefonunda giriş yapmak için tara</string>
+    <string name="login_no_network">Telefonla giriş için TV\'nin Wi-Fi veya Ethernet ağına bağlı olması gerekir.</string>
+    <string name="login_loading"><xliff:g id="address">kick.com</xliff:g> yükleniyor…</string>
+    <string name="login_scan">Kodu tara ve telefonunda giriş yap.</string>
+    <string name="login_waiting">Tamamdır, <xliff:g id="address">kick.com</xliff:g> sayfasının yüklenmesi bekleniyor…</string>
+    <string name="login_signing_in"><xliff:g id="user" example="ann">%1$s</xliff:g> olarak giriş yapılıyor…</string>
+    <string name="login_enter_code">Kick e-postana bir doğrulama kodu gönderdi. Kodu telefonunda gir.</string>
+    <string name="login_checking_code">Kod kontrol ediliyor…</string>
+    <string name="login_done"><xliff:g id="user" example="ann">%1$s</xliff:g> olarak giriş yapıldı. Telefonunu bırakabilirsin.</string>
+    <string name="login_wrong_page">TV\'de <xliff:g id="address">kick.com</xliff:g> giriş sayfası açık değil. Kontrol etmek için ☰ tuşuna bas, sonra tekrar dene.</string>
+    <string name="login_code_wrong_page">TV\'de şu an <xliff:g id="address">kick.com</xliff:g> açık değil. Kontrol etmek için ☰ tuşuna bas, sonra tekrar dene.</string>
+    <string name="login_security_check">Kick güvenlik kontrolü istiyor olabilir. TV\'de kumandayla tamamlamak için ☰ tuşuna bas.</string>
+
+    <!-- ======== Go-live alerts ======== -->
+    <string name="alert_went_live">"●  YAYINA BAŞLADI"</string>
+    <plurals name="alert_and_more">
+        <item quantity="one"><xliff:g id="channel" example="ann">%1$s</xliff:g> ve %2$d kanal daha</item>
+        <item quantity="other"><xliff:g id="channel" example="ann">%1$s</xliff:g> ve %2$d kanal daha</item>
+    </plurals>
+    <string name="alert_watch_ok">"OK  Hemen izle"</string>
+    <string name="alert_watch_play">"▶❚❚  Hemen izle"</string>
+
+    <!-- ======== The TV's own home screen ======== -->
+    <string name="tv_row_live">Kick\'te canlı</string>
+
+    <!-- ======== Screen readers ======== -->
+    <string name="step_of">Adım %1$d / %2$d</string>
+
+    <!-- ======== Drops &amp; rewards ======== -->
+    <string name="drops_empty">Şu an aktif bir Kick Drops kampanyası yok.\n\nGiriş yapmışken izlediğin yayında aktif Drops varsa izleme süren otomatik sayılır.</string>
+    <string name="drops_error_load">Drops yüklenemedi</string>
+    <string name="drops_error_refresh">Drops yenilenemedi</string>
+    <string name="drops_signed_out">İzleme süreni saymak ve Kick Drops ödüllerini otomatik almak için giriş yap</string>
+    <string name="drops_sign_in_expired">Kick oturumunun süresi doldu • izleme süreni saymak ve ödülleri almak için tekrar giriş yap</string>
+    <string name="drops_header_ready">Alınmaya hazır</string>
+    <string name="drops_header_in_progress">Devam ediyor</string>
+    <string name="drops_header_active">Aktif kampanyalar</string>
+    <string name="drops_header_claimed">Alındı</string>
+    <string name="drops_chip_sign_in">Ödüller için giriş yap</string>
+    <string name="drops_chip_sign_in_again">Ödüller için tekrar giriş yap</string>
+    <string name="drops_chip_refresh">Yenile</string>
+    <string name="drops_chip_auto_claim_on">Otomatik alma: Açık</string>
+    <string name="drops_chip_auto_claim_off">Otomatik alma: Kapalı</string>
+    <plurals name="drops_chip_claim_all">
+        <item quantity="one">Hazır olan %1$d ödülü al</item>
+        <item quantity="other">Hazır olan %1$d ödülü al</item>
+    </plurals>
+    <string name="drops_auto_claim_turned_on">Otomatik ödül alma açık</string>
+    <string name="drops_auto_claim_turned_off">Otomatik ödül alma kapalı</string>
+    <string name="drops_claiming_all">Hazır ödüller alınıyor…</string>
+    <plurals name="drops_claimed_all">
+        <item quantity="one">%1$d ödül alındı!</item>
+        <item quantity="other">%1$d ödül alındı!</item>
+    </plurals>
+    <plurals name="drops_claimed_some">
+        <item quantity="one">%1$d ödül alındı; <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="other">%1$d ödül alındı; <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+    </plurals>
+    <string name="drops_none_ready">Şu an alınmaya hazır ödül yok.</string>
+    <plurals name="drops_rewards">
+        <item quantity="one">%1$d ödül</item>
+        <item quantity="other">%1$d ödül</item>
+    </plurals>
+    <plurals name="drops_rewards_ready">
+        <item quantity="one">%1$d ödül alınmaya hazır</item>
+        <item quantity="other">%1$d ödül alınmaya hazır</item>
+    </plurals>
+    <string name="drops_all_claimed">Tüm ödüller alındı</string>
+    <string name="drops_watch"><xliff:g id="time" example="2h">%1$s</xliff:g> izle</string>
+    <string name="drops_watch_range"><xliff:g id="shortest" example="30m">%1$s</xliff:g>–<xliff:g id="longest" example="2h">%2$s</xliff:g> izle</string>
+    <string name="drops_badge_ready">HAZIR</string>
+    <string name="drops_badge_claimed">ALINDI</string>
+    <string name="drops_campaign">Drops kampanyası</string>
+    <string name="drops_ends">Bitiş: <xliff:g id="date" example="Oct 20">%1$s</xliff:g></string>
+    <string name="drops_watched"><xliff:g id="time" example="1h 20m">%1$s</xliff:g> izlendi</string>
+    <string name="drops_watch_eligible">Uygun bir yayın izle</string>
+    <string name="drops_watch_eligible_about">İzlerken izleme süren otomatik birikir</string>
+    <string name="drops_watch_eligible_signed_out">İzleme süresi kazanmak için Ayarlar → Hesap bölümünden giriş yap</string>
+    <string name="drops_watch_eligible_tracking_off">Ayarlar → Hesap bölümünde “Drops izleme süresini say” ayarını aç</string>
+    <string name="drops_link_account">Oyun hesabını bağla</string>
+    <string name="drops_link_account_required"><xliff:g id="game" example="Rust">%1$s</xliff:g> ödüllerini almadan önce gerekli</string>
+    <string name="drops_link_account_about">Hesabını bağlamak için telefonunla tara</string>
+    <string name="drops_link_qr_title">Hesabını bağla</string>
+    <string name="drops_link_qr_body">Aldığın ödüllerin oyuna gelmesi için telefonunla tarayıp <xliff:g id="company" example="Facepunch">%1$s</xliff:g> hesabını Kick\'e bağla.</string>
+    <string name="drops_manage"><xliff:g id="address">kick.com/drops</xliff:g> üzerinden yönet</string>
+    <string name="drops_manage_about">Kick Drops envanterini telefonunda aç</string>
+    <string name="drops_manage_qr_title">Kick Drops envanteri</string>
+    <string name="drops_manage_qr_body">Bağlı oyun hesaplarını ve aldığın ödülleri Kick\'te görmek için telefonunla tara.</string>
+    <string name="drops_unnamed_reward">Drops ödülü</string>
+    <string name="drops_reward_claimed">Alındı • <xliff:g id="time" example="2h">%1$s</xliff:g> izlendi</string>
+    <string name="drops_reward_ready">İzleme süresi tamam (<xliff:g id="time" example="2h">%1$s</xliff:g>) — hemen almak için seç</string>
+    <string name="drops_reward_progress"><xliff:g id="watched" example="30m">%1$s</xliff:g> / <xliff:g id="needed" example="2h">%2$s</xliff:g> • <xliff:g id="remaining" example="1h 30m">%3$s</xliff:g> daha izle</string>
+    <string name="drops_reward_requires">Uygun bir yayını <xliff:g id="time" example="2h">%1$s</xliff:g> izle</string>
+    <string name="drops_reward_requires_sign_in"><xliff:g id="time" example="2h">%1$s</xliff:g> izlemek gerekir • süreni saymak için giriş yap</string>
+    <string name="drops_value_claimed">Alındı</string>
+    <string name="drops_value_claim">Al</string>
+    <string name="drops_already_claimed"><xliff:g id="reward">%1$s</xliff:g> zaten alındı</string>
+    <string name="drops_claiming"><xliff:g id="reward">%1$s</xliff:g> alınıyor…</string>
+    <string name="drops_claimed"><xliff:g id="reward">%1$s</xliff:g> alındı!</string>
+    <string name="drops_claim_not_yet">Bu ödül henüz alınamadı. Oyun hesabını <xliff:g id="address">kick.com/drops</xliff:g> adresinde bağlaman gerekebilir.</string>
+    <string name="drops_claim_sign_in">Ödülleri almak için Kick hesabına giriş yap.</string>
+    <string name="drops_claim_failed">Kick bu ödülü şu an veremedi. Birazdan tekrar dene.</string>
+    <string name="drops_streams_title">Uygun canlı yayınlar</string>
+    <string name="drops_streams_subtitle"><xliff:g id="game" example="Rust">%1$s</xliff:g> için izleme süresi biriktirmeye başlamak üzere bir canlı yayın seç.</string>
+    <string name="drops_streams_loading">Canlı yayınlar yükleniyor…</string>
+    <string name="drops_streams_error">Bu kampanyanın canlı yayınları yüklenemedi.</string>
+    <string name="drops_streams_none">Şu an yayında uygun bir kanal yok</string>
+    <string name="drops_streams_none_about">Daha sonra tekrar dene ya da <xliff:g id="game" example="Rust">%1$s</xliff:g> kategorisine göz at</string>
+
+    <!-- ======== Updating Sidekick ======== -->
+    <string name="update_schedule_open">Uygulama her açıldığında</string>
+    <string name="update_schedule_daily">Günde bir kez</string>
+    <string name="update_schedule_off_about">Yalnızca Ayarlar\'dan sen denetleyince</string>
+    <string name="update_error_not_github">Bu güncelleme Sidekick\'in GitHub sayfasından gelmiyor, bu yüzden indirilmedi.</string>
+    <string name="update_error_redirected">İndirme GitHub dışında bir yere yönlendirildi, bu yüzden durduruldu.</string>
+    <string name="update_error_code">İndirilemedi (%1$d)</string>
+    <string name="update_error_empty">İndirilen dosya boş</string>
+    <string name="update_error_other">İndirilemedi</string>
+    <string name="update_error_incomplete">İndirilen dosya eksik. Tekrar dene.</string>
+    <string name="update_error_not_sidekick">İndirilen dosya Sidekick değil, bu yüzden yüklenmeyecek.</string>
+    <string name="update_error_signature">Bu güncelleme Sidekick\'in geliştiricisi tarafından imzalanmamış, bu yüzden yüklenmeyecek. Sidekick\'i bunun yerine <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g> adresinden indir.</string>
+    <string name="update_error_offline">İndirme durdu. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="update_checking">Güncellemeler denetleniyor…</string>
+    <string name="update_latest">En son sürümü kullanıyorsun.</string>
+    <string name="update_check_offline">Güncellemeler denetlenemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="update_check_failed">Güncellemeler denetlenemedi. GitHub yanıt vermedi. Birkaç dakika sonra tekrar dene.</string>
+    <string name="update_available">Güncelleme var</string>
+    <string name="update_no_notes">Sidekick\'in yeni bir sürümü hazır.</string>
+    <string name="update_now">Şimdi güncelle</string>
+    <string name="update_not_now">Şimdi değil</string>
+    <string name="update_skip">Bu sürümü atla</string>
+    <string name="update_title"><xliff:g id="version" example="1.13.0">%1$s</xliff:g> sürümüne güncelleniyor</string>
+    <string name="update_starting">İndirme başlıyor…</string>
+    <string name="update_progress"><xliff:g id="done" example="1.2">%1$s</xliff:g> / <xliff:g id="total" example="2.4">%2$s</xliff:g> MB</string>
+    <string name="update_almost_done">bitmek üzere</string>
+    <string name="update_seconds_left">%1$d sn kaldı</string>
+    <string name="update_minutes_left">%1$d dk %2$d sn kaldı</string>
+    <string name="update_long_wait">bu biraz sürebilir</string>
+    <string name="update_failed">İndirme tamamlanamadı</string>
+    <string name="update_ready">Yüklenmeye hazır</string>
+    <string name="update_downloaded">Sidekick <xliff:g id="version" example="1.13.0">%1$s</xliff:g> indirildi.</string>
+    <string name="update_install_now">Şimdi yükle</string>
+    <string name="update_install">Yükle</string>
+    <string name="update_allow">Yüklemeye izin ver</string>
+    <string name="update_allow_about">Sidekick\'in güncelleme yüklemesine izin ver, sonra Yükle\'yi seç.</string>
+    <string name="update_allow_fire_tv">Ayarlar → My Fire TV → Geliştirici seçenekleri → Bilinmeyen uygulamaları yükle yolunu izle ve Sidekick için izni aç.</string>
+    <string name="update_installer_error">Yükleyici açılamadı: <xliff:g id="message">%1$s</xliff:g></string>
+
+    <!-- ======== What went wrong ======== -->
+    <string name="error_kick_blocked">Kick\'in güvenlik kontrolü Sidekick\'i şimdilik geri çevirdi. Bu genelde birkaç dakika içinde düzelir.</string>
+    <string name="error_kick_rate_limited">Kick şu an istekleri sınırlıyor. Bir dakika sonra tekrar dene.</string>
+    <string name="error_sign_in_expired">Kick oturumunun süresi doldu. Ayarlar → Hesap bölümünden tekrar giriş yap.</string>
+    <string name="error_sign_in_expired_on_tv">Kick oturumunun süresi doldu. TV\'de tekrar giriş yap (Ayarlar → Hesap).</string>
+    <string name="error_kick_not_found">Kick bunu bulamadı. Adı değiştirilmiş veya kaldırılmış olabilir.</string>
+    <string name="error_kick_server">Kick şu an sorun yaşıyor. Biraz sonra tekrar dene.</string>
+    <string name="error_kick_unexpected">Kick, Sidekick\'in beklediği gibi yanıt vermedi. Biraz sonra tekrar dene.</string>
+    <string name="error_kick_offline">Sidekick, Kick\'e ulaşamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="error_kick_other">Kick ile iletişimde bir sorun oldu. Biraz sonra tekrar dene.</string>
+    <string name="error_no_connection">Kick\'e ulaşılamadı. İnternet bağlantını kontrol et.</string>
+    <string name="error_no_connection_tv">Kick\'e ulaşılamadı. TV\'nin internet bağlantısını kontrol et.</string>
+    <string name="error_too_many_tries">Çok fazla deneme yapıldı. Biraz bekle.</string>
+    <string name="follow_saved_signed_out">Bu TV\'ye kaydedildi, ama Kick oturumunun süresi doldu. Hesabını güncellemek için tekrar giriş yap.</string>
+    <string name="follow_saved_for_later">Bu TV\'ye kaydedildi. Kick takibi henüz kabul etmedi, Sidekick daha sonra tekrar deneyecek.</string>
+    <string name="unfollow_saved_for_later">Bu TV\'ye kaydedildi. Kick takibi bırakmanı henüz kabul etmedi, Sidekick daha sonra tekrar deneyecek.</string>
+
+    <!-- ======== Test my connection ======== -->
+    <string name="test_running">Bağlantın test ediliyor…</string>
+    <string name="test_running_about">Birkaç saniye sürer ve az miktarda video indirir.</string>
+    <string name="test_step_internet">İnternet bağlantısı</string>
+    <string name="test_step_names">Kick sunucularını bulma (DNS)</string>
+    <string name="test_step_api">Kick\'in web sitesi</string>
+    <string name="test_step_video">Video hızı</string>
+    <string name="test_step_chat">Sohbet sunucusu</string>
+    <string name="test_again">Tekrar test et</string>
+    <string name="test_change_dns">DNS sunucusunu değiştir</string>
+    <string name="test_dns_about">Test, seçtiğin sunucuyla tekrar çalışır.</string>
+    <string name="test_checking">Bakılıyor…</string>
+    <string name="test_passed">Tamam</string>
+    <string name="test_failed">Başarısız</string>
+    <string name="test_skipped">Atlandı</string>
+    <string name="test_not_connected">Bağlı değil</string>
+    <string name="test_connected">Bağlı</string>
+    <string name="test_found">Bulundu</string>
+    <string name="test_some_missing">Bazıları eksik</string>
+    <string name="test_not_found">Bulunamadı</string>
+    <string name="test_turned_away">Geri çevrildi</string>
+    <string name="test_error">Hata</string>
+    <string name="test_no_answer">Yanıt yok</string>
+    <string name="verdict_no_network">TV internete bağlı değil.</string>
+    <string name="verdict_no_network_advice">TV\'nin Wi-Fi bağlantısını veya ağ kablosunu kontrol edip tekrar test et.</string>
+    <string name="verdict_no_internet">TV ev ağına bağlı, ama internet gelmiyor.</string>
+    <string name="verdict_no_internet_advice">Modemini yeniden başlatıp tekrar test et. Diğer cihazlarda da internet yoksa sorun internet sağlayıcında.</string>
+    <string name="verdict_dns_none">İnternetin çalışıyor, ama DNS sunucun Kick\'i bulamıyor.</string>
+    <string name="verdict_dns_video">DNS sunucun Kick\'in video sunucusunu bulamıyor.</string>
+    <string name="verdict_dns_some">DNS sunucun Kick\'in bazı sunucularını bulamıyor.</string>
+    <string name="verdict_try_dns">Ayarlar → Oynatma bölümünden başka bir DNS sunucusu dene.</string>
+    <string name="verdict_kick_unreachable">İnternetin çalışıyor, ama buradan Kick\'in hiçbir sunucusuna ulaşılamıyor.</string>
+    <string name="verdict_kick_unreachable_advice">İnternet sağlayıcın Kick\'i engelliyor veya Kick\'e ulaşmakta zorlanıyor olabilir. Ayarlar → Oynatma bölümünden başka bir DNS sunucusu dene.</string>
+    <string name="verdict_turned_away">İnternetinde sorun yok, ama Kick bu TV\'yi şimdilik geri çeviriyor.</string>
+    <string name="verdict_turned_away_advice">Bu genelde kendiliğinden düzelir. Birkaç dakika bekleyip tekrar dene.</string>
+    <string name="verdict_kick_trouble">İnternetinde sorun yok, ama Kick sorun yaşıyor.</string>
+    <string name="verdict_kick_trouble_advice">Senin düzeltmen gereken bir şey yok. Biraz sonra tekrar dene.</string>
+    <string name="verdict_website_unreachable">İnternetin çalışıyor, ama Kick\'in web sitesi yanıt vermiyor.</string>
+    <string name="verdict_website_unreachable_advice">Biraz sonra tekrar test et. Ayarlar → Oynatma bölümünden başka bir DNS sunucusu dene.</string>
+    <string name="verdict_video_unreachable">İnternetinde sorun yok, ama Kick\'in video sunucusu yanıt vermiyor.</string>
+    <string name="verdict_video_unreachable_advice">İnternet sağlayıcın sunucuya ulaşmakta zorlanıyor olabilir. Ayarlar → Oynatma bölümünden başka bir DNS sunucusu dene.</string>
+    <string name="verdict_chat_unreachable">Kick yanıt veriyor, ama sohbet sunucusu vermiyor.</string>
+    <string name="verdict_only_chat_unreachable">Videoda sorun yok, ama sohbet sunucusu yanıt vermiyor.</string>
+    <string name="verdict_chat_advice">Ağındaki bir şey, örneğin bir reklam engelleyici veya güvenlik duvarı, Kick\'in sohbet için kullandığı <xliff:g id="address">pusher.com</xliff:g> adresini engelliyor olabilir.</string>
+    <string name="verdict_untested">Kick bağlantın çalışıyor, ama video hızı test edilemedi.</string>
+    <string name="verdict_untested_advice">Test için uygun bir canlı yayın yoktu. Birazdan tekrar dene.</string>
+    <string name="verdict_good">Bağlantın iyi görünüyor.</string>
+    <string name="verdict_good_for">Bağlantın iyi görünüyor, <xliff:g id="quality" example="1080p">%1$s</xliff:g> için yeterince hızlı.</string>
+    <string name="verdict_good_advice">Video hızı: <xliff:g id="speed" example="25 Mbps">%1$s</xliff:g>. Tek bir yayın sürekli duruyorsa sorun büyük ihtimalle yayıncının kendi bağlantısındadır.</string>
+    <string name="verdict_slow">Kick\'ten video yavaş geliyor.</string>
+    <string name="verdict_slow_video_server">İnternetinde sorun yok, ama Kick\'in video sunucusu buradan yavaş.</string>
+    <string name="verdict_slow_internet">İnternet bağlantın şu an yavaş.</string>
+    <string name="verdict_try_quality"><xliff:g id="quality" example="480p">%1$s</xliff:g> kalitesini dene. Video hızı <xliff:g id="speed" example="2.5 Mbps">%2$s</xliff:g>, <xliff:g id="best_quality" example="1080p">%3$s</xliff:g> için ise yaklaşık <xliff:g id="needed_speed" example="10 Mbps">%4$s</xliff:g> gerekiyor.</string>
+    <string name="verdict_too_slow">Video hızı <xliff:g id="speed" example="0.4 Mbps">%1$s</xliff:g>. Bu, en düşük kalite için bile çok yavaş. TV\'yi modeme yaklaştır veya ağ kablosu kullan, sonra tekrar test et.</string>
+</resources>

@@ -18,6 +18,7 @@ import coil3.asDrawable
 import coil3.request.ImageRequest
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.ChatMessage
+import com.diriktv.sidekick.data.Removal
 import com.diriktv.sidekick.ui.inflate
 
 class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerView.Adapter<ChatAdapter.VH>() {
@@ -69,8 +70,11 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
     var textShadow = false
         set(value) { if (field != value) { field = value; restyle() } }
 
-    private val timeFormat = android.text.format.DateFormat.getTimeFormat(context)
-    private val amPm = Regex("""\s?[AaPp]\.?[Mm]\.?$""")
+    /** The TV's 12- or 24-hour clock, without AM/PM (the "a" in the pattern): it's always about now. */
+    private val timeFormat = java.text.SimpleDateFormat(
+        android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(),
+            if (android.text.format.DateFormat.is24HourFormat(context)) "Hm" else "hm").filterNot { it in "abB" }.trim(),
+        java.util.Locale.getDefault())
     private val boldFont = com.diriktv.sidekick.ui.AppFonts.get(context, com.diriktv.sidekick.ui.AppFonts.Weight.BOLD)
 
     /** 7TV emotes (name -> image URL); words matching one are drawn as the emote. */
@@ -195,22 +199,26 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
         notifyItemRangeInserted(0, fit.size)
     }
 
-    fun remove(id: String) {
-        val idx = messages.indexOfFirst { it.id == id }
-        if (idx >= 0) {
-            rendered.remove(messages.removeAt(idx))
-            notifyItemRemoved(idx)
-        }
-    }
-
-    /** Removes everything [username] said (banned or timed out). */
-    fun removeUser(username: String) {
+    /** Takes out every message [which] picks. */
+    fun remove(which: (ChatMessage) -> Boolean) {
         for (i in messages.indices.reversed()) {
-            val m = messages[i]
-            if (!m.isSystem && m.username.equals(username, ignoreCase = true)) {
+            if (which(messages[i])) {
                 rendered.remove(messages.removeAt(i))
                 notifyItemRemoved(i)
             }
+        }
+    }
+
+    /** Leaves every message [which] picks where it is, marked as removed [by] them. */
+    fun markDeleted(by: Removal, which: (ChatMessage) -> Boolean) {
+        for (i in messages.indices) {
+            val m = messages[i]
+            if (m.deleted || !which(m)) continue
+            // A new object, so the text drawn before it was deleted (kept per object) isn't reused.
+            rendered.remove(m)
+            messages[i] = m.copy(removal = by)
+            // With a payload the row redraws in place rather than being replaced.
+            notifyItemChanged(i, "deleted")
         }
     }
 
@@ -277,15 +285,16 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
         }
         if (m.replyTo != null) {
             // The message it answers, small and dim on a line of its own.
-            val quoted = m.replyText?.let { ": " + emoteRegex.replace(it) { r -> r.groupValues[2] } }.orEmpty()
-            sb.append("↪ Replying to @${m.replyTo}${quoted}".take(90))
+            val quoted = m.replyText?.let { emoteRegex.replace(it) { r -> r.groupValues[2] } }
+            sb.append((if (quoted == null) context.getString(R.string.chat_replying, m.replyTo)
+                else context.getString(R.string.chat_replying_quote, m.replyTo, quoted)).take(90))
             sb.setSpan(ForegroundColorSpan(0xFF80868B.toInt()), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.RelativeSizeSpan(0.82f), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.append('\n')
         }
         if (showTimestamps) {
             val tsStart = sb.length
-            sb.append(timeFormat.format(java.util.Date(m.receivedAt)).replace(amPm, ""))
+            sb.append(timeFormat.format(java.util.Date(m.receivedAt)))
             sb.setSpan(ForegroundColorSpan(0xFF80868B.toInt()), tsStart, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.RelativeSizeSpan(0.82f), tsStart, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.append("  ")
@@ -319,7 +328,24 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
             last = match.range.last + 1
         }
         appendText(sb, m.content.substring(last), size)
+        m.removal?.let { dimDeleted(sb, context.getString(it.label)) }
         return sb
+    }
+
+    /**
+     * Greys out everything drawn so far (still readable from a sofa) and adds [label] after it.
+     * The word says it's deleted, not the colour alone; at the end, what's being read stays put.
+     */
+    private fun dimDeleted(sb: SpannableStringBuilder, label: String) {
+        sb.getSpans(0, sb.length, ForegroundColorSpan::class.java).forEach { sb.removeSpan(it) }
+        sb.setSpan(ForegroundColorSpan(0xFF9AA0A6.toInt()), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.getSpans(0, sb.length, CenteredImageSpan::class.java).forEach { it.dimmed = true }
+        sb.append("  ")
+        val start = sb.length
+        sb.append(label)
+        sb.setSpan(ForegroundColorSpan(0xFFFF8A8A.toInt()), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(com.diriktv.sidekick.ui.BoldSpan(boldFont), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(android.text.style.RelativeSizeSpan(0.82f), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     /** Plain message text, with any 7TV emote names swapped for their images. */
@@ -456,6 +482,9 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
 
 /** ImageSpan that sits centered on the text line instead of on the baseline. */
 private class CenteredImageSpan(drawable: Drawable) : android.text.style.ImageSpan(drawable) {
+    /** Drawn faded, in a deleted message. Set here, as an animated emote is shared with other messages. */
+    var dimmed = false
+
     override fun getSize(paint: android.graphics.Paint, text: CharSequence?, start: Int, end: Int, fm: android.graphics.Paint.FontMetricsInt?): Int {
         val bounds = drawable.bounds
         if (fm != null) {
@@ -474,8 +503,9 @@ private class CenteredImageSpan(drawable: Drawable) : android.text.style.ImageSp
         val d = drawable
         val pfm = paint.fontMetricsInt
         val centerY = y + (pfm.descent + pfm.ascent) / 2
-        canvas.save()
-        canvas.translate(x, (centerY - d.bounds.height() / 2).toFloat())
+        val drawTop = (centerY - d.bounds.height() / 2).toFloat()
+        if (dimmed) canvas.saveLayerAlpha(x, drawTop, x + d.bounds.width(), drawTop + d.bounds.height(), 115) else canvas.save()
+        canvas.translate(x, drawTop)
         d.draw(canvas)
         canvas.restore()
     }

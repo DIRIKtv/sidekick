@@ -6,13 +6,14 @@ object ReleaseNotes {
 
     /**
      * Just the "- " items above the install instructions (which follow a "---" line), as "• "
-     * bullets without markdown. Notes with no bullets show line by line, minus headings.
+     * bullets without markdown. Notes with no bullets show line by line, minus headings. Empty when
+     * the release has nothing to say.
      */
     fun forTv(markdown: String): String {
         val lines = markdown.lines().map { it.trim() }.takeWhile { it != "---" }.filter { it.isNotEmpty() }
         val bullets = lines.filter { it.startsWith("- ") || it.startsWith("* ") }.map { it.drop(2) }
         val text = bullets.ifEmpty { lines.filterNot { it.startsWith("#") } }.joinToString("\n") { "• " + plain(it) }
-        return if (text.length > MAX_CHARS) text.take(MAX_CHARS - 3) + "…" else text.ifEmpty { "A newer version of Sidekick is ready." }
+        return if (text.length > MAX_CHARS) text.take(MAX_CHARS - 3) + "…" else text
     }
 
     /** One change in What's new: its short name (the bold lead-in, if any) and the rest. */

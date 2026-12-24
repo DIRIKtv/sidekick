@@ -21,7 +21,7 @@ object PhoneChatDialog {
         val qr = root.findViewById<ImageView>(R.id.qr)
         if (url == null) {
             qr.setImageResource(R.drawable.ic_info)
-            root.findViewById<TextView>(R.id.body).text = "Chatting from your phone needs the TV to be on Wi-Fi or Ethernet."
+            root.findViewById<TextView>(R.id.body).setText(R.string.phone_chat_no_network)
         } else {
             qr.setImageBitmap(qrBitmap(url, act.dp(200)))
             root.findViewById<TextView>(R.id.url).text = url.substringBefore("/?")

@@ -53,9 +53,9 @@ class OptionSheet(private val context: Context) {
             onConfirm: () -> Unit,
         ) {
             val sheet = OptionSheet(context)
-            sheet.show(Page(title, eyebrow = "Are you sure?", subtitle = subtitle) {
+            sheet.show(Page(title, eyebrow = context.getString(R.string.confirm_eyebrow), subtitle = subtitle) {
                 listOf(
-                    Item("Cancel", icon = R.drawable.ic_close) { it.dismiss() }, // first, so it has focus
+                    Item(context.getString(R.string.cancel), icon = R.drawable.ic_close) { it.dismiss() }, // first, so it has focus
                     Item(confirmLabel, icon = icon) { it.dismiss(); onConfirm() },
                 )
             })
@@ -68,6 +68,8 @@ class OptionSheet(private val context: Context) {
     private val panel: View = root.findViewById(R.id.panel)
     private val itemsView: LinearLayout = root.findViewById(R.id.items)
     private val stack = ArrayList<Page>()
+    /** For each page under the top one, the row that opened the page above it. */
+    private val openedFrom = ArrayList<Int>()
     private var closing = false
     private val downKeys = HashSet<Int>()
 
@@ -103,6 +105,7 @@ class OptionSheet(private val context: Context) {
     fun show(page: Page) {
         downKeys.clear()
         stack.clear()
+        openedFrom.clear()
         stack.add(page)
         render(focusChecked = true)
         dialog.show()
@@ -112,14 +115,15 @@ class OptionSheet(private val context: Context) {
     }
 
     fun push(page: Page) {
+        openedFrom.add(focusedRow())
         stack.add(page)
         render(focusChecked = true, slideFrom = 1)
     }
 
     fun back() {
         if (stack.size > 1) {
-            val leaving = stack.removeAt(stack.size - 1)
-            render(focusLabel = leaving.title, slideFrom = -1)
+            stack.removeAt(stack.size - 1)
+            render(focusRow = openedFrom.removeAt(openedFrom.size - 1), slideFrom = -1)
         } else {
             dismiss()
         }
@@ -127,10 +131,12 @@ class OptionSheet(private val context: Context) {
 
     /** Re-draw the current page, keeping focus on the same row. */
     fun refresh() {
-        val focused = itemsView.findFocus()?.let { itemsView.indexOfChild(it) } ?: -1
+        val focused = focusedRow()
         render()
         itemsView.getChildAt(focused)?.requestFocus()
     }
+
+    private fun focusedRow() = itemsView.findFocus()?.let { itemsView.indexOfChild(it) } ?: -1
 
     fun dismiss() {
         if (closing || !dialog.isShowing) return
@@ -141,15 +147,15 @@ class OptionSheet(private val context: Context) {
         }.start()
     }
 
-    private fun render(focusChecked: Boolean = false, focusLabel: String? = null, slideFrom: Int = 0) {
+    private fun render(focusChecked: Boolean = false, focusRow: Int = -1, slideFrom: Int = 0) {
         val page = stack.last()
         root.findViewById<TextView>(R.id.title).text = page.title
         root.findViewById<TextView>(R.id.eyebrow).apply {
-            text = (page.eyebrow ?: stack.getOrNull(stack.size - 2)?.title)?.uppercase().orEmpty()
+            text = (page.eyebrow ?: stack.getOrNull(stack.size - 2)?.title)?.let { Fmt.caps(context, it) }.orEmpty()
             setVisible(text.isNotEmpty())
         }
         root.findViewById<TextView>(R.id.subtitle).apply { text = page.subtitle.orEmpty(); setVisible(!page.subtitle.isNullOrEmpty()) }
-        root.findViewById<TextView>(R.id.footer).text = if (stack.size > 1) "◀  Back" else "BACK to close"
+        root.findViewById<TextView>(R.id.footer).text = context.getString(if (stack.size > 1) R.string.sheet_back else R.string.sheet_close)
 
         itemsView.removeAllViews()
         var toFocus: View? = null
@@ -178,9 +184,9 @@ class OptionSheet(private val context: Context) {
             }
             row.setOnClickListener { item.action(this) }
             itemsView.addView(row)
-            if (toFocus == null && ((focusChecked && item.checked) || (focusLabel != null && item.label == focusLabel))) toFocus = row
+            if (toFocus == null && focusChecked && item.checked) toFocus = row
         }
-        (toFocus ?: itemsView.getChildAt(0))?.requestFocus()
+        (toFocus ?: itemsView.getChildAt(focusRow) ?: itemsView.getChildAt(0))?.requestFocus()
         if (slideFrom != 0) {
             itemsView.translationX = context.dp(40) * slideFrom.toFloat()
             itemsView.alpha = 0f

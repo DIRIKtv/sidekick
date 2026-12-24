@@ -34,6 +34,7 @@ object Network {
                 private val up = HashSet<AndroidNetwork>()
 
                 override fun onAvailable(network: AndroidNetwork) {
+                    AppDns.networkChanged()
                     val wasOnline = synchronized(up) { up.isNotEmpty().also { up += network } } || online
                     online = true
                     // Give DHCP and DNS a moment before everyone retries at once.
@@ -41,6 +42,7 @@ object Network {
                 }
 
                 override fun onLost(network: AndroidNetwork) {
+                    AppDns.networkChanged()
                     val none = synchronized(up) { up -= network; up.isEmpty() }
                     if (none) online = false
                 }

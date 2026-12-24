@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Turkish. Address: "sen". Notes for translators are at the top of values/strings.xml. -->
+
+    <!-- ======== On all of the pages ======== -->
+    <string name="phone_link_expired">Bu bağlantının süresi doldu. TV\'deki QR kodu tekrar tara.</string>
+    <string name="phone_page_connecting">TV\'ye bağlanılıyor…</string>
+    <string name="phone_page_unreachable">TV\'ye ulaşılamadı. Telefonun aynı Wi-Fi ağında mı?</string>
+    <string name="phone_page_offline">TV\'ye ulaşılamıyor. Telefonun aynı Wi-Fi ağında mı?</string>
+
+    <!-- ======== Signing in ======== -->
+    <string name="pairing_page_title">Sidekick giriş</string>
+    <string name="pairing_page_heading">TV\'de giriş yap</string>
+    <string name="pairing_page_intro">Kick giriş bilgilerini buraya yaz, TV\'de giriş yapılsın.</string>
+    <string name="pairing_page_code_heading">E-postana bak</string>
+    <string name="pairing_page_code_intro">Kick sana bir doğrulama kodu gönderdi. Kodu buraya gir.</string>
+    <string name="pairing_page_user">E-posta veya kullanıcı adı</string>
+    <string name="pairing_page_password">Şifre</string>
+    <string name="pairing_page_code">Kod</string>
+    <string name="pairing_page_show_password">Şifreyi göster</string>
+    <string name="pairing_page_hide_password">Şifreyi gizle</string>
+    <string name="pairing_page_submit">TV\'de giriş yap</string>
+    <string name="pairing_page_verify">Doğrula</string>
+    <string name="pairing_page_signed_in">Giriş yapıldı</string>
+    <string name="pairing_page_signed_in_heading">Giriş yaptın</string>
+    <string name="pairing_page_note">Giriş bilgilerin bu sayfadan, ev ağın üzerinden doğrudan TV\'ye; TV\'den de kick.com adresine gider. Sidekick resmi olmayan bir uygulamadır, Kick ile bağlantılı değildir.</string>
+    <string name="pairing_page_sending">TV\'ye gönderiliyor…</string>
+    <string name="pairing_page_sending_code">Kod gönderiliyor…</string>
+    <string name="pairing_page_working">TV, Kick ile iletişim kurarken biraz bekle.</string>
+    <string name="pairing_page_went_wrong">Bir sorun oldu. Tekrar dene.</string>
+    <string name="pairing_page_loading">TV\'de kick.com hazırlanıyor…</string>
+    <string name="pairing_page_connected">TV\'ye bağlandı</string>
+    <string name="pairing_page_offline">TV\'ye ulaşılamıyor. Telefonunun aynı Wi-Fi ağında olduğundan emin ol.</string>
+
+    <!-- ======== Chat from your phone ======== -->
+    <string name="phone_chat_page_title">Sidekick sohbet</string>
+    <string name="phone_chat_page_hint">Mesaj gönder</string>
+    <string name="phone_chat_page_send">Gönder</string>
+    <string name="phone_chat_page_tab_channel">Kanal</string>
+    <string name="phone_chat_page_subscriber_emote"><xliff:g id="emote" example="KEKW">%1$s</xliff:g> (aboneler)</string>
+    <string name="phone_chat_page_replying">@<xliff:g id="user" example="ann">%1$s</xliff:g> kullanıcısına yanıt: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="phone_chat_page_points"><xliff:g id="points" example="1,000">%1$s</xliff:g> puan</string>
+    <string name="phone_chat_page_state_resolved">SONUÇLANDI</string>
+    <string name="phone_chat_page_state_ended">BİTTİ</string>
+    <string name="phone_chat_page_tap_to_vote">oy vermek için dokun</string>
+    <string name="phone_chat_page_vote_sent">Oy gönderildi.</string>
+    <string name="phone_chat_page_unreachable">TV\'ye ulaşılamadı.</string>
+    <string name="phone_chat_page_chatting">TV\'deki yayının sohbeti</string>
+    <string name="phone_chat_page_nothing_playing">TV\'de oynayan bir şey yok</string>
+    <string name="phone_chat_page_sign_in">Yazmak için TV\'de Kick\'e giriş yap (Ayarlar → Hesap). Giriş yapmadan da sohbeti okuyabilirsin.</string>
+    <string name="phone_chat_page_start_stream">TV\'de bir canlı yayın başlat. Bu sayfa, TV\'de ne oynuyorsa onu takip eder.</string>
+    <string name="phone_chat_too_fast">Çok hızlı mesaj gönderiyorsun. Biraz bekle.</string>
+    <string name="phone_chat_empty">Önce bir mesaj yaz.</string>
+    <string name="phone_chat_reply_deleted">O mesaj silinmiş, bu yüzden yanıtlayamazsın.</string>
+    <string name="phone_chat_nothing_playing">Şu an TV\'de oynayan bir şey yok.</string>
+    <string name="phone_chat_sign_in_first">Önce TV\'de Kick\'e giriş yap (Ayarlar → Hesap).</string>
+    <string name="phone_chat_vote_closed">Oylama kapandı.</string>
+    <string name="phone_chat_vote_pick">Bir yanıt seç.</string>
+    <string name="phone_chat_vote_points">Kaç puan yatıracağını seç.</string>
+    <string name="send_not_accepted">Kick mesajı kabul etmedi. Sohbet yalnızca takipçilere veya abonelere açık olabilir.</string>
+    <string name="send_too_fast">Çok hızlı mesaj gönderiyorsun.</string>
+    <string name="send_failed">Kick bu mesajı gönderemedi. Birazdan tekrar dene.</string>
+    <string name="vote_sign_in_expired">Kick oturumunun süresi doldu. Ayarlar → Hesap bölümünden tekrar giriş yap.</string>
+    <string name="vote_not_taken">Kick oy verme isteğini kabul etmedi. Oylama kapanmış veya daha önce oy vermiş olabilirsin.</string>
+    <string name="vote_failed">Kick şu an oy alamadı.</string>
+    <string name="phone_chat_why_slow">Şu an yavaş mod açık (%1$d saniyede bir mesaj).</string>
+    <string name="phone_chat_why_followers">Şu an yalnızca takipçiler yazabilir.</string>
+    <plurals name="phone_chat_why_followers_for">
+        <item quantity="one">Şu an yalnızca en az %1$d dakikadır takip edenler yazabilir.</item>
+        <item quantity="other">Şu an yalnızca en az %1$d dakikadır takip edenler yazabilir.</item>
+    </plurals>
+    <string name="phone_chat_why_subscribers">Şu an yalnızca aboneler yazabilir.</string>
+    <string name="phone_chat_why_emotes">Şu an sohbette yalnızca emote kullanılabilir.</string>
+
+    <!-- ======== Back up and restore ======== -->
+    <string name="backup_link_expired">Bu bağlantının süresi doldu. TV\'de Yedekle ve geri yükle ekranını tekrar aç.</string>
+    <string name="backup_too_many_requests">Çok fazla istek. Biraz bekle.</string>
+    <string name="backup_not_a_backup">Bu bir Sidekick yedek dosyası değil.</string>
+    <string name="backup_page_title">Sidekick yedek</string>
+    <string name="backup_page_heading">Yedekle ve geri yükle</string>
+    <string name="backup_page_intro">Sidekick ayarların, favorilerin, izleme geçmişin ve geçmiş yayınlarda kaldığın yerler. Kick oturumun dahil değildir.</string>
+    <string name="backup_page_save">Yedek kaydet</string>
+    <string name="backup_page_save_about">Bu telefona bir dosya kaydeder.</string>
+    <string name="backup_page_download">Yedeği indir</string>
+    <string name="backup_page_restore">Geri yükle</string>
+    <string name="backup_page_restore_about">Bir yedek dosyası seç. TV, herhangi bir şeyi değiştirmeden önce sorar.</string>
+    <string name="backup_page_choose">Yedek dosyası seç</string>
+    <string name="backup_page_too_big">Bu dosya bir Sidekick yedeği olamayacak kadar büyük.</string>
+    <string name="backup_page_sent">Gönderildi. Geri yüklemek için TV\'de onayla.</string>
+</resources>

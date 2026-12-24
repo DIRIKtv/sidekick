@@ -140,10 +140,10 @@ class DropsTest {
 
     @Test
     fun formatsMinutesCleanly() {
-        assertEquals("30m", DropCampaign.formatMinutes(30))
-        assertEquals("1h", DropCampaign.formatMinutes(60))
-        assertEquals("2h 30m", DropCampaign.formatMinutes(150))
-        assertEquals("0m", DropCampaign.formatMinutes(-5))
+        assertEquals("30m", DropCampaign.formatMinutes(30).english())
+        assertEquals("1h", DropCampaign.formatMinutes(60).english())
+        assertEquals("2h 30m", DropCampaign.formatMinutes(150).english())
+        assertEquals("0m", DropCampaign.formatMinutes(-5).english())
     }
 
     @Test

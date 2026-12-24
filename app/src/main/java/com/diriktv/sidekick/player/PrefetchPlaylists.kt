@@ -36,6 +36,9 @@ internal object PrefetchPlaylists {
     private const val TARGET_DURATION = "#EXT-X-TARGETDURATION:"
     private const val PROGRAM_DATE_TIME = "#EXT-X-PROGRAM-DATE-TIME:"
     private const val ENDLIST = "#EXT-X-ENDLIST"
+    private const val INDEPENDENT = "#EXT-X-INDEPENDENT-SEGMENTS"
+    /** Only in the live playlists of Kick's video service. */
+    private const val IVS_LIVE = "#EXT-X-NET-LIVE-VIDEO"
 
     /**
      * Rewrites a live Kick (IVS) media playlist for low-latency playback:
@@ -47,12 +50,17 @@ internal object PrefetchPlaylists {
      * 3. When [clockSkewMs] (`deviceNow - serverNow`) is non-zero, shifts `#EXT-X-PROGRAM-DATE-TIME`
      *    by `+clockSkewMs` so Media3's live-edge calculation (`deviceNow - playlistEnd`) stays true
      *    even on TV boxes whose system clock is off by minutes.
+     * 4. Says that every segment starts with a keyframe, which is true but Kick doesn't mention.
+     *    Without that ExoPlayer changes quality by loading the last segment again in the new one,
+     *    and gives up on changing when that segment is already playing: just when the buffer is so
+     *    low that a lower quality is needed.
      */
     fun rewrite(playlist: String, clockSkewMs: Long = 0L, lowLatency: Boolean = true): String {
         val hasPrefetch = lowLatency && playlist.contains(PREFETCH)
         val isLive = !playlist.contains(ENDLIST)
         val shiftClock = isLive && clockSkewMs != 0L && playlist.contains(PROGRAM_DATE_TIME)
-        if (!hasPrefetch && !(lowLatency && isLive) && !shiftClock) return playlist
+        val addIndependent = isLive && !playlist.contains(INDEPENDENT) && (playlist.contains(IVS_LIVE) || playlist.contains(PREFETCH))
+        if (!hasPrefetch && !(lowLatency && isLive) && !shiftClock && !addIndependent) return playlist
 
         val durations = ArrayList<Pair<Double, String>>()
         if (lowLatency) {
@@ -64,7 +72,7 @@ internal object PrefetchPlaylists {
                 }
             }
         }
-        if (!hasPrefetch && durations.isEmpty() && !shiftClock) return playlist
+        if (!hasPrefetch && durations.isEmpty() && !shiftClock && !addIndependent) return playlist
 
         val typical = if (durations.isNotEmpty()) {
             durations.sortedBy { it.first }[(durations.size - 1) / 2]
@@ -73,10 +81,11 @@ internal object PrefetchPlaylists {
         }
         val targetSecs = kotlin.math.round(typical.first).toInt().coerceAtLeast(1)
 
-        var changed = hasPrefetch
+        var changed = hasPrefetch || addIndependent
         val out = StringBuilder(playlist.length + 64)
         for (line in playlist.lineSequence()) {
             when {
+                addIndependent && line.trimEnd() == "#EXTM3U" -> out.append(line).append('\n').append(INDEPENDENT).append('\n')
                 lowLatency && isLive && durations.isNotEmpty() && line.startsWith(TARGET_DURATION) -> {
                     val declared = line.removePrefix(TARGET_DURATION).trim().toIntOrNull()
                     if (declared != null && declared > targetSecs) {
@@ -143,7 +152,7 @@ internal object PrefetchPlaylists {
      * Builds media sources the usual way, except:
      * - Items tagged [LOW_LATENCY_TAG] get an HLS source that reads prefetch segments, trims
      *   oversized target durations, and compensates for TV clock skew.
-     * - Normal HLS streams also compensate for TV clock skew when the device clock is off.
+     * - Other live streams compensate for TV clock skew too, and can change quality at any time.
      */
     class SourceFactory(private val dataSource: DataSource.Factory) : MediaSource.Factory {
         private val default = DefaultMediaSourceFactory(dataSource)
@@ -170,7 +179,8 @@ internal object PrefetchPlaylists {
             val lowLatency = isHls && local.tag == LOW_LATENCY_TAG
             // Pin the clock skew once per MediaSource so playlist timestamps never jitter mid-stream.
             val skew = com.diriktv.sidekick.data.KickApi.serverClockSkewMs
-            if (!lowLatency && !(isHls && skew != 0L)) return default.createMediaSource(mediaItem)
+            val live = mediaItem.liveConfiguration.targetOffsetMs != androidx.media3.common.C.TIME_UNSET
+            if (!isHls || (!live && skew == 0L)) return default.createMediaSource(mediaItem)
             return HlsMediaSource.Factory(dataSource)
                 .setPlaylistParserFactory(Factory(lowLatency = lowLatency, clockSkewMs = skew))
                 .apply {

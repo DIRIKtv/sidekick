@@ -20,7 +20,7 @@ object QrDialog {
         root.findViewById<TextView>(R.id.url).apply { text = shownUrl.orEmpty(); setVisible(!shownUrl.isNullOrEmpty()) }
         root.findViewById<ImageView>(R.id.qr).apply {
             setImageBitmap(qrBitmap(url, act.dp(200)))
-            contentDescription = "QR code: scan it with your phone"
+            contentDescription = act.getString(R.string.qr_description)
         }
         val dialog = ComponentDialog(act, R.style.KickSheet)
         dialog.setContentView(root)

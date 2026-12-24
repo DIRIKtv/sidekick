@@ -8,7 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.annotation.StringRes
 import com.diriktv.sidekick.BuildConfig
+import com.diriktv.sidekick.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -25,15 +27,20 @@ object Updater {
     private const val MIN_GAP_MS = 2 * 60 * 1000L
 
     /** How often installed apps look for a new release on their own. */
-    enum class Schedule(val key: String, val label: String, val sub: String?) {
-        OPEN("open", "Every time the app opens", "Recommended"),
-        DAILY("daily", "Once a day", null),
-        OFF("off", "Off", "Only when you check in Settings");
+    enum class Schedule(val key: String, @StringRes val label: Int, @StringRes val sub: Int?) {
+        OPEN("open", R.string.update_schedule_open, R.string.recommended),
+        DAILY("daily", R.string.update_schedule_daily, null),
+        OFF("off", R.string.off, R.string.update_schedule_off_about);
 
         companion object {
             fun of(key: String?) = entries.firstOrNull { it.key == key } ?: OPEN
         }
     }
+
+    /** An update that was refused or didn't arrive, and why in words for the viewer. */
+    class UpdateException(val reason: UiText) : IOException("Update refused")
+
+    private fun refuse(@StringRes why: Int, vararg args: Any): Nothing = throw UpdateException(uiText(why, *args))
 
     /** Set when the app comes to the foreground; the main screen runs the check and clears it. */
     @Volatile var openedPending = true
@@ -119,12 +126,12 @@ object Updater {
     suspend fun download(context: Context, release: Release, onProgress: (done: Long, total: Long) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val file = File(dir, "Sidekick-${release.version}.apk")
-        if (!isGitHub(release.apkUrl.toHttpUrlOrNull()?.host)) throw IOException("That update isn't from Sidekick's GitHub page, so it wasn't downloaded.")
+        if (!isGitHub(release.apkUrl.toHttpUrlOrNull()?.host)) refuse(R.string.update_error_not_github)
         KickApi.http.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { resp ->
             // Followed redirects must end up on GitHub's own download servers too.
-            if (!isGitHub(resp.request.url.host)) throw IOException("The download was sent somewhere other than GitHub, so it was stopped.")
-            if (!resp.isSuccessful) throw IOException("Download failed (${resp.code})")
-            val body = resp.body ?: throw IOException("Empty download")
+            if (!isGitHub(resp.request.url.host)) refuse(R.string.update_error_redirected)
+            if (!resp.isSuccessful) refuse(R.string.update_error_code, resp.code)
+            val body = resp.body ?: refuse(R.string.update_error_empty)
             val total = body.contentLength().takeIf { it > 0 } ?: release.sizeBytes
             body.byteStream().use { input ->
                 file.outputStream().use { out ->
@@ -173,10 +180,10 @@ object Updater {
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
             else android.content.pm.PackageManager.GET_SIGNATURES
         val archive = pm.getPackageArchiveInfo(apk.path, flags)
-            ?: throw IOException("The download isn't a complete app. Try again.")
+            ?: refuse(R.string.update_error_incomplete)
         // Debug builds install alongside the release app, so they compare against its name.
         val expected = context.packageName.removeSuffix(".debug")
-        if (archive.packageName != expected) throw IOException("The download isn't Sidekick, so it won't be installed.")
+        if (archive.packageName != expected) refuse(R.string.update_error_not_sidekick)
         if (archive.packageName != context.packageName) return // a debug build fetching the release: not an update of itself
         val installed = pm.getPackageInfo(context.packageName, flags)
         fun certs(info: android.content.pm.PackageInfo): Set<String>? {
@@ -189,7 +196,7 @@ object Updater {
         val mine = certs(installed) ?: return
         val theirs = certs(archive) ?: return
         if (mine.intersect(theirs).isEmpty()) {
-            throw IOException("This update isn't signed by Sidekick's developer, so it won't be installed. Get Sidekick from github.com/$REPO instead.")
+            refuse(R.string.update_error_signature, "github.com/$REPO")
         }
     }
 

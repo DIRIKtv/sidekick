@@ -41,7 +41,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="6dp"
             android:paddingBottom="2dp"
-            android:text="LIVE"
+            android:text="@string/live_badge"
             android:textColor="#FFFFFF"
             android:textSize="11sp" />
     </FrameLayout>

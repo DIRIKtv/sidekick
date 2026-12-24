@@ -11,9 +11,11 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.ChatLayout
 import com.diriktv.sidekick.ui.AppFonts
+import com.diriktv.sidekick.ui.Fmt
 import com.diriktv.sidekick.ui.dp
 import com.diriktv.sidekick.ui.fadeIn
 import com.diriktv.sidekick.ui.font
@@ -26,7 +28,10 @@ import com.diriktv.sidekick.ui.font
  * screen says what the arrows do right now, and a dashed outline shows the chat's edges.
  */
 internal class ChatLayoutEditor(private val act: PlayerActivity) {
-    private enum class Tool(val title: String) { MODE("Layout"), MOVE("Move"), SIZE("Size"), TEXT("Text"), CLEAR("Transparency") }
+    private enum class Tool(@StringRes val title: Int) {
+        MODE(R.string.layout_tool_mode), MOVE(R.string.layout_tool_move), SIZE(R.string.layout_tool_size),
+        TEXT(R.string.layout_tool_text), CLEAR(R.string.layout_tool_clear)
+    }
 
     private var tool = Tool.MODE
     private val card = LinearLayout(act).apply {
@@ -90,7 +95,7 @@ internal class ChatLayoutEditor(private val act: PlayerActivity) {
     fun saveForChannel() {
         if (!showing) return
         act.prefs.saveChatLayout(act.slug, act.chat.layout)
-        close("Chat layout saved for ${act.channel?.username ?: "this channel"}")
+        close(act.channel?.let { act.getString(R.string.layout_saved, it.username) } ?: act.getString(R.string.layout_saved_channel))
     }
 
     /** Beside the video it keeps the full height and its own backing: layout, width and text only. */
@@ -101,14 +106,20 @@ internal class ChatLayoutEditor(private val act: PlayerActivity) {
         val tools = tools(l)
         if (tool !in tools) tool = Tool.MODE
         renderTabs(tools)
-        hint.text = when (tool) {
-            Tool.MODE -> "▲ ▼  ${if (l.beside) "Beside the video" else "Over the video"}     ◀ ▶  " +
-                if (l.beside) (if (l.left) "Left side" else "Right side") else "jump to an edge"
-            Tool.MOVE -> "◀ ▶ ▲ ▼  move it anywhere (hold to go faster)"
-            Tool.SIZE -> if (l.beside) "◀ ▶  width ${l.width}dp" else "◀ ▶  width ${l.width}dp     ▲ ▼  height ${l.height}%"
-            Tool.TEXT -> "◀ ▶  text size ${textSize(l)}sp  (smaller fits more chat)"
-            Tool.CLEAR -> "◀ ▶  transparency ${100 - l.backing}%${if (l.backing == 0) " (no backing)" else ""}"
-        } + "\nOK next  •  BACK save for ${act.channel?.username ?: "this channel"}  •  ☰ save for all channels"
+        val arrows = when (tool) {
+            Tool.MODE -> act.getString(when {
+                !l.beside -> R.string.layout_hint_over
+                l.left -> R.string.layout_hint_beside_left
+                else -> R.string.layout_hint_beside_right
+            })
+            Tool.MOVE -> act.getString(R.string.layout_hint_move)
+            Tool.SIZE -> if (l.beside) act.getString(R.string.layout_hint_width, l.width)
+                else act.getString(R.string.layout_hint_size, l.width, Fmt.percent(l.height))
+            Tool.TEXT -> act.getString(R.string.layout_hint_text, textSize(l))
+            Tool.CLEAR -> act.getString(if (l.backing == 0) R.string.layout_hint_clear_full else R.string.layout_hint_clear, Fmt.percent(100 - l.backing))
+        }
+        val keys = act.channel?.let { act.getString(R.string.layout_hint_keys, it.username) } ?: act.getString(R.string.layout_hint_keys_channel)
+        hint.text = listOf(arrows, keys).joinToString("\n")
     }
 
     private fun textSize(l: ChatLayout) = if (l.textSize > 0) l.textSize else act.prefs.chatTextSize
@@ -118,7 +129,7 @@ internal class ChatLayoutEditor(private val act: PlayerActivity) {
         tools.forEachIndexed { i, t ->
             val on = t == tool
             tabs.addView(TextView(act).apply {
-                text = t.title
+                setText(t.title)
                 textSize = 15f
                 font(if (on) AppFonts.Weight.BLACK else AppFonts.Weight.MEDIUM)
                 setTextColor(if (on) 0xFF0B0E0F.toInt() else act.getColor(R.color.text_secondary))
@@ -149,7 +160,7 @@ internal class ChatLayoutEditor(private val act: PlayerActivity) {
                 KeyEvent.KEYCODE_MENU -> {
                     act.prefs.saveDefaultChatLayout(l)
                     act.prefs.clearChatLayout(act.slug)
-                    close("Chat layout saved for all channels")
+                    close(act.getString(R.string.layout_saved_all))
                 }
             }
             return true

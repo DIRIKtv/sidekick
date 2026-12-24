@@ -19,6 +19,8 @@
     </queries>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- supportsRtl is off: with a remote, left and right mean fixed directions (the side menu, seeking, Back in the
+         sheets), so the layout doesn't mirror. Arabic text itself still reads right to left. -->
     <application
         android:name=".SidekickApp"
         android:allowBackup="false"
@@ -30,7 +32,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:supportsRtl="true"
+        android:supportsRtl="false"
         android:theme="@style/Theme.Sidekick"
         tools:ignore="UnusedAttribute,PictureInPictureIssue">
 
@@ -112,5 +114,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_paths" />
         </provider>
+
+        <!-- Sentry's own start-up is taken out: it only starts once the viewer turns on problem
+             reports (see ProblemReports). -->
+        <provider
+            android:name="io.sentry.android.core.SentryInitProvider"
+            android:authorities="${applicationId}.SentryInitProvider"
+            tools:node="remove" />
+        <provider
+            android:name="io.sentry.android.core.SentryPerformanceProvider"
+            android:authorities="${applicationId}.SentryPerformanceProvider"
+            tools:node="remove" />
     </application>
 </manifest>

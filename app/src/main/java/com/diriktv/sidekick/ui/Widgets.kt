@@ -251,15 +251,24 @@ class RollingCounter @JvmOverloads constructor(context: Context, attrs: Attribut
         }
         value = n
         hasValue = true
-        contentDescription = n.toString()
+        contentDescription = Fmt.number(n.toLong())
         if (places != shown) { shown = places; requestLayout() }
         invalidate()
     }
 
     private fun countAt(n: Int, place: Int) = floor(n / 10.0.pow(place)).toFloat()
 
-    private val digitWidth get() = (0..9).maxOf { paint.measureText(it.toString()) }
-    private val commaWidth get() = paint.measureText(",")
+    /** The digits and the mark between thousands, as the TV's language writes them. */
+    private val digits: Array<String>
+    private val comma: String
+    init {
+        val symbols = java.text.DecimalFormatSymbols.getInstance()
+        digits = Array(10) { (symbols.zeroDigit + it).toString() }
+        comma = symbols.groupingSeparator.toString()
+    }
+
+    private val digitWidth get() = digits.maxOf { paint.measureText(it) }
+    private val commaWidth get() = paint.measureText(comma)
     private val cell get() = paint.fontMetrics.let { it.descent - it.ascent }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -306,20 +315,19 @@ class RollingCounter @JvmOverloads constructor(context: Context, attrs: Attribut
             canvas.restore()
             paint.color = ink
             x += dw
-            if (p > 0 && p % 3 == 0) { canvas.drawText(",", x, base, paint); x += commaWidth }
+            if (p > 0 && p % 3 == 0) { canvas.drawText(comma, x, base, paint); x += commaWidth }
         }
         if (busy) postInvalidateOnAnimation() else clock.reset()
     }
 
     private fun drawDigit(canvas: Canvas, digit: Int, x: Float, w: Float, y: Float, alpha: Float) {
         if (alpha < 2f) return
-        val s = DIGITS[digit]
+        val s = digits[digit]
         paint.alpha = alpha.roundToInt()
         canvas.drawText(s, x + (w - paint.measureText(s)) / 2, y, paint)
     }
 
     private companion object {
-        val DIGITS = Array(10) { it.toString() }
         const val STAGGER_MS = 45L
         // The block's spring at bounce 45: per-frame stiffness and the share of velocity kept.
         const val SPRING_K = 0.152f
@@ -358,7 +366,7 @@ class LiquidToggle @JvmOverloads constructor(context: Context, attrs: AttributeS
     fun setChecked(checked: Boolean, animate: Boolean) {
         if (bound && checked == isChecked) return
         isChecked = checked
-        contentDescription = if (checked) "On" else "Off"
+        contentDescription = context.getString(if (checked) R.string.on else R.string.off)
         if (!bound || !animate || still) {
             pos.snap(if (checked) TRAVEL else 0f)
             on = if (checked) 1f else 0f
@@ -602,7 +610,7 @@ class StepPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
             wave = null
             dots.clear()
             slots(n, i).forEachIndexed { k, (l, r) -> dots += Dot(Edge(l), Edge(r), if (k < i) 1f else 0f) }
-            contentDescription = "Step ${i + 1} of $n"
+            contentDescription = context.getString(R.string.step_of, i + 1, n)
             requestLayout()
             invalidate()
         } else if (i != at) {
@@ -630,7 +638,7 @@ class StepPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         }
         at = to
         prog = 0f
-        contentDescription = "Step ${to + 1} of $count"
+        contentDescription = context.getString(R.string.step_of, to + 1, count)
         invalidate()
     }
 

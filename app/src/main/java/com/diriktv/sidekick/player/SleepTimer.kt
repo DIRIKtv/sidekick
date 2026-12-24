@@ -2,6 +2,9 @@ package com.diriktv.sidekick.player
 
 import android.os.Handler
 import android.os.Looper
+import com.diriktv.sidekick.R
+import com.diriktv.sidekick.data.UiText
+import com.diriktv.sidekick.data.uiText
 import com.diriktv.sidekick.ui.Fmt
 
 /** Stops playback after a while, or at the end of the current video or live stream. */
@@ -78,10 +81,10 @@ class SleepTimer(
     }
 
     /** "Off", "End of video" or the time left. */
-    fun label(): String = when {
-        endOfVideo -> "End of video"
-        endOfStream -> "End of stream"
-        endsAt > 0 -> "${Fmt.time(endsAt - System.currentTimeMillis())} left"
-        else -> "Off"
+    fun label(): UiText = when {
+        endOfVideo -> uiText(R.string.sleep_end_of_video)
+        endOfStream -> uiText(R.string.sleep_end_of_stream)
+        endsAt > 0 -> uiText(R.string.sleep_time_left, Fmt.time(endsAt - System.currentTimeMillis()))
+        else -> uiText(R.string.off)
     }
 }

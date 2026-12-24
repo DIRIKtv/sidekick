@@ -14,6 +14,8 @@ import coil3.request.error
 import coil3.request.fallback
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
+import com.diriktv.sidekick.R
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -311,29 +313,90 @@ object Img {
 
 object Fmt {
     /** "12 MB", "640 KB". */
-    fun bytes(n: Long): String = when {
-        n >= 1_073_741_824 -> String.format(Locale.US, "%.1f GB", n / 1_073_741_824.0)
-        n >= 1_048_576 -> "${(n + 524_288) / 1_048_576} MB"
-        n >= 1024 -> "${(n + 512) / 1024} KB"
-        else -> "$n bytes"
+    fun bytes(c: Context, n: Long): String = when {
+        n >= 1_073_741_824 -> c.getString(R.string.size_gb, decimal(n / 1_073_741_824.0))
+        n >= 1_048_576 -> c.getString(R.string.size_mb, number((n + 524_288) / 1_048_576))
+        n >= 1024 -> c.getString(R.string.size_kb, number((n + 512) / 1024))
+        else -> c.resources.getQuantityString(R.plurals.size_bytes, n.toInt(), n.toInt())
     }
 
-    fun count(n: Int): String = when {
-        n >= 1_000_000 -> String.format(Locale.US, "%.1fM", n / 1_000_000.0).replace(".0M", "M")
-        n >= 1_000 -> String.format(Locale.US, "%.1fK", n / 1_000.0).replace(".0K", "K")
-        else -> n.toString()
+    /** [n] the way the TV's language writes numbers. */
+    fun number(n: Long): String = NumberFormat.getInstance().format(n)
+
+    /** [n] with one decimal, or [min] if that's fewer when it's a round number. */
+    fun decimal(n: Double, min: Int = 1): String = NumberFormat.getInstance().apply {
+        minimumFractionDigits = min
+        maximumFractionDigits = 1
+    }.format(n)
+
+    /** "45%"; [n] is 0 to 100. */
+    fun percent(n: Int): String = NumberFormat.getPercentInstance().format(n / 100.0)
+
+    /** "845", "12.3K", "1.2M". */
+    fun count(c: Context, n: Int): String = when {
+        n >= 1_000_000 -> c.getString(R.string.count_millions, decimal(n / 1_000_000.0, min = 0))
+        n >= 1_000 -> c.getString(R.string.count_thousands, decimal(n / 1_000.0, min = 0))
+        else -> number(n.toLong())
     }
 
-    fun viewers(n: Int) = "${count(n)} watching"
+    /**
+     * The number whose plural goes with [count]'s text. "1.2M" reads as so many million whatever
+     * the digits it leaves out are, and languages such as Arabic and Portuguese care.
+     */
+    internal fun shown(n: Int): Int = when {
+        n >= 1_000_000 -> 1_000_000
+        n >= 1_000 -> 1_000
+        else -> n
+    }
+
+    /** Whether Sidekick's text is in a language read from right to left. The layout itself stays as it is. */
+    fun rtl(c: Context): Boolean = android.text.TextUtils.getLayoutDirectionFromLocale(
+        Locale.forLanguageTag(c.getString(R.string.translation_language))) == View.LAYOUT_DIRECTION_RTL
+
+    /** [parts] in one line with [by] between them, in reading order whatever scripts they're in. */
+    fun join(c: Context, parts: List<String>, by: String = " • "): String = join(parts, by, rtl(c))
+
+    /**
+     * A channel's Latin name first would turn an Arabic line around, and two in a row would swap
+     * places. Marks that count as Arabic letters, at the start and around each [by], prevent both.
+     * (Isolating each part is the newer way, but Android 11 jumbles the words inside.)
+     */
+    internal fun join(parts: List<String>, by: String, rtl: Boolean): String =
+        if (!rtl || parts.size < 2) parts.joinToString(by)
+        else parts.joinToString("\u200F$by\u200F", prefix = "\u200F")
+
+    /** Letter spacing for headings; none where it would pull joined letters apart. */
+    fun spacing(c: Context, em: Float): Float = if (rtl(c)) 0f else em
+
+    /**
+     * [text] in capitals, for the small headings above titles. They mix words with names: Turkish
+     * capitals would turn "Kick" into "KİCK", so there it stays as it is. Goes by the language the
+     * text is in, which isn't the TV's when Sidekick doesn't have that one.
+     */
+    fun caps(c: Context, text: String): String {
+        val locale = Locale.forLanguageTag(c.getString(R.string.translation_language))
+        return if (locale.language == "tr") text else text.uppercase(locale)
+    }
+
+    fun viewers(c: Context, n: Int): String = c.resources.getQuantityString(R.plurals.viewers, shown(n), count(c, n))
+
+    fun followers(c: Context, n: Int): String = c.resources.getQuantityString(R.plurals.followers, shown(n), count(c, n))
+
+    fun views(c: Context, n: Int): String = c.resources.getQuantityString(R.plurals.views, shown(n), count(c, n))
 
     fun time(ms: Long): String {
         val total = (ms.coerceAtLeast(0) / 1000)
         val h = total / 3600
         val m = (total % 3600) / 60
         val s = total % 60
-        return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, s)
-        else String.format(Locale.US, "%d:%02d", m, s)
+        return if (h > 0) String.format(Locale.getDefault(), "%d:%02d:%02d", h, m, s)
+        else String.format(Locale.getDefault(), "%d:%02d", m, s)
     }
+
+    /** "Oct 20" in the order and words of the TV's language. [skeleton] says which parts: "MMMd". */
+    fun date(ms: Long, skeleton: String): String =
+        SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton), Locale.getDefault())
+            .format(java.util.Date(ms))
 
     /** Kick returns either ISO "2026-10-20T19:22:23Z" or "2026-10-20 19:22:23", both UTC. */
     fun parseUtc(s: String?): Long? {
@@ -354,10 +417,16 @@ object Fmt {
     }
 
     /** "6h 53m" (or "12m") since [start]. */
-    fun uptimeShort(start: String?): String? {
+    fun uptimeShort(c: Context, start: String?): String? {
         val t = parseUtc(start) ?: return null
-        val mins = ((System.currentTimeMillis() - t) / 60000).coerceAtLeast(0)
-        return if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
+        return hoursMinutes(c, System.currentTimeMillis() - t)
+    }
+
+    /** "6h 53m" or "12m". */
+    fun hoursMinutes(c: Context, ms: Long): String {
+        val mins = (ms / 60000).coerceAtLeast(0).toInt()
+        return if (mins >= 60) c.getString(R.string.duration_hours_minutes, mins / 60, mins % 60)
+            else c.getString(R.string.duration_minutes, mins)
     }
 
     /**
@@ -374,16 +443,16 @@ object Fmt {
         return parts.joinToString("  ·  ").ifEmpty { title.trim() }
     }
 
-    fun ago(date: String?): String = parseUtc(date)?.let { ago(it) } ?: ""
+    fun ago(c: Context, date: String?): String = parseUtc(date)?.let { ago(c, it) } ?: ""
 
-    fun ago(t: Long): String {
-        val mins = (System.currentTimeMillis() - t) / 60000
+    fun ago(c: Context, t: Long): String {
+        val mins = ((System.currentTimeMillis() - t) / 60000).toInt()
         return when {
-            mins < 1 -> "just now"
-            mins < 60 -> "${mins}m ago"
-            mins < 60 * 24 -> "${mins / 60}h ago"
-            mins < 60 * 24 * 30 -> "${mins / (60 * 24)}d ago"
-            else -> "${mins / (60 * 24 * 30)}mo ago"
+            mins < 1 -> c.getString(R.string.ago_now)
+            mins < 60 -> c.getString(R.string.ago_minutes, mins)
+            mins < 60 * 24 -> c.getString(R.string.ago_hours, mins / 60)
+            mins < 60 * 24 * 30 -> c.getString(R.string.ago_days, mins / (60 * 24))
+            else -> (mins / (60 * 24 * 30)).let { c.resources.getQuantityString(R.plurals.ago_months, it, it) }
         }
     }
 }

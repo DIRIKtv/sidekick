@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brazilian Portuguese. Settings → Feedback. Notes for translators are in values/strings_feedback.xml. -->
+
+    <string name="feedback_section">Feedback</string>
+    <string name="feedback_bug">Relatar um bug</string>
+    <string name="feedback_bug_summary">Algo não funciona? Conte ao desenvolvedor do Sidekick, pelo celular ou por aqui</string>
+    <string name="feedback_bug_summary_github">Abre um relato de bug no GitHub no seu celular, com os dados desta TV já preenchidos</string>
+    <string name="feedback_suggest">Sugerir um recurso</string>
+    <string name="feedback_suggest_summary">Algo que você gostaria que o Sidekick fizesse, ou fizesse melhor</string>
+    <string name="feedback_reports">Enviar relatórios de problemas</string>
+    <string name="feedback_reports_summary">Quando o Sidekick fecha inesperadamente ou uma live não roda, envia os detalhes técnicos ao desenvolvedor pelo Sentry. Sua conta, os canais que você assiste, suas buscas e o chat nunca são incluídos.</string>
+    <string name="feedback_included">Vai junto: Sidekick %1$s, %2$s, Android %3$s.</string>
+    <string name="feedback_never">Sua conta da Kick e o que você assiste nunca são incluídos.</string>
+    <string name="feedback_on_phone">Escrever no celular</string>
+    <string name="feedback_on_phone_sub">Escaneie um código e digite por lá</string>
+    <string name="feedback_on_tv">Escrever nesta TV</string>
+    <string name="feedback_on_tv_sub">Com o teclado da TV</string>
+    <string name="feedback_crash_include">Incluir a última falha</string>
+    <string name="feedback_crash_include_sub">Qual foi o erro e em que ponto do código do Sidekick. Você pode ler antes de enviar.</string>
+    <string name="feedback_crash_on">Sim</string>
+    <string name="feedback_crash_off">Não</string>
+    <string name="feedback_test_connection">Testar minha conexão primeiro</string>
+    <string name="feedback_test_connection_sub">Se as lives travam ou não carregam, isto pode dizer por quê</string>
+    <string name="feedback_on_github">Usar o GitHub</string>
+    <string name="feedback_on_github_sub">Para quem tem conta no GitHub. O que se publica lá é público.</string>
+    <string name="feedback_phone_body">Escaneie com a câmera do celular e escreva por lá. O celular precisa estar no mesmo Wi-Fi, e esta tela tem que ficar aberta até você enviar.</string>
+    <string name="feedback_no_network">Para abrir a página no celular, a TV precisa estar no Wi-Fi ou no cabo de rede. Você pode escrever aqui mesmo.</string>
+    <string name="feedback_bug_hint">O que aconteceu, e o que você estava fazendo?</string>
+    <string name="feedback_suggest_hint">O que você gostaria, e como usaria?</string>
+    <string name="feedback_email">E-mail, só se quiser uma resposta</string>
+    <string name="feedback_bad_email">Esse e-mail não parece certo. Corrija ou deixe em branco.</string>
+    <string name="feedback_write_first">Escreva algo primeiro</string>
+    <string name="feedback_send">Enviar</string>
+    <string name="feedback_close">Fechar</string>
+    <string name="feedback_try_again">Tentar de novo</string>
+    <string name="feedback_edit">Alterar</string>
+    <string name="feedback_sending">Enviando…</string>
+    <string name="feedback_sent">Enviado. Valeu!</string>
+    <string name="feedback_sent_about">Já está com o desenvolvedor do Sidekick. Se você deixou um e-mail, pode receber uma resposta por lá.</string>
+    <string name="feedback_failed">Não deu para enviar</string>
+    <string name="feedback_failed_offline">A mensagem não chegou. Confira a conexão da TV com a internet e tente de novo daqui a pouco. O que você escreveu fica guardado até você fechar o Sidekick.</string>
+    <plurals name="feedback_failed_wait">
+        <item quantity="one">Muitas mensagens agora. Tente de novo em %1$d minuto. O que você escreveu fica guardado até você fechar o Sidekick.</item>
+        <item quantity="many">Muitas mensagens agora. Tente de novo em %1$d de minutos. O que você escreveu fica guardado até você fechar o Sidekick.</item>
+        <item quantity="other">Muitas mensagens agora. Tente de novo em %1$d minutos. O que você escreveu fica guardado até você fechar o Sidekick.</item>
+    </plurals>
+    <string name="feedback_failed_refused">O Sidekick não pode receber mensagens por aqui no momento. Escaneie com o celular para publicar no GitHub, com o que você escreveu já preenchido. O que se publica lá é público.</string>
+    <string name="feedback_github_bug_body">Escaneie com o celular para abrir um relato de bug no GitHub. A versão do Sidekick e o modelo desta TV já vão preenchidos. Nada é enviado até você confirmar o envio, e o relato é público.\n\nAs lives travam? Experimente antes Testar minha conexão, em Ajustes → App.</string>
+    <string name="feedback_github_crash_body">Escaneie com o celular para abrir um relato de bug no GitHub. A versão do Sidekick, o modelo desta TV e os detalhes da última falha já vão preenchidos. Nada é enviado até você confirmar o envio, e o relato é público.</string>
+    <string name="feedback_github_suggest_body">Escaneie com o celular para publicar sua ideia no GitHub. Nada é enviado até você confirmar o envio, e a publicação é pública.</string>
+    <string name="feedback_after_crash">Um relato ajuda a corrigir o problema. Você pode ver antes o que ele contém, e nada é enviado até você autorizar.</string>
+    <string name="feedback_after_crash_report">Relatar</string>
+    <string name="feedback_page_title">Feedback do Sidekick</string>
+    <string name="feedback_page_tip">As lives travam? No Sidekick da sua TV, Ajustes → App → Testar minha conexão pode dizer por quê.</string>
+    <string name="feedback_page_crash_show">Ver o que contém</string>
+    <string name="feedback_page_empty">Escreva algo primeiro.</string>
+    <string name="feedback_page_refused">Não deu para enviar. Sua TV mostra um código para publicar no GitHub.</string>
+    <string name="feedback_page_busy">Sua TV ainda está enviando a mensagem anterior.</string>
+    <string name="feedback_page_too_many">Muitas tentativas. Espere um minuto.</string>
+    <string name="feedback_page_expired">Esta página expirou. Abra Ajustes → Feedback na TV e escaneie o código novo.</string>
+    <string name="feedback_page_unreachable">Não deu para acessar sua TV. O código ainda está na tela dela, e o celular está no mesmo Wi-Fi?</string>
+</resources>

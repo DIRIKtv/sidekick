@@ -135,7 +135,7 @@
                     android:id="@+id/retryButton"
                     style="@style/Pill"
                     android:drawableStart="@drawable/ic_refresh"
-                    android:text="Retry" />
+                    android:text="@string/try_again" />
 
                 <TextView
                     android:id="@+id/errorSecondary"
@@ -228,7 +228,7 @@
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:layout_marginStart="6dp"
-                            android:contentDescription="Following"
+                            android:contentDescription="@string/following"
                             android:src="@drawable/ic_heart"
                             android:tint="@color/kick_green"
                             android:visibility="gone" />
@@ -355,6 +355,7 @@
                             android:duplicateParentState="true"
                             android:includeFontPadding="false"
                             android:text="·"
+                            tools:ignore="HardcodedText"
                             android:textColor="@color/on_focus_primary"
                             android:textSize="14sp"
                             android:visibility="gone" />
@@ -366,7 +367,7 @@
                             android:visibility="gone" />
                     </LinearLayout>
 
-                    <ImageButton android:id="@+id/btnProfile" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Go to channel" android:src="@drawable/ic_person" />
+                    <ImageButton android:id="@+id/btnProfile" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/go_to_channel" android:src="@drawable/ic_person" />
                     </LinearLayout>
 
                     <!-- Center: transport -->
@@ -378,9 +379,9 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageButton android:id="@+id/btnRewind" style="@style/CtrlButton" android:contentDescription="Rewind" android:src="@drawable/ic_replay" />
-                        <ImageButton android:id="@+id/btnPlay" style="@style/CtrlButton" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:padding="16dp" android:contentDescription="Play/Pause" android:src="@drawable/ic_pause" />
-                        <ImageButton android:id="@+id/btnForward" style="@style/CtrlButton" android:contentDescription="Forward" android:src="@drawable/ic_forward" />
+                        <ImageButton android:id="@+id/btnRewind" style="@style/CtrlButton" android:contentDescription="@string/rewind" android:src="@drawable/ic_replay" />
+                        <ImageButton android:id="@+id/btnPlay" style="@style/CtrlButton" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:padding="16dp" android:contentDescription="@string/play_pause" android:src="@drawable/ic_pause" />
+                        <ImageButton android:id="@+id/btnForward" style="@style/CtrlButton" android:contentDescription="@string/forward" android:src="@drawable/ic_forward" />
                     </LinearLayout>
 
                     <!-- Right: secondary actions -->
@@ -391,14 +392,14 @@
                         android:layout_gravity="end|center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageButton android:id="@+id/btnCaptions" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Captions" android:src="@drawable/ic_cc" android:visibility="gone" />
+                        <ImageButton android:id="@+id/btnCaptions" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/captions" android:src="@drawable/ic_cc" android:visibility="gone" />
                         <TextView
                             android:id="@+id/btnQuality"
                             android:layout_width="wrap_content"
                             android:layout_height="48dp"
                             android:layout_marginStart="10dp"
                             android:background="@drawable/bg_ctrl_pill"
-                            android:contentDescription="Quality"
+                            android:contentDescription="@string/quality"
                             android:drawableStart="@drawable/ic_hd"
                             android:drawablePadding="8dp"
                             android:drawableTint="@color/ctrl_icon"
@@ -410,10 +411,10 @@
                             android:paddingEnd="18dp"
                             android:textColor="@color/ctrl_icon"
                             android:textSize="14sp" />
-                        <ImageButton android:id="@+id/btnChat" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Chat" android:src="@drawable/ic_chat" />
-                        <ImageButton android:id="@+id/btnPhone" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Chat from your phone" android:src="@drawable/ic_phone" />
-                        <ImageButton android:id="@+id/btnFollow" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Follow" android:src="@drawable/ic_heart_outline" />
-                        <ImageButton android:id="@+id/btnSettings" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="Settings" android:src="@drawable/ic_settings" />
+                        <ImageButton android:id="@+id/btnChat" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/chat" android:src="@drawable/ic_chat" />
+                        <ImageButton android:id="@+id/btnPhone" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/phone_chat_title" android:src="@drawable/ic_phone" />
+                        <ImageButton android:id="@+id/btnFollow" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/follow" android:src="@drawable/ic_heart_outline" />
+                        <ImageButton android:id="@+id/btnSettings" style="@style/CtrlButton" android:layout_marginStart="10dp" android:contentDescription="@string/nav_settings" android:src="@drawable/ic_settings" />
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>
@@ -501,12 +502,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.1"
+            android:letterSpacing="@dimen/spacing_player"
             android:paddingStart="14dp"
             android:paddingTop="12dp"
             android:paddingEnd="14dp"
             android:paddingBottom="8dp"
-            android:text="STREAM CHAT"
+            android:text="@string/chat_title"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 

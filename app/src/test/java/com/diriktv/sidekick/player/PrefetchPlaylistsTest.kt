@@ -125,4 +125,23 @@ class PrefetchPlaylistsTest {
         assertEquals(75_000L, KickApi.computeClockSkew(server, server + 75_000L))
         assertEquals(-90_000L, KickApi.computeClockSkew(server, server - 90_000L))
     }
+
+    @Test
+    fun livePlaylistsSaySegmentsAreIndependent() {
+        // Without it ExoPlayer won't change quality while less than a segment is buffered.
+        for (low in listOf(true, false)) {
+            val out = PrefetchPlaylists.rewrite(live, lowLatency = low).lines()
+            assertEquals("#EXTM3U", out[0])
+            assertEquals("#EXT-X-INDEPENDENT-SEGMENTS", out[1])
+            assertEquals(1, out.count { it == "#EXT-X-INDEPENDENT-SEGMENTS" })
+        }
+        // Normal latency changes nothing else.
+        assertEquals(live, PrefetchPlaylists.rewrite(live, lowLatency = false).replace("#EXT-X-INDEPENDENT-SEGMENTS\n", "").trimEnd())
+        val near = live.replace(Regex("#EXT-X-PREFETCH.*\n?"), "#EXT-X-NET-LIVE-VIDEO-LIVE-SEQUENCE:3474\n")
+        assertTrue(PrefetchPlaylists.rewrite(near, lowLatency = false).contains("#EXT-X-INDEPENDENT-SEGMENTS"))
+        // A finished recording, or one from somewhere else, is left alone.
+        for (other in listOf(near + "#EXT-X-ENDLIST", "#EXTM3U\n#EXTINF:2.000,\na.ts\n")) {
+            assertSame(other, PrefetchPlaylists.rewrite(other, lowLatency = false))
+        }
+    }
 }

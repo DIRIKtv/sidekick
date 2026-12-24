@@ -73,9 +73,9 @@ object Drops {
         campaigns.flatMap { c -> c.rewards.filter { it.readyToClaim }.map { c to it } }
 
     /**
-     * Claims [rewardId] in [campaignId]. Returns null on success, or an error message on failure.
+     * Claims [rewardId] in [campaignId]. Returns null on success, or why it failed.
      */
-    suspend fun claim(campaignId: String, rewardId: String): String? {
+    suspend fun claim(campaignId: String, rewardId: String): KickApi.ClaimError? {
         val err = KickApi.claimDrop(campaignId, rewardId)
         if (err != null) return err
         markClaimed(campaignId, rewardId)
@@ -83,13 +83,13 @@ object Drops {
     }
 
     /** Claims every currently ready reward. Returns `(claimedCount, firstError)`. */
-    suspend fun claimAllReady(): Pair<Int, String?> {
+    suspend fun claimAllReady(): Pair<Int, UiText?> {
         val list = readyRewards()
         var claimed = 0
-        var firstError: String? = null
+        var firstError: UiText? = null
         for ((c, r) in list) {
             val err = claim(c.id, r.id)
-            if (err == null) claimed++ else if (firstError == null) firstError = err
+            if (err == null) claimed++ else if (firstError == null) firstError = err.text
         }
         return claimed to firstError
     }
@@ -120,9 +120,7 @@ object Drops {
                         announcedReady += r.id
                     } else {
                         // Don't hammer Kick every 3 minutes if the game account isn't linked yet.
-                        if (!err.contains("internet", true) && !err.contains("Too many", true)) {
-                            skippedAutoClaim += r.id
-                        }
+                        if (!err.passing) skippedAutoClaim += r.id
                         if (announcedReady.add(r.id)) newlyReady += r
                     }
                 } else if (announcedReady.add(r.id)) {

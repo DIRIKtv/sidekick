@@ -46,7 +46,7 @@ internal class ClipUpNext(private val act: PlayerActivity, stage: FrameLayout) {
     }
     private val label = TextView(act).apply {
         textSize = 12f
-        letterSpacing = 0.1f
+        letterSpacing = Fmt.spacing(act, 0.1f)
         font(AppFonts.Weight.BOLD)
         setTextColor(act.getColor(R.color.kick_green))
     }
@@ -69,7 +69,7 @@ internal class ClipUpNext(private val act: PlayerActivity, stage: FrameLayout) {
         textSize = 12f
         font(AppFonts.Weight.MEDIUM)
         setTextColor(act.getColor(R.color.text_secondary))
-        text = "OK  play now     Back  stay here"
+        setText(R.string.clip_next_hint)
     }
 
     private var next: Clip? = null
@@ -78,7 +78,7 @@ internal class ClipUpNext(private val act: PlayerActivity, stage: FrameLayout) {
         override fun run() {
             secondsLeft--
             if (secondsLeft <= 0) return play()
-            label.text = "UP NEXT IN $secondsLeft"
+            label.text = act.getString(R.string.clip_next_in, secondsLeft)
             act.ui.postDelayed(this, 1000)
         }
     }
@@ -104,10 +104,10 @@ internal class ClipUpNext(private val act: PlayerActivity, stage: FrameLayout) {
     fun show(clip: Clip) {
         next = clip
         thumb.loadThumb(clip.thumbnail)
-        title.text = clip.title.ifBlank { "Clip" }
-        meta.text = listOf(clip.channelName, "${Fmt.count(clip.views)} views", Fmt.time(clip.durationMs)).filter { it.isNotEmpty() }.joinToString(" • ")
+        title.text = clip.title.ifBlank { act.getString(R.string.clip) }
+        meta.text = Fmt.join(act, listOf(clip.channelName, Fmt.views(act, clip.views), Fmt.time(clip.durationMs)).filter { it.isNotEmpty() })
         secondsLeft = COUNTDOWN_S
-        label.text = "UP NEXT IN $secondsLeft"
+        label.text = act.getString(R.string.clip_next_in, secondsLeft)
         card.alpha = 0f
         card.translationX = act.dp(24).toFloat()
         card.visibility = View.VISIBLE

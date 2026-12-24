@@ -68,6 +68,51 @@ class KickParseTest {
     }
 
     @Test
+    fun searchPutsTheCategoryMeantFirst() {
+        fun cat(name: String, viewers: Int) = Category(viewers + 1, name, name, viewers, null)
+        val roblox = listOf(cat("Roblox Studio", 21), cat("Roblox", 9_624))
+        assertEquals("Roblox", KickParse.bestFirst(roblox, "roblox ").first().name)
+        val chess = listOf(cat("Chess.com", 900), cat("Chess", 700), cat("Chess Pit", 0))
+        assertEquals(listOf("Chess", "Chess.com", "Chess Pit"), KickParse.bestFirst(chess, "chess").map { it.name })
+        assertEquals("GTA V", KickParse.bestFirst(listOf(cat("GTA VI", 5), cat("GTA V", 9)), "gta").first().name)
+    }
+
+    /** Since December 2026 the list comes without addresses, and the player asks for one. */
+    @Test
+    fun videosWithoutAnAddress() {
+        val list = """[{"channel_id":7,"source":"","session_title":"a","duration":60000,"thumbnail":{"src":"https://k/channel.jpeg"},"video":{"uuid":"u1"}},
+            {"channel_id":7,"source":"","session_title":"b","slug":"no-uuid"}]"""
+        val v = KickParse.videos(list).single()
+        assertEquals("u1", v.uuid)
+        assertEquals("", v.source)
+        assertEquals(7L, KickParse.videosChannelId(list))
+        assertEquals(null, KickParse.videosChannelId("[]"))
+    }
+
+    /** Older broadcasts have a new id in the newer list, and play only by that. */
+    @Test
+    fun recordingsAreMatchedByIdOrStart() {
+        fun video(uuid: String, start: String) = Video(uuid, "", "", null, 0, 0, start, null)
+        val newer = KickParse.recordings("""{"data":[
+            {"id":"same","start_time":"2026-12-20T05:18:29Z","thumbnail":{"src":"https://k/same.jpeg"}},
+            {"id":"new","start_time":"2026-12-09T22:25:00Z","thumbnail":null}]}""")
+        val match = KickParse.matchRecordings(listOf(video("same", "2026-12-20 05:18:29"), video("old", "2026-12-09 22:25:00"),
+            video("gone", "2026-11-01 10:00:00")), newer)
+        assertEquals(mapOf("same" to "same", "old" to "new"), match.mapValues { it.value.id })
+        assertEquals("https://k/same.jpeg", match.getValue("same").thumbnail)
+        assertEquals(emptyList<KickParse.Recording>(), KickParse.recordings("{}"))
+    }
+
+    @Test
+    fun recordingAddress() {
+        fun of(dvr: String, vod: String) = KickParse.recording("""{"playback_url":{"dvr":"$dvr","live":"https://k/live","vod":"$vod"}}""")
+        assertEquals("https://k/dvr", of("https://k/dvr", "https://k/vod"))
+        assertEquals("https://k/vod", of("", "https://k/vod"))
+        assertEquals(null, of("", ""))
+        assertEquals(null, KickParse.recording("{}"))
+    }
+
+    @Test
     fun clips() {
         val page = KickParse.clips(fixture("clips.json"), null)
         assertEquals(3, page.items.size)

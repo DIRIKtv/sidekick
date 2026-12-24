@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish, neutral for Latin America and Spain. Notes for translators are in values/strings.xml. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- ======== On all of the pages ======== -->
+
+    <string name="phone_link_expired">Este enlace expiró. Vuelve a escanear el código QR de tu TV.</string>
+    <string name="phone_page_connecting">Conectando con tu TV…</string>
+    <string name="phone_page_unreachable">No se pudo conectar con tu TV. ¿Está tu teléfono en la misma red Wi-Fi?</string>
+    <string name="phone_page_offline">No hay conexión con tu TV. ¿Está tu teléfono en la misma red Wi-Fi?</string>
+
+    <!-- ======== Signing in ======== -->
+
+    <string name="pairing_page_title">Sidekick: iniciar sesión</string>
+    <string name="pairing_page_heading">Inicia sesión en tu TV</string>
+    <string name="pairing_page_intro">Escribe aquí tus datos de acceso de Kick y tu TV iniciará sesión.</string>
+    <string name="pairing_page_code_heading">Revisa tu correo</string>
+    <string name="pairing_page_code_intro">Kick te envió un código de verificación. Escríbelo aquí.</string>
+    <string name="pairing_page_user">Correo o usuario</string>
+    <string name="pairing_page_password">Contraseña</string>
+    <string name="pairing_page_code">Código</string>
+    <string name="pairing_page_show_password">Mostrar contraseña</string>
+    <string name="pairing_page_hide_password">Ocultar contraseña</string>
+    <string name="pairing_page_submit">Iniciar sesión en la TV</string>
+    <string name="pairing_page_verify">Verificar</string>
+    <string name="pairing_page_signed_in">Sesión iniciada</string>
+    <string name="pairing_page_signed_in_heading">Ya iniciaste sesión</string>
+    <string name="pairing_page_note">Tus datos de acceso van directamente de esta página a tu TV por la red de tu casa, y de la TV a kick.com. Sidekick es una app no oficial, sin relación con Kick.</string>
+    <string name="pairing_page_sending">Enviando a tu TV…</string>
+    <string name="pairing_page_sending_code">Enviando el código…</string>
+    <string name="pairing_page_working">Espera mientras tu TV se comunica con Kick.</string>
+    <string name="pairing_page_went_wrong">Algo salió mal. Vuelve a intentarlo.</string>
+    <string name="pairing_page_loading">Preparando kick.com en tu TV…</string>
+    <string name="pairing_page_connected">Conectado a tu TV</string>
+    <string name="pairing_page_offline">No hay conexión con tu TV. Asegúrate de que tu teléfono esté en la misma red Wi-Fi.</string>
+
+    <!-- ======== Chat from your phone ======== -->
+
+    <string name="phone_chat_page_title">Chat de Sidekick</string>
+    <string name="phone_chat_page_hint">Envía un mensaje</string>
+    <string name="phone_chat_page_send">Enviar</string>
+    <string name="phone_chat_page_tab_channel">Canal</string>
+    <string name="phone_chat_page_subscriber_emote"><xliff:g id="emote" example="KEKW">%1$s</xliff:g> (suscriptores)</string>
+    <string name="phone_chat_page_replying">Respondiendo a @<xliff:g id="user" example="ann">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="phone_chat_page_points"><xliff:g id="points" example="1,000">%1$s</xliff:g> pts</string>
+    <string name="phone_chat_page_state_resolved">DECIDIDA</string>
+    <string name="phone_chat_page_state_ended">TERMINADA</string>
+    <string name="phone_chat_page_tap_to_vote">toca para votar</string>
+    <string name="phone_chat_page_vote_sent">Voto enviado.</string>
+    <string name="phone_chat_page_unreachable">No se pudo conectar con tu TV.</string>
+    <string name="phone_chat_page_chatting">Chateando en tu TV</string>
+    <string name="phone_chat_page_nothing_playing">No se reproduce nada en tu TV</string>
+    <string name="phone_chat_page_sign_in">Inicia sesión en Kick en tu TV para chatear (Ajustes → Cuenta). Aun así, puedes leer el chat.</string>
+    <string name="phone_chat_page_start_stream">Pon un stream en vivo en tu TV. Esta página sigue lo que se reproduzca.</string>
+    <string name="phone_chat_too_fast">Estás enviando mensajes demasiado rápido. Espera un momento.</string>
+    <string name="phone_chat_empty">Primero escribe un mensaje.</string>
+    <string name="phone_chat_reply_deleted">Ese mensaje se eliminó, así que no puedes responderlo.</string>
+    <string name="phone_chat_nothing_playing">No se reproduce nada en tu TV ahora mismo.</string>
+    <string name="phone_chat_sign_in_first">Primero inicia sesión en Kick en tu TV (Ajustes → Cuenta).</string>
+    <string name="phone_chat_vote_closed">La votación ya cerró.</string>
+    <string name="phone_chat_vote_pick">Elige una respuesta.</string>
+    <string name="phone_chat_vote_points">Elige cuántos puntos.</string>
+    <string name="send_not_accepted">Kick no aceptó el mensaje. Puede que el chat sea solo para seguidores o suscriptores.</string>
+    <string name="send_too_fast">Estás enviando mensajes demasiado rápido.</string>
+    <string name="send_failed">Kick no pudo enviar ese mensaje. Vuelve a intentarlo en un momento.</string>
+    <string name="vote_sign_in_expired">Tu sesión de Kick expiró. Vuelve a iniciar sesión en Ajustes → Cuenta.</string>
+    <string name="vote_not_taken">Kick no aceptó el voto. Puede que la votación haya cerrado o que ya hayas votado.</string>
+    <string name="vote_failed">Kick no pudo registrar el voto ahora mismo.</string>
+    <string name="phone_chat_why_slow">Ahora mismo está activado el modo lento (un mensaje cada %1$d s).</string>
+    <string name="phone_chat_why_followers">Ahora mismo solo pueden chatear los seguidores.</string>
+    <plurals name="phone_chat_why_followers_for">
+        <item quantity="one">Ahora mismo solo pueden chatear quienes siguen el canal desde hace al menos %1$d minuto.</item>
+        <item quantity="many">Ahora mismo solo pueden chatear quienes siguen el canal desde hace al menos %1$d de minutos.</item>
+        <item quantity="other">Ahora mismo solo pueden chatear quienes siguen el canal desde hace al menos %1$d minutos.</item>
+    </plurals>
+    <string name="phone_chat_why_subscribers">Ahora mismo solo pueden chatear los suscriptores.</string>
+    <string name="phone_chat_why_emotes">Ahora mismo el chat es solo de emotes.</string>
+
+    <!-- ======== Back up and restore ======== -->
+
+    <string name="backup_link_expired">Este enlace expiró. Vuelve a abrir Copia y restauración en tu TV.</string>
+    <string name="backup_too_many_requests">Demasiadas solicitudes. Espera un momento.</string>
+    <string name="backup_not_a_backup">Ese archivo no es una copia de seguridad de Sidekick.</string>
+    <string name="backup_page_title">Copia de seguridad de Sidekick</string>
+    <string name="backup_page_heading">Copia y restauración</string>
+    <string name="backup_page_intro">Tus ajustes de Sidekick, favoritos, historial de reproducción y el punto donde dejaste los streams pasados. Tu sesión de Kick no se incluye.</string>
+    <string name="backup_page_save">Guardar una copia</string>
+    <string name="backup_page_save_about">Guarda un archivo en este teléfono.</string>
+    <string name="backup_page_download">Descargar copia</string>
+    <string name="backup_page_restore">Restaurar</string>
+    <string name="backup_page_restore_about">Elige un archivo de copia de seguridad. Tu TV pregunta antes de reemplazar nada.</string>
+    <string name="backup_page_choose">Elegir archivo de copia</string>
+    <string name="backup_page_too_big">Ese archivo es demasiado grande para ser una copia de seguridad de Sidekick.</string>
+    <string name="backup_page_sent">Enviado. Confirma en tu TV para restaurarla.</string>
+</resources>

@@ -94,9 +94,9 @@ internal class LiveRail(private val act: PlayerActivity, private val stage: Fram
         act.controls.hide()
         // Chat steps aside (beside the video, the picture takes its room) while the rail is up.
         act.chat.covered = true
-        heading.text = "Live now from Following"
+        heading.setText(R.string.rail_title)
         if (adapter.streams.isEmpty()) {
-            note.text = "Finding live channels…"
+            note.setText(R.string.finding_live)
             note.setVisible(true)
         }
         panel.minimumHeight = stage.height / 3
@@ -146,13 +146,13 @@ internal class LiveRail(private val act: PlayerActivity, private val stage: Fram
             adapter.submit(others)
             note.setVisible(others.isEmpty())
             note.text = when {
-                live == null -> "Couldn't check who's live. Try again in a moment."
+                live == null -> act.getString(R.string.rail_error)
                 others.isNotEmpty() -> ""
                 !Follows.signedIn && live.isEmpty() && com.diriktv.sidekick.data.Prefs(act).favorites.isEmpty() ->
-                    "Follow channels (or sign in to Kick) to see who's live here."
-                else -> "Nobody else you follow is live right now."
+                    act.getString(R.string.rail_no_follows)
+                else -> act.getString(R.string.rail_none)
             }
-            heading.text = if (others.isEmpty()) "Live now from Following" else "Live now from Following  •  ${others.size}"
+            heading.text = Fmt.join(act, listOfNotNull(act.getString(R.string.rail_title), if (others.isEmpty()) null else Fmt.number(others.size.toLong())), "  •  ")
             if (others.isNotEmpty()) list.post { (list.findViewHolderForAdapterPosition(0)?.itemView ?: list.getChildAt(0))?.requestFocus() }
         }
     }
@@ -187,9 +187,9 @@ internal class LiveRail(private val act: PlayerActivity, private val stage: Fram
             holder.thumb.loadThumb(Img.thumb(s.thumbnail), live = true)
             holder.avatar.loadAvatar(s.avatar, s.username)
             holder.channel.text = s.username
-            holder.title.text = listOfNotNull(s.category, s.title.takeIf { it.isNotBlank() }).joinToString("  •  ")
-            holder.viewers.text = "● ${Fmt.count(s.viewers)}"
-            holder.itemView.contentDescription = "${s.username}, ${s.title}, ${Fmt.viewers(s.viewers)}"
+            holder.title.text = Fmt.join(act, listOfNotNull(s.category, s.title.takeIf { it.isNotBlank() }), "  •  ")
+            holder.viewers.text = listOf("●", Fmt.count(act, s.viewers)).joinToString(" ")
+            holder.itemView.contentDescription = "${s.username}, ${s.title}, ${Fmt.viewers(act, s.viewers)}"
         }
 
         inner class VH(v: View) : RecyclerView.ViewHolder(v) {

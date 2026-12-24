@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Feedback, in Arabic. Notes on each text: values/strings_feedback.xml. -->
+
+    <string name="feedback_section">الملاحظات</string>
+
+    <!-- Rows in Settings → Feedback; also the titles of the screens they open. -->
+    <string name="feedback_bug">الإبلاغ عن خلل</string>
+    <string name="feedback_bug_summary">هل هناك ما لا يعمل؟ يمكنك إخبار مطوّر Sidekick من هاتفك أو من هنا</string>
+    <string name="feedback_bug_summary_github">يفتح على هاتفك بلاغًا عن خلل في GitHub، مع تعبئة تفاصيل هذا التلفزيون</string>
+    <string name="feedback_suggest">اقتراح ميزة</string>
+    <string name="feedback_suggest_summary">ميزة جديدة في Sidekick، أو تحسين لما يفعله الآن</string>
+    <string name="feedback_reports">إرسال تقارير المشكلات</string>
+    <string name="feedback_reports_summary">عند تعطّل Sidekick أو تعذّر تشغيل بث، تُرسل التفاصيل التقنية إلى مطوّره عبر Sentry. لا تتضمن أبدًا حسابك ولا القنوات المُشاهَدة ولا عمليات بحثك ولا الدردشة.</string>
+
+    <!-- What is sent along with the message. %1$s: app version, like 1.12.0. %2$s: the TV's maker and model. %3$s: Android version, like 12. -->
+    <string name="feedback_included">يُرسل معها: إصدار Sidekick %1$s، وطراز التلفزيون %2$s، وإصدار Android %3$s.</string>
+    <string name="feedback_never">لا يتضمن ذلك أبدًا حسابك على Kick ولا ما تتم مشاهدته.</string>
+
+    <!-- The menu that opens first. -->
+    <string name="feedback_on_phone">الكتابة على هاتفك</string>
+    <string name="feedback_on_phone_sub">مسح رمز ثم الكتابة هناك</string>
+    <string name="feedback_on_tv">الكتابة على هذا التلفزيون</string>
+    <string name="feedback_on_tv_sub">بلوحة مفاتيح التلفزيون</string>
+    <string name="feedback_crash_include">إرفاق العطل الأخير</string>
+    <string name="feedback_crash_include_sub">نوع الخطأ وموضعه في شيفرة Sidekick. يمكنك قراءته قبل الإرسال.</string>
+    <string name="feedback_crash_on">نعم</string>
+    <string name="feedback_crash_off">لا</string>
+    <string name="feedback_test_connection">اختبار اتصالي أولًا</string>
+    <string name="feedback_test_connection_sub">إن كانت البثوث تتقطّع أو لا تُحمَّل، فقد يوضّح لك هذا السبب</string>
+    <string name="feedback_on_github">استخدام GitHub بدلًا من ذلك</string>
+    <string name="feedback_on_github_sub">لمن لديه حساب GitHub. المنشورات هناك علنية.</string>
+
+    <!-- The QR code for writing on a phone. -->
+    <string name="feedback_phone_body">يمكنك مسح الرمز بكاميرا هاتفك والكتابة هناك. يجب أن يكون هاتفك على شبكة Wi-Fi نفسها، وأن تبقى هذه الشاشة مفتوحة حتى يتم الإرسال.</string>
+    <string name="feedback_no_network">تتطلب صفحة الهاتف أن يكون التلفزيون متصلًا بشبكة Wi-Fi أو Ethernet. يمكنك الكتابة هنا بدلًا من ذلك.</string>
+
+    <!-- Writing on the TV, or on the phone page. -->
+    <string name="feedback_bug_hint">ماذا حدث، وماذا كان يجري حينها؟</string>
+    <string name="feedback_suggest_hint">ما الميزة المطلوبة، وكيف ستفيدك؟</string>
+    <string name="feedback_email">البريد الإلكتروني، فقط إن رغبت في رد</string>
+    <string name="feedback_bad_email">يبدو أن عنوان البريد الإلكتروني غير صحيح. يُرجى تصحيحه أو تركه فارغًا.</string>
+    <string name="feedback_write_first">يُرجى كتابة شيء أولًا</string>
+    <string name="feedback_send">إرسال</string>
+    <string name="feedback_close">إغلاق</string>
+    <string name="feedback_try_again">إعادة المحاولة</string>
+    <string name="feedback_edit">تعديل</string>
+
+    <!-- While sending, and how it went. -->
+    <string name="feedback_sending">جارٍ الإرسال…</string>
+    <string name="feedback_sent">تم الإرسال. شكرًا لك!</string>
+    <string name="feedback_sent_about">وصلت الرسالة إلى مطوّر Sidekick. إن تركت عنوان بريد إلكتروني، فقد يصلك رد عليه.</string>
+    <string name="feedback_failed">تعذّر الإرسال</string>
+    <string name="feedback_failed_offline">لم تصل الرسالة. يُرجى التحقق من اتصال التلفزيون بالإنترنت وإعادة المحاولة بعد لحظات. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</string>
+    <plurals name="feedback_failed_wait">
+        <item quantity="zero">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد لحظات. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+        <item quantity="one">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد دقيقة واحدة. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+        <item quantity="two">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد دقيقتين. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+        <item quantity="few">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد %1$d دقائق. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+        <item quantity="many">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد %1$d دقيقة. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+        <item quantity="other">هناك رسائل كثيرة الآن. يمكنك إعادة المحاولة بعد %1$d دقيقة. يبقى ما كتبته محفوظًا حتى إغلاق Sidekick.</item>
+    </plurals>
+    <string name="feedback_failed_refused">لا يستطيع Sidekick استقبال الرسائل هنا حاليًا. يمكنك مسح الرمز بهاتفك لنشرها على GitHub بدلًا من ذلك، مع تعبئة ما كتبته. المنشورات هناك علنية.</string>
+
+    <!-- The QR code for GitHub. -->
+    <string name="feedback_github_bug_body">يمكنك مسح الرمز بهاتفك لفتح بلاغ عن خلل على GitHub. إصدار Sidekick وطراز هذا التلفزيون معبّآن مسبقًا. لا يُرسل شيء حتى تقديم البلاغ، وهو علني.\n\nهل تتقطّع البثوث؟ يمكنك أولًا تجربة «اختبار اتصالي» من الإعدادات ← التطبيق.</string>
+    <string name="feedback_github_crash_body">يمكنك مسح الرمز بهاتفك لفتح بلاغ عن خلل على GitHub. إصدار Sidekick وطراز هذا التلفزيون وتفاصيل العطل الأخير معبّأة مسبقًا. لا يُرسل شيء حتى تقديم البلاغ، وهو علني.</string>
+    <string name="feedback_github_suggest_body">يمكنك مسح الرمز بهاتفك لنشر فكرتك على GitHub. لا يُرسل شيء حتى تقديمها، وهي علنية.</string>
+
+    <!-- The sheet that opens after a crash. -->
+    <string name="feedback_after_crash">يساعد البلاغ على إصلاح العطل. يمكنك الاطلاع على محتواه أولًا، ولا يُرسل شيء حتى موافقتك.</string>
+    <string name="feedback_after_crash_report">الإبلاغ عنه</string>
+
+    <!-- The page on the phone. -->
+    <string name="feedback_page_title">ملاحظات Sidekick</string>
+    <string name="feedback_page_tip">هل تتقطّع البثوث؟ في Sidekick على تلفزيونك، قد يوضّح لك السبب: الإعدادات ← التطبيق ← اختبار اتصالي.</string>
+    <string name="feedback_page_crash_show">عرض محتواه</string>
+    <string name="feedback_page_empty">يُرجى كتابة شيء أولًا.</string>
+    <string name="feedback_page_refused">تعذّر الإرسال. يعرض تلفزيونك رمزًا لنشرها على GitHub بدلًا من ذلك.</string>
+    <string name="feedback_page_busy">ما زال تلفزيونك يرسل الرسالة السابقة.</string>
+    <string name="feedback_page_too_many">محاولات كثيرة. يُرجى الانتظار دقيقة.</string>
+    <string name="feedback_page_expired">انتهت صلاحية هذه الصفحة. يُرجى فتح الإعدادات ← الملاحظات على تلفزيونك ومسح الرمز الجديد.</string>
+    <string name="feedback_page_unreachable">تعذّر الوصول إلى تلفزيونك. هل ما زال الرمز على شاشته، وهاتفك على شبكة Wi-Fi نفسها؟</string>
+</resources>

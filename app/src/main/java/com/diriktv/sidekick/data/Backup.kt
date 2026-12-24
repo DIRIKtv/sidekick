@@ -3,6 +3,7 @@ package com.diriktv.sidekick.data
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.diriktv.sidekick.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.Socket
@@ -24,19 +25,20 @@ object Backup {
 
     /**
      * Never in a backup: the sign-in (it can't move between devices and would be a secret in a
-     * file), this TV's own state (phone keys, home-screen row, update checks) and per-account lists.
+     * file), this TV's own state (phone keys, home-screen row, update checks), per-account lists and
+     * problem reports (saying yes on one TV isn't saying yes on another).
      */
     private val EXCLUDED_PREFIXES = listOf(
         "session_token", "session_expired", "account_", "pending_follows", "phone_chat_key", "tv_channel_id",
-        "update_", "whats_new_seen", "pairing", "crash",
+        "update_", "whats_new_seen", "pairing", "crash", "problem_reports",
     )
 
-    private fun included(key: String) = EXCLUDED_PREFIXES.none { key.startsWith(it) }
+    internal fun included(key: String) = EXCLUDED_PREFIXES.none { key.startsWith(it) }
 
     private var app: Context? = null
     private val server = LocalHttp.Server("backup") { handle(it) }
     @Volatile private var key = ""
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private val hits = LocalHttp.RateLimit(max = 30)
 
     /** Called on the main thread when a phone sends a backup to restore: the TV asks before applying it. */
@@ -78,11 +80,11 @@ object Backup {
             .put("prefs", values)
     }
 
-    /** How many favourites and history entries [backup] holds, for the TV's question. */
-    fun describe(backup: JSONObject): String {
-        val p = backup.optJSONObject("prefs") ?: return "an empty backup"
+    /** How many favourites, history entries and settings in all [backup] holds, for the TV's question. */
+    fun counts(backup: JSONObject): Triple<Int, Int, Int> {
+        val p = backup.optJSONObject("prefs") ?: JSONObject()
         fun count(key: String) = runCatching { JSONArray(p.optJSONObject(key)?.optString("v") ?: "[]").length() }.getOrDefault(0)
-        return "${count("favorites")} favourites, ${count("history")} watched and ${p.length()} settings in all"
+        return Triple(count("favorites"), count("history"), p.length())
     }
 
     /** True if [backup] is a Sidekick backup this version can read. */
@@ -116,14 +118,15 @@ object Backup {
         Prefs.forgetCached()
         Follows.invalidate()
         com.diriktv.sidekick.ui.Motion.reduced = Prefs(context).reduceMotion
+        AppDns.switchTo(Prefs(context).dnsServer)
     }
 
     private fun handle(s: Socket) {
         val req = LocalHttp.read(s, maxBody = MAX_BYTES) ?: return
-        if (!LocalHttp.keyMatches(req.query["k"], key)) return LocalHttp.respond(s, 403, "text/plain", "This link has expired. Open Back up & restore on your TV again.")
-        if (!hits.allow()) return LocalHttp.respond(s, 429, "text/plain", "Too many requests. Wait a moment.")
+        if (!LocalHttp.keyMatches(req.query["k"], key)) return LocalHttp.respondText(s, 403, app, R.string.backup_link_expired)
+        if (!hits.allow()) return LocalHttp.respondText(s, 429, app, R.string.backup_too_many_requests)
         when {
-            req.method == "GET" && req.path == "/" -> LocalHttp.respond(s, 200, "text/html; charset=utf-8", PAGE)
+            req.method == "GET" && req.path == "/" -> app?.let { LocalHttp.respond(s, 200, "text/html; charset=utf-8", PAGE.render(it)) }
             req.method == "GET" && req.path == "/backup.json" -> {
                 val ctx = app ?: return LocalHttp.respond(s, 404, "text/plain", "Not found")
                 LocalHttp.respondBytes(s, 200, "application/json", export(ctx).toString(1).toByteArray(Charsets.UTF_8),
@@ -134,17 +137,17 @@ object Backup {
                 val ok = backup != null && valid(backup)
                 if (ok) main.post { onRestoreOffered?.invoke(backup!!) }
                 LocalHttp.respond(s, 200, "application/json", JSONObject().put("ok", ok)
-                    .put("error", if (ok) null else "That isn't a Sidekick backup file.").toString())
+                    .put("error", if (ok) null else app?.getString(R.string.backup_not_a_backup)).toString())
             }
             else -> LocalHttp.respond(s, 404, "text/plain", "Not found")
         }
     }
 
-    private val PAGE = """
-<!doctype html><html><head><meta charset="utf-8">
+    internal val PAGE = PhonePage("""
+<!doctype html><html lang="{{LANG}}" dir="{{DIR}}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Sidekick backup</title>
+<title>{{title}}</title>
 <style>
 :root{--g:#53FC18;--bg:#0B0E0F;--s:#16191C;--t:#EFEFF1;--t2:#A9ADB4}
 body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px 20px}
@@ -154,21 +157,35 @@ h2{font-size:17px;margin:0 0 4px}
 a.b,label.b{display:block;text-align:center;height:48px;line-height:48px;border-radius:24px;background:var(--g);color:#000;font-weight:800;text-decoration:none;margin-top:12px;cursor:pointer}
 input{display:none}#msg{margin-top:12px;color:var(--t2)}#msg.err{color:#ff8a8a}
 </style></head><body>
-<h1>Back up &amp; restore</h1>
-<p>Your Sidekick settings, favourites, watch history and where you stopped in past broadcasts. Your Kick sign-in isn't included.</p>
-<div class="card"><h2>Save a backup</h2><div style="color:var(--t2)">Keeps a file on this phone.</div>
-<a class="b" id="dl" href="#">Download backup</a></div>
-<div class="card"><h2>Restore</h2><div style="color:var(--t2)">Pick a backup file. Your TV asks before replacing anything.</div>
-<label class="b" for="f">Choose a backup file</label><input type="file" id="f" accept=".json,application/json"><div id="msg"></div></div>
+<h1>{{heading}}</h1>
+<p>{{intro}}</p>
+<div class="card"><h2>{{save}}</h2><div style="color:var(--t2)">{{save_about}}</div>
+<a class="b" id="dl" href="#">{{download}}</a></div>
+<div class="card"><h2>{{restore}}</h2><div style="color:var(--t2)">{{restore_about}}</div>
+<label class="b" for="f">{{choose}}</label><input type="file" id="f" accept=".json,application/json"><div id="msg"></div></div>
 <script>
+var T={{STRINGS}};
 var k=new URLSearchParams(location.search).get('k');
 document.getElementById('dl').href='/backup.json?k='+k;
 function msg(t,err){var m=document.getElementById('msg');m.textContent=t;m.className=err?'err':''}
 document.getElementById('f').onchange=function(e){var file=e.target.files[0];if(!file)return;
- if(file.size>500000)return msg('That file is too big to be a Sidekick backup.',true);
+ if(file.size>500000)return msg(T.too_big,true);
  file.text().then(function(text){return fetch('/restore?k='+k,{method:'POST',body:text})}).then(function(r){return r.json()})
-  .then(function(r){msg(r.ok?'Sent. Confirm on your TV to restore it.':r.error,!r.ok)})
-  .catch(function(){msg("Couldn't reach your TV. Is your phone on the same Wi-Fi?",true)})};
+  .then(function(r){msg(r.ok?T.sent:r.error,!r.ok)})
+  .catch(function(){msg(T.unreachable,true)})};
 </script></body></html>
-"""
+""", mapOf(
+        "title" to R.string.backup_page_title,
+        "heading" to R.string.backup_page_heading,
+        "intro" to R.string.backup_page_intro,
+        "save" to R.string.backup_page_save,
+        "save_about" to R.string.backup_page_save_about,
+        "download" to R.string.backup_page_download,
+        "restore" to R.string.backup_page_restore,
+        "restore_about" to R.string.backup_page_restore_about,
+        "choose" to R.string.backup_page_choose,
+        "too_big" to R.string.backup_page_too_big,
+        "sent" to R.string.backup_page_sent,
+        "unreachable" to R.string.phone_page_unreachable,
+    ))
 }

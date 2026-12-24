@@ -1,6 +1,7 @@
 package com.diriktv.sidekick.data
 
 import android.content.Context
+import com.diriktv.sidekick.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -199,7 +200,7 @@ object Follows {
      * The result of a follow button press: the new state on this TV, and why the Kick account
      * didn't follow along (null when it did, or when not signed in).
      */
-    data class ToggleResult(val following: Boolean, val accountProblem: String? = null)
+    data class ToggleResult(val following: Boolean, val accountProblem: UiText? = null)
 
     /** Toggles follow state locally and, when signed in, on the Kick account. */
     suspend fun toggle(context: Context, slug: String, username: String, avatar: String?): ToggleResult {
@@ -224,11 +225,10 @@ object Follows {
         if (!now) cached = cached.filterNot { it.slug.equals(slug, true) }
         if (error is KickException && error.kind == KickException.Kind.SIGNED_OUT) {
             // Kept on the TV; an expired sign-in won't take a retry, so don't queue one.
-            return ToggleResult(now, "Saved on this TV, but your Kick sign-in has expired. Sign in again to update your account.")
+            return ToggleResult(now, uiText(R.string.follow_saved_signed_out))
         }
         prefs.pendingFollows = prefs.pendingFollows + (key to now)
-        val what = if (now) "follow" else "unfollow"
-        return ToggleResult(now, "Saved on this TV. Kick didn't take the $what yet, so Sidekick will try again later.")
+        return ToggleResult(now, uiText(if (now) R.string.follow_saved_for_later else R.string.unfollow_saved_for_later))
     }
 
     /** Sends follows Kick didn't accept earlier; ones it accepts (or that no longer apply) are dropped. */

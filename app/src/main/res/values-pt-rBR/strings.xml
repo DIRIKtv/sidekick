@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Brazilian Portuguese. Menus, pages and messages. Notes for translators are in values/strings.xml. -->
+
+    <!-- ======== About this translation ======== -->
+
+    <string name="translation_language">pt-BR</string>
+
+    <!-- ======== Shared by several screens ======== -->
+
+    <string name="on">Ativado</string>
+    <string name="off">Desativado</string>
+    <string name="recommended">Recomendado</string>
+    <string name="size_small">Pequeno</string>
+    <string name="size_medium">Médio</string>
+    <string name="size_large">Grande</string>
+    <string name="size_extra_large">Extragrande</string>
+    <string name="cancel">Cancelar</string>
+    <string name="close">Fechar</string>
+    <string name="try_again">Tentar de novo</string>
+    <string name="trying_again">Tentando de novo…</string>
+    <string name="sign_in">Entrar</string>
+    <string name="live_badge">AO VIVO</string>
+    <string name="live_dot">● AO VIVO</string>
+    <string name="live">Ao vivo</string>
+    <string name="live_now">Ao vivo agora</string>
+    <string name="offline">Offline</string>
+    <string name="clip">Clipe</string>
+    <string name="following">Seguindo</string>
+
+    <!-- ======== Numbers, sizes and times ======== -->
+
+    <string name="count_thousands"><xliff:g id="number" example="12.3">%1$s</xliff:g> mil</string>
+    <string name="count_millions"><xliff:g id="number" example="1.2">%1$s</xliff:g> mi</string>
+    <plurals name="viewers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> assistindo</item>
+        <item quantity="many"><xliff:g id="count" example="12.3K">%1$s</xliff:g> assistindo</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> assistindo</item>
+    </plurals>
+    <plurals name="followers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> seguidor</item>
+        <item quantity="many"><xliff:g id="count" example="12.3K">%1$s</xliff:g> de seguidores</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> seguidores</item>
+    </plurals>
+    <plurals name="views">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> visualização</item>
+        <item quantity="many"><xliff:g id="count" example="12.3K">%1$s</xliff:g> de visualizações</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> visualizações</item>
+    </plurals>
+    <string name="size_gb"><xliff:g id="size" example="1.2">%1$s</xliff:g> GB</string>
+    <string name="size_mb"><xliff:g id="size" example="12">%1$s</xliff:g> MB</string>
+    <string name="size_kb"><xliff:g id="size" example="640">%1$s</xliff:g> KB</string>
+    <plurals name="size_bytes">
+        <item quantity="one">%1$d byte</item>
+        <item quantity="many">%1$d de bytes</item>
+        <item quantity="other">%1$d bytes</item>
+    </plurals>
+    <string name="unit_mbps">%1$.1f Mbps</string>
+    <string name="unit_mbps_whole">%1$.0f Mbps</string>
+    <string name="unit_seconds_decimal">%1$.1f s</string>
+    <string name="unit_dp">%1$ddp</string>
+    <string name="duration_minutes">%1$dmin</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$dmin</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="duration_minutes_seconds">%1$dmin %2$ds</string>
+    <string name="ago_now">agora há pouco</string>
+    <string name="ago_minutes">há %1$dmin</string>
+    <string name="ago_hours">há %1$dh</string>
+    <string name="ago_days">há %1$dd</string>
+    <plurals name="ago_months">
+        <item quantity="one">há %1$d mês</item>
+        <item quantity="many">há %1$d de meses</item>
+        <item quantity="other">há %1$d meses</item>
+    </plurals>
+
+    <!-- ======== Side menus and questions ======== -->
+
+    <string name="confirm_eyebrow">Tem certeza?</string>
+    <string name="sheet_back">"◀  Voltar"</string>
+    <string name="sheet_close">VOLTAR para fechar</string>
+    <string name="recording">● Gravando</string>
+
+    <!-- ======== Side menu ======== -->
+
+    <string name="nav_home">Início</string>
+    <string name="nav_browse">Explorar</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_drops">Drops</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_sign_in_again">Refazer login</string>
+    <string name="nav_badge_many">99+</string>
+    <plurals name="nav_drops_ready">
+        <item quantity="one">Drops, %1$d pronto para resgatar</item>
+        <item quantity="many">Drops, %1$d prontos para resgatar</item>
+        <item quantity="other">Drops, %1$d prontos para resgatar</item>
+    </plurals>
+    <plurals name="nav_following_live">
+        <item quantity="one">Seguindo, %1$d ao vivo</item>
+        <item quantity="many">Seguindo, %1$d ao vivo</item>
+        <item quantity="other">Seguindo, %1$d ao vivo</item>
+    </plurals>
+    <string name="nav_account_expired">Seu login da Kick expirou. Entre de novo</string>
+    <string name="signed_in_as">Você entrou como <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <string name="sign_in_to_kick">Entrar na Kick</string>
+    <string name="press_back_again">Aperte Voltar de novo para sair</string>
+
+    <!-- ======== Shown when the app opens ======== -->
+
+    <string name="whats_new">Novidades</string>
+    <string name="crash_title">O Sidekick fechou inesperadamente</string>
+    <string name="crash_eyebrow">Da última vez</string>
+    <string name="crash_send_automatically">Enviar os próximos relatórios automaticamente</string>
+    <string name="crash_send_automatically_about">A partir de agora, os detalhes técnicos de fechamentos inesperados e de lives que não rodam vão para o desenvolvedor do Sidekick pelo Sentry. Sua conta, os canais que você assiste, suas buscas e o chat nunca são incluídos. Você pode desativar isso em Ajustes → Feedback.</string>
+    <string name="crash_automatic_on">Os relatórios de problemas estão ativados. Você ainda pode relatar esta falha aqui.</string>
+    <string name="crash_dont_report">Não relatar</string>
+
+    <!-- ======== Home ======== -->
+
+    <string name="home_top_live">Top lives</string>
+    <string name="home_top_live_in">Top lives • <xliff:g id="language" example="Spanish">%1$s</xliff:g></string>
+    <string name="home_top_clips">Top clipes de hoje</string>
+    <string name="channel_top_clips">Top clipes</string>
+    <string name="home_continue_watching">Continuar assistindo</string>
+    <string name="home_recently_watched">Vistos recentemente</string>
+    <string name="home_watched">Visto <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="home_featured">Em destaque</string>
+    <string name="home_watch">Assistir</string>
+    <string name="home_channel_hint">"☰  Canal"</string>
+    <string name="home_error_refresh">Não deu para atualizar o Início. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g></string>
+    <string name="home_error_load">Não deu para acessar a Kick</string>
+    <string name="home_error_retry">Aperte ☰ para tentar de novo. O Início também recarrega sozinho quando a conexão volta.</string>
+    <string name="language_all">Todos os idiomas</string>
+    <string name="language_en">Inglês</string>
+    <string name="language_es">Espanhol</string>
+    <string name="language_pt">Português</string>
+    <string name="language_de">Alemão</string>
+    <string name="language_fr">Francês</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_ar">Árabe</string>
+    <string name="language_tr">Turco</string>
+    <string name="language_ru">Russo</string>
+    <string name="language_pl">Polonês</string>
+    <string name="language_nl">Holandês</string>
+    <string name="language_ja">Japonês</string>
+    <string name="language_ko">Coreano</string>
+
+    <!-- ======== Following ======== -->
+
+    <string name="following_sort">Ordem: <xliff:g id="order" example="Most viewers">%1$s</xliff:g></string>
+    <string name="following_sort_title">Ordenar Seguindo</string>
+    <string name="sort_viewers">Mais assistidos</string>
+    <string name="sort_recent">Lives mais recentes</string>
+    <string name="sort_name">A–Z</string>
+    <string name="following_last_live">Live <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="following_no_broadcasts">Nenhuma live anterior</string>
+    <string name="following_expired">Login da Kick expirado • entre de novo em Ajustes → Conta para ver todos os canais que você segue</string>
+    <string name="following_empty_expired">Seu login da Kick expirou, por isso não dá para carregar os canais que sua conta segue.\nEntre de novo em Ajustes → Conta.</string>
+    <string name="following_empty">Você ainda não segue ninguém.\n\nEntre na sua conta em Ajustes para trazer os canais que você segue na Kick,\nou aperte ♥ no player ou na página de um canal.</string>
+
+    <!-- ======== Browse ======== -->
+
+    <string name="browse_categories">Explorar categorias</string>
+    <string name="browse_error">Não deu para carregar as categorias</string>
+    <string name="category_empty">Ninguém está ao vivo aqui agora.</string>
+    <string name="category_error">Não deu para carregar as lives</string>
+
+    <!-- ======== Search ======== -->
+
+    <string name="search_hint">Buscar na Kick</string>
+    <string name="search_about">Canais, lives e categorias</string>
+    <string name="key_space">Espaço</string>
+    <string name="key_delete">Apagar</string>
+    <string name="key_clear">Limpar</string>
+    <string name="key_voice">Busca por voz</string>
+    <string name="search_recent">Buscas recentes</string>
+    <string name="search_popular">Em alta agora</string>
+    <string name="search_categories">Categorias</string>
+    <string name="search_channels">Canais</string>
+    <string name="search_empty">Digite um canal, jogo ou categoria</string>
+    <string name="search_nothing">Nada encontrado na Kick para “<xliff:g id="query" example="chess">%1$s</xliff:g>”</string>
+    <string name="search_error">Não deu para buscar na Kick</string>
+
+    <!-- ======== A channel's page ======== -->
+
+    <string name="channel_error">Não deu para carregar este canal</string>
+    <string name="channel_watch_live">Ver ao vivo</string>
+    <string name="follow">Seguir</string>
+    <string name="channel_alerts_on">Com alertas</string>
+    <string name="channel_alerts_off">Sem alertas</string>
+    <string name="about">Sobre</string>
+    <string name="channel_alerts_on_note">Você vai receber um aviso quando <xliff:g id="channel" example="ann">%1$s</xliff:g> entrar ao vivo</string>
+    <string name="channel_alerts_off_note">Sem mais alertas de live de <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="unfollow_confirm">Deixar de seguir <xliff:g id="channel" example="ann">%1$s</xliff:g>?</string>
+    <string name="unfollow_confirm_about">O canal vai sair de Seguindo.</string>
+    <string name="unfollow">Deixar de seguir</string>
+    <string name="channel_broadcasts">Lives anteriores</string>
+    <string name="channel_clips">Clipes</string>
+    <string name="channel_current_stream">Live atual</string>
+    <string name="clips_today">Hoje</string>
+    <string name="clips_week">Esta semana</string>
+    <string name="clips_month">Este mês</string>
+    <string name="clips_all">Todo o período</string>
+    <string name="channel_no_clips">Nenhum clipe ainda</string>
+    <string name="channel_broadcasts_error">"Não deu para carregar as lives anteriores. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Aperte OK para tentar de novo."</string>
+    <string name="channel_clips_error">"Não deu para carregar os clipes. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Aperte OK para tentar de novo."</string>
+    <string name="channel_about">Sobre <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="channel_no_links">Nenhum link</string>
+    <string name="channel_no_links_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> ainda não adicionou nenhum</string>
+    <string name="channel_link_title"><xliff:g id="channel" example="ann">%1$s</xliff:g> no <xliff:g id="site" example="Instagram">%2$s</xliff:g></string>
+    <string name="channel_link_body">Escaneie com o celular para abrir.</string>
+    <string name="qr_description">QR code: escaneie com o celular</string>
+
+    <!-- ======== Signing in ======== -->
+
+    <string name="login_title">Entre pelo celular</string>
+    <string name="login_steps">"1.  Conecte o celular ao mesmo Wi-Fi desta TV\n2.  Escaneie o código com a câmera do celular\n3.  Digite seu login da Kick no celular"</string>
+    <string name="login_hint">"VOLTAR cancela  •  ☰ entra pela TV, usando o controle"</string>
+    <string name="login_unofficial">O Sidekick é um app não oficial, sem vínculo com a Kick. Seu login só é enviado para <xliff:g id="address">kick.com</xliff:g>.</string>
+    <string name="login_qr_description">QR code: escaneie para entrar pelo celular</string>
+    <string name="login_no_network">Para entrar pelo celular, a TV precisa estar no Wi-Fi ou no cabo de rede.</string>
+    <string name="login_loading">Carregando <xliff:g id="address">kick.com</xliff:g>…</string>
+    <string name="login_scan">Escaneie o código e entre pelo celular.</string>
+    <string name="login_waiting">Recebido. Esperando <xliff:g id="address">kick.com</xliff:g> terminar de carregar…</string>
+    <string name="login_signing_in">Entrando como <xliff:g id="user" example="ann">%1$s</xliff:g>…</string>
+    <string name="login_enter_code">A Kick mandou um código de verificação para o seu e-mail. Digite o código no celular.</string>
+    <string name="login_checking_code">Conferindo o código…</string>
+    <string name="login_done">Você entrou como <xliff:g id="user" example="ann">%1$s</xliff:g>. Já pode guardar o celular.</string>
+    <string name="login_wrong_page">A TV não está na página de login de <xliff:g id="address">kick.com</xliff:g>. Aperte ☰ para conferir e tente de novo.</string>
+    <string name="login_code_wrong_page">A TV não está em <xliff:g id="address">kick.com</xliff:g> agora. Aperte ☰ para conferir e tente de novo.</string>
+    <string name="login_security_check">A Kick pode estar pedindo uma verificação de segurança. Aperte ☰ para concluir na TV com o controle.</string>
+
+    <!-- ======== Go-live alerts ======== -->
+
+    <string name="alert_went_live">"●  ENTROU AO VIVO AGORA"</string>
+    <plurals name="alert_and_more">
+        <item quantity="one"><xliff:g id="channel" example="ann">%1$s</xliff:g> e mais %2$d</item>
+        <item quantity="many"><xliff:g id="channel" example="ann">%1$s</xliff:g> e mais %2$d</item>
+        <item quantity="other"><xliff:g id="channel" example="ann">%1$s</xliff:g> e mais %2$d</item>
+    </plurals>
+    <string name="alert_watch_ok">"OK  Assistir agora"</string>
+    <string name="alert_watch_play">"▶❚❚  Assistir agora"</string>
+
+    <!-- ======== The TV's own home screen ======== -->
+
+    <string name="tv_row_live">Ao vivo na Kick</string>
+
+    <!-- ======== Screen readers ======== -->
+
+    <string name="step_of">Item %1$d de %2$d</string>
+
+    <!-- ======== Drops &amp; rewards ======== -->
+
+    <string name="drops_empty">Nenhuma campanha de Drops ativa na Kick agora.\n\nO tempo assistido é contado automaticamente sempre que você entra na conta e a live tem Drops ativos.</string>
+    <string name="drops_error_load">Não deu para carregar os Drops</string>
+    <string name="drops_error_refresh">Não deu para atualizar os Drops</string>
+    <string name="drops_signed_out">Entre para contar o tempo assistido e resgatar Kick Drops automaticamente</string>
+    <string name="drops_sign_in_expired">Seu login da Kick expirou • entre de novo para acompanhar e resgatar Drops</string>
+    <string name="drops_header_ready">Prontos para resgatar</string>
+    <string name="drops_header_in_progress">Em andamento</string>
+    <string name="drops_header_active">Campanhas ativas</string>
+    <string name="drops_header_claimed">Resgatados</string>
+    <string name="drops_chip_sign_in">Entre para contar e resgatar</string>
+    <string name="drops_chip_sign_in_again">Entre de novo para resgatar</string>
+    <string name="drops_chip_refresh">Atualizar</string>
+    <string name="drops_chip_auto_claim_on">Resgate automático: ativado</string>
+    <string name="drops_chip_auto_claim_off">Resgate automático: desativado</string>
+    <plurals name="drops_chip_claim_all">
+        <item quantity="one">Resgatar %1$d Drop pronto</item>
+        <item quantity="many">Resgatar %1$d de Drops prontos</item>
+        <item quantity="other">Resgatar os %1$d Drops prontos</item>
+    </plurals>
+    <string name="drops_auto_claim_turned_on">Resgate automático de Drops ativado</string>
+    <string name="drops_auto_claim_turned_off">Resgate automático de Drops desativado</string>
+    <string name="drops_claiming_all">Resgatando os Drops prontos…</string>
+    <plurals name="drops_claimed_all">
+        <item quantity="one">%1$d Drop resgatado!</item>
+        <item quantity="many">%1$d de Drops resgatados!</item>
+        <item quantity="other">%1$d Drops resgatados!</item>
+    </plurals>
+    <plurals name="drops_claimed_some">
+        <item quantity="one">%1$d resgatado. <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="many">%1$d resgatados. <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="other">%1$d resgatados. <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+    </plurals>
+    <string name="drops_none_ready">Nenhum Drop pronto para resgatar agora.</string>
+    <plurals name="drops_rewards">
+        <item quantity="one">%1$d recompensa</item>
+        <item quantity="many">%1$d de recompensas</item>
+        <item quantity="other">%1$d recompensas</item>
+    </plurals>
+    <plurals name="drops_rewards_ready">
+        <item quantity="one">%1$d recompensa pronta para resgatar</item>
+        <item quantity="many">%1$d de recompensas prontas para resgatar</item>
+        <item quantity="other">%1$d recompensas prontas para resgatar</item>
+    </plurals>
+    <string name="drops_all_claimed">Todas as recompensas resgatadas</string>
+    <string name="drops_watch">Assista <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_watch_range">Assista <xliff:g id="shortest" example="30m">%1$s</xliff:g>–<xliff:g id="longest" example="2h">%2$s</xliff:g></string>
+    <string name="drops_badge_ready">PRONTO</string>
+    <string name="drops_badge_claimed">RESGATADO</string>
+    <string name="drops_campaign">Campanha de Drops</string>
+    <string name="drops_ends">Termina em <xliff:g id="date" example="Oct 20">%1$s</xliff:g></string>
+    <string name="drops_watched">Você assistiu <xliff:g id="time" example="1h 20m">%1$s</xliff:g></string>
+    <string name="drops_watch_eligible">Assistir a uma live participante</string>
+    <string name="drops_watch_eligible_about">O tempo assistido conta sozinho durante a reprodução</string>
+    <string name="drops_watch_eligible_signed_out">Entre em Ajustes → Conta para acumular tempo assistido</string>
+    <string name="drops_watch_eligible_tracking_off">Ative Contar tempo para Drops em Ajustes → Conta</string>
+    <string name="drops_link_account">Vincular conta do jogo</string>
+    <string name="drops_link_account_required">Necessário para resgatar recompensas de <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+    <string name="drops_link_account_about">Escaneie com o celular para conectar sua conta</string>
+    <string name="drops_link_qr_title">Vincule sua conta</string>
+    <string name="drops_link_qr_body">Escaneie com o celular para conectar sua conta de <xliff:g id="company" example="Facepunch">%1$s</xliff:g> à Kick e receber no jogo os Drops resgatados.</string>
+    <string name="drops_manage">Gerenciar em <xliff:g id="address">kick.com/drops</xliff:g></string>
+    <string name="drops_manage_about">Abra seu inventário de Kick Drops no celular</string>
+    <string name="drops_manage_qr_title">Inventário de Kick Drops</string>
+    <string name="drops_manage_qr_body">Escaneie com o celular para ver na Kick as contas de jogos vinculadas e as recompensas resgatadas.</string>
+    <string name="drops_unnamed_reward">Recompensa do Drop</string>
+    <string name="drops_reward_claimed">Resgatado • você assistiu <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_reward_ready">Tempo completo (<xliff:g id="time" example="2h">%1$s</xliff:g>) — selecione para resgatar agora</string>
+    <string name="drops_reward_progress"><xliff:g id="watched" example="30m">%1$s</xliff:g> / <xliff:g id="needed" example="2h">%2$s</xliff:g> • assista mais <xliff:g id="remaining" example="1h 30m">%3$s</xliff:g></string>
+    <string name="drops_reward_requires">Assista <xliff:g id="time" example="2h">%1$s</xliff:g> em uma live participante</string>
+    <string name="drops_reward_requires_sign_in">Exige <xliff:g id="time" example="2h">%1$s</xliff:g> de tempo assistido • entre para contar</string>
+    <string name="drops_value_claimed">Resgatado</string>
+    <string name="drops_value_claim">Resgatar</string>
+    <string name="drops_already_claimed">Você já resgatou <xliff:g id="reward">%1$s</xliff:g></string>
+    <string name="drops_claiming">Resgatando <xliff:g id="reward">%1$s</xliff:g>…</string>
+    <string name="drops_claimed">Você resgatou <xliff:g id="reward">%1$s</xliff:g>!</string>
+    <string name="drops_claim_not_yet">Ainda não deu para resgatar este Drop. Talvez você precise vincular a conta do jogo em <xliff:g id="address">kick.com/drops</xliff:g>.</string>
+    <string name="drops_claim_sign_in">Entre na sua conta da Kick para resgatar Drops.</string>
+    <string name="drops_claim_failed">A Kick não conseguiu resgatar este Drop agora. Tente de novo daqui a pouco.</string>
+    <string name="drops_streams_title">Lives participantes</string>
+    <string name="drops_streams_subtitle">Escolha uma live para começar a acumular tempo assistido de <xliff:g id="game" example="Rust">%1$s</xliff:g>.</string>
+    <string name="drops_streams_loading">Carregando lives…</string>
+    <string name="drops_streams_error">Não deu para carregar as lives desta campanha.</string>
+    <string name="drops_streams_none">Nenhum canal participante está ao vivo agora</string>
+    <string name="drops_streams_none_about">Tente de novo mais tarde ou explore <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+
+    <!-- ======== Updating Sidekick ======== -->
+
+    <string name="update_schedule_open">Sempre que o app abrir</string>
+    <string name="update_schedule_daily">Uma vez por dia</string>
+    <string name="update_schedule_off_about">Só quando você procurar em Ajustes</string>
+    <string name="update_error_not_github">Essa atualização não é da página do Sidekick no GitHub, por isso não foi baixada.</string>
+    <string name="update_error_redirected">O download foi desviado para fora do GitHub, por isso foi interrompido.</string>
+    <string name="update_error_code">O download falhou (%1$d)</string>
+    <string name="update_error_empty">O download veio vazio</string>
+    <string name="update_error_other">O download falhou</string>
+    <string name="update_error_incomplete">O download não é um app completo. Tente de novo.</string>
+    <string name="update_error_not_sidekick">O download não é o Sidekick, por isso não será instalado.</string>
+    <string name="update_error_signature">Esta atualização não foi assinada pelo desenvolvedor do Sidekick, por isso não será instalada. Baixe o Sidekick em <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g>.</string>
+    <string name="update_error_offline">O download parou. Confira sua conexão com a internet e tente de novo.</string>
+    <string name="update_checking">Procurando atualizações…</string>
+    <string name="update_latest">Você já tem a versão mais recente.</string>
+    <string name="update_check_offline">Não deu para procurar atualizações. Confira sua conexão com a internet e tente de novo.</string>
+    <string name="update_check_failed">Não deu para procurar atualizações. O GitHub não respondeu. Tente de novo em alguns minutos.</string>
+    <string name="update_available">Atualização disponível</string>
+    <string name="update_no_notes">Uma versão mais nova do Sidekick está pronta.</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_not_now">Agora não</string>
+    <string name="update_skip">Pular esta versão</string>
+    <string name="update_title">Atualizando para <xliff:g id="version" example="1.13.0">%1$s</xliff:g></string>
+    <string name="update_starting">Iniciando o download…</string>
+    <string name="update_progress"><xliff:g id="done" example="1.2">%1$s</xliff:g> de <xliff:g id="total" example="2.4">%2$s</xliff:g> MB</string>
+    <string name="update_almost_done">quase lá</string>
+    <string name="update_seconds_left">faltam %1$ds</string>
+    <string name="update_minutes_left">faltam %1$dmin %2$ds</string>
+    <string name="update_long_wait">pode demorar um pouco</string>
+    <string name="update_failed">O download não terminou</string>
+    <string name="update_ready">Pronto para instalar</string>
+    <string name="update_downloaded">O Sidekick <xliff:g id="version" example="1.13.0">%1$s</xliff:g> foi baixado.</string>
+    <string name="update_install_now">Instalar agora</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_allow">Permitir instalações</string>
+    <string name="update_allow_about">Permita que o Sidekick instale atualizações e depois escolha Instalar.</string>
+    <string name="update_allow_fire_tv">Abra Configurações → Minha Fire TV → Opções do desenvolvedor → Instalar apps desconhecidos e ative o Sidekick.</string>
+    <string name="update_installer_error">Não deu para abrir o instalador: <xliff:g id="message">%1$s</xliff:g></string>
+
+    <!-- ======== What went wrong ======== -->
+
+    <string name="error_kick_blocked">A verificação de segurança da Kick barrou o Sidekick por enquanto. Isso costuma se resolver em poucos minutos.</string>
+    <string name="error_kick_rate_limited">A Kick está limitando os pedidos agora. Tente de novo em um minuto.</string>
+    <string name="error_sign_in_expired">Seu login da Kick expirou. Entre de novo em Ajustes → Conta.</string>
+    <string name="error_sign_in_expired_on_tv">Seu login da Kick expirou. Entre de novo na TV (Ajustes → Conta).</string>
+    <string name="error_kick_not_found">A Kick não encontrou isso. Pode ter mudado de nome ou sido removido.</string>
+    <string name="error_kick_server">A Kick está com problemas agora. Tente de novo daqui a pouco.</string>
+    <string name="error_kick_unexpected">A Kick não respondeu como o Sidekick esperava. Tente de novo daqui a pouco.</string>
+    <string name="error_kick_offline">O Sidekick não conseguiu acessar a Kick. Confira sua conexão com a internet e tente de novo.</string>
+    <string name="error_kick_other">Algo deu errado na comunicação com a Kick. Tente de novo daqui a pouco.</string>
+    <string name="error_no_connection">Não deu para acessar a Kick. Confira sua conexão com a internet.</string>
+    <string name="error_no_connection_tv">Não deu para acessar a Kick. Confira a conexão da TV com a internet.</string>
+    <string name="error_too_many_tries">Muitas tentativas. Espere um momento.</string>
+    <string name="follow_saved_signed_out">Salvo nesta TV, mas seu login da Kick expirou. Entre de novo para atualizar sua conta.</string>
+    <string name="follow_saved_for_later">Salvo nesta TV. A Kick ainda não registrou que você segue este canal, então o Sidekick vai tentar de novo mais tarde.</string>
+    <string name="unfollow_saved_for_later">Salvo nesta TV. A Kick ainda não registrou que você deixou de seguir este canal, então o Sidekick vai tentar de novo mais tarde.</string>
+
+    <!-- ======== Test my connection ======== -->
+
+    <string name="test_running">Testando sua conexão…</string>
+    <string name="test_running_about">Leva alguns segundos e baixa um pouco de vídeo.</string>
+    <string name="test_step_internet">Conexão com a internet</string>
+    <string name="test_step_names">Servidores da Kick (DNS)</string>
+    <string name="test_step_api">Site da Kick</string>
+    <string name="test_step_video">Velocidade do vídeo</string>
+    <string name="test_step_chat">Servidor do chat</string>
+    <string name="test_again">Testar de novo</string>
+    <string name="test_change_dns">Trocar servidor DNS</string>
+    <string name="test_dns_about">O teste roda de novo com o que você escolher.</string>
+    <string name="test_checking">Verificando…</string>
+    <string name="test_passed">OK</string>
+    <string name="test_failed">Falhou</string>
+    <string name="test_skipped">Pulado</string>
+    <string name="test_not_connected">Sem conexão</string>
+    <string name="test_connected">Conectado</string>
+    <string name="test_found">Encontrados</string>
+    <string name="test_some_missing">Faltam alguns</string>
+    <string name="test_not_found">Não achados</string>
+    <string name="test_turned_away">Barrado</string>
+    <string name="test_error">Erro</string>
+    <string name="test_no_answer">Sem resposta</string>
+    <string name="verdict_no_network">Sua TV não está conectada à internet.</string>
+    <string name="verdict_no_network_advice">Confira o Wi-Fi ou o cabo de rede da TV e teste de novo.</string>
+    <string name="verdict_no_internet">Sua TV está na sua rede, mas a internet não chega até ela.</string>
+    <string name="verdict_no_internet_advice">Reinicie o roteador e teste de novo. Se outros aparelhos também estiverem sem internet, o problema é no seu provedor.</string>
+    <string name="verdict_dns_none">Sua internet funciona, mas seu servidor DNS não consegue encontrar a Kick.</string>
+    <string name="verdict_dns_video">Seu servidor DNS não consegue encontrar o servidor de vídeo da Kick.</string>
+    <string name="verdict_dns_some">Seu servidor DNS não consegue encontrar alguns servidores da Kick.</string>
+    <string name="verdict_try_dns">Tente outro servidor DNS em Ajustes → Reprodução.</string>
+    <string name="verdict_kick_unreachable">Sua internet funciona, mas nenhum servidor da Kick pode ser acessado daqui.</string>
+    <string name="verdict_kick_unreachable_advice">Seu provedor de internet pode estar bloqueando a Kick ou com dificuldade para acessá-la. Tente outro servidor DNS em Ajustes → Reprodução.</string>
+    <string name="verdict_turned_away">Sua internet está boa, mas a Kick está barrando esta TV por enquanto.</string>
+    <string name="verdict_turned_away_advice">Isso costuma se resolver sozinho. Espere alguns minutos e tente de novo.</string>
+    <string name="verdict_kick_trouble">Sua internet está boa, mas a Kick está com problemas.</string>
+    <string name="verdict_kick_trouble_advice">Não há nada para consertar do seu lado. Tente de novo daqui a pouco.</string>
+    <string name="verdict_website_unreachable">Sua internet funciona, mas o site da Kick não está respondendo.</string>
+    <string name="verdict_website_unreachable_advice">Teste de novo daqui a pouco. Tente outro servidor DNS em Ajustes → Reprodução.</string>
+    <string name="verdict_video_unreachable">Sua internet está boa, mas o servidor de vídeo da Kick não está respondendo.</string>
+    <string name="verdict_video_unreachable_advice">Seu provedor de internet pode estar com dificuldade para acessá-lo. Tente outro servidor DNS em Ajustes → Reprodução.</string>
+    <string name="verdict_chat_unreachable">A Kick responde, mas o servidor do chat não.</string>
+    <string name="verdict_only_chat_unreachable">O vídeo está bom, mas o servidor do chat não está respondendo.</string>
+    <string name="verdict_chat_advice">Algo na sua rede, como um bloqueador de anúncios ou um firewall, pode estar bloqueando <xliff:g id="address">pusher.com</xliff:g>, que a Kick usa no chat.</string>
+    <string name="verdict_untested">Sua conexão com a Kick funciona, mas não deu para testar a velocidade do vídeo.</string>
+    <string name="verdict_untested_advice">Nenhuma live estava disponível para o teste. Tente de novo daqui a pouco.</string>
+    <string name="verdict_good">Sua conexão parece boa.</string>
+    <string name="verdict_good_for">Sua conexão parece boa, rápida o bastante para <xliff:g id="quality" example="1080p">%1$s</xliff:g>.</string>
+    <string name="verdict_good_advice">O vídeo chega a <xliff:g id="speed" example="25 Mbps">%1$s</xliff:g>. Se uma live específica vive parando, o mais provável é que seja a conexão do próprio streamer.</string>
+    <string name="verdict_slow">O vídeo da Kick está chegando devagar.</string>
+    <string name="verdict_slow_video_server">Sua internet está boa, mas o servidor de vídeo da Kick está lento daqui.</string>
+    <string name="verdict_slow_internet">Sua conexão com a internet está lenta agora.</string>
+    <string name="verdict_try_quality">Tente <xliff:g id="quality" example="480p">%1$s</xliff:g>. O vídeo chega a <xliff:g id="speed" example="2.5 Mbps">%2$s</xliff:g>, e <xliff:g id="best_quality" example="1080p">%3$s</xliff:g> precisa de uns <xliff:g id="needed_speed" example="10 Mbps">%4$s</xliff:g>.</string>
+    <string name="verdict_too_slow">O vídeo chega a <xliff:g id="speed" example="0.4 Mbps">%1$s</xliff:g>, lento demais até para a menor qualidade. Aproxime a TV do roteador ou use um cabo de rede e teste de novo.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arabic letters join up, and spacing would pull them apart. -->
+    <item name="spacing_options" type="dimen" format="float">0</item>
+    <item name="spacing_hero" type="dimen" format="float">0</item>
+    <item name="spacing_player" type="dimen" format="float">0</item>
+</resources>

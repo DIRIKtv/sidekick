@@ -44,10 +44,10 @@ internal class EndCard(private val act: PlayerActivity) {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
     }
-    private val eyebrow = text(13f, AppFonts.Weight.BOLD, act.getColor(R.color.kick_green)).apply { letterSpacing = 0.12f }
+    private val eyebrow = text(13f, AppFonts.Weight.BOLD, act.getColor(R.color.kick_green)).apply { letterSpacing = Fmt.spacing(act, 0.12f) }
     private val heading = text(30f, AppFonts.Weight.BLACK, act.getColor(R.color.text_primary))
     private val sub = text(15f, AppFonts.Weight.REGULAR, act.getColor(R.color.text_secondary))
-    private val nextLabel = text(13f, AppFonts.Weight.BOLD, act.getColor(R.color.text_secondary)).apply { letterSpacing = 0.12f }
+    private val nextLabel = text(13f, AppFonts.Weight.BOLD, act.getColor(R.color.text_secondary)).apply { letterSpacing = Fmt.spacing(act, 0.12f) }
     private val nextCard = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -142,17 +142,17 @@ internal class EndCard(private val act: PlayerActivity) {
     fun show(ended: Boolean, raid: com.diriktv.sidekick.data.RaidTarget?) {
         this.ended = ended
         val name = act.channel?.username ?: act.slug
-        eyebrow.text = if (ended) "STREAM ENDED" else "OFFLINE"
-        heading.text = if (ended) "$name has gone offline" else "$name isn't live right now"
+        eyebrow.text = act.getString(if (ended) R.string.end_eyebrow_ended else R.string.end_eyebrow_offline)
+        heading.text = act.getString(if (ended) R.string.end_title_ended else R.string.end_title_offline, name)
         val streamed = act.streamedFor()
         sub.text = when {
-            ended && streamed != null -> "Thanks for watching. They streamed for $streamed."
-            ended -> "Thanks for watching."
-            else -> "Check back later, or catch up on a past broadcast."
+            ended && streamed != null -> act.getString(R.string.end_thanks_streamed, streamed)
+            ended -> act.getString(R.string.end_thanks)
+            else -> act.getString(R.string.end_check_back)
         }
         sub.setVisible(true)
-        open.text = "Open $name"
-        stay.text = "Stay here"
+        open.text = act.getString(R.string.end_open_channel, name)
+        stay.setText(R.string.stay_here)
         nextLabel.setVisible(false)
         nextCard.setVisible(false)
         countdownBar.setVisible(false)
@@ -183,27 +183,27 @@ internal class EndCard(private val act: PlayerActivity) {
             val c = runCatching { KickApi.channel(r.slug) }.getOrNull()
             if (c != null && c.isLive) {
                 val s = LiveStream(c.slug, c.username, c.liveTitle.orEmpty(), c.liveViewers, null, c.avatar, c.liveCategory, null, c.liveStartTime)
-                return Next(s, "${act.channel?.username ?: "They"} raided ${c.username}")
+                return Next(s, act.getString(R.string.end_reason_raid, act.channel?.username ?: act.slug, c.username))
             }
         }
         val followed = runCatching { Follows.liveNow(act) }.getOrDefault(emptyList())
             .filter { it.slug.lowercase() != here && !act.prefs.isHiddenCategory(it.category) }
-        followed.maxByOrNull { it.viewers }?.let { return Next(it, "Live from your Following") }
+        followed.maxByOrNull { it.viewers }?.let { return Next(it, act.getString(R.string.end_reason_following)) }
         val top = KickApi.livestreams(language = act.prefs.language.ifEmpty { null }, limit = 24).items
             .filter { it.slug.lowercase() != here && !act.prefs.isHiddenCategory(it.category) }
         val category = act.channel?.liveCategory
-        top.firstOrNull { category != null && it.category.equals(category, true) }?.let { return Next(it, "Popular in $category") }
-        return top.firstOrNull()?.let { Next(it, "Popular on Kick right now") }
+        top.firstOrNull { category != null && it.category.equals(category, true) }?.let { return Next(it, act.getString(R.string.end_reason_category, category.orEmpty())) }
+        return top.firstOrNull()?.let { Next(it, act.getString(R.string.end_reason_popular)) }
     }
 
     private fun showNext(n: Next) {
         next = n
         val s = n.stream
-        nextLabel.text = "UP NEXT  ·  ${n.reason.uppercase()}"
+        nextLabel.text = act.getString(R.string.end_up_next, Fmt.caps(act, n.reason))
         nextName.text = s.username
         nextTitle.text = Fmt.cleanTitle(s.title)
         nextTitle.setVisible(s.title.isNotBlank())
-        nextMeta.text = listOfNotNull("● LIVE", if (s.viewers > 0) Fmt.viewers(s.viewers) else null, s.category).joinToString("  ·  ")
+        nextMeta.text = Fmt.join(act, listOfNotNull(act.getString(R.string.live_dot), if (s.viewers > 0) Fmt.viewers(act, s.viewers) else null, s.category), "  ·  ")
         // Kick's channel lookup has no usable picture of the stream; show the streamer instead.
         if (s.thumbnail != null) {
             thumb.loadThumb(Img.thumb(s.thumbnail), live = true)
@@ -213,7 +213,7 @@ internal class EndCard(private val act: PlayerActivity) {
             avatar.setVisible(true)
             avatar.loadAvatar(s.avatar, s.username)
         }
-        watch.text = "Watch ${s.username}"
+        watch.text = act.getString(R.string.watch_channel, s.username)
         nextLabel.setVisible(true)
         nextCard.setVisible(true)
         watch.setVisible(true)
@@ -238,7 +238,7 @@ internal class EndCard(private val act: PlayerActivity) {
 
     private fun showCountdown() {
         val s = next?.stream ?: return
-        watch.text = "Watch ${s.username} in $secondsLeft"
+        watch.text = act.getString(R.string.end_watch_in, s.username, secondsLeft)
     }
 
     /**
@@ -255,7 +255,7 @@ internal class EndCard(private val act: PlayerActivity) {
         root.removeCallbacks(tick)
         countdownBar.animate().cancel()
         countdownBar.setVisible(false)
-        next?.stream?.let { watch.text = "Watch ${it.username}" }
+        next?.stream?.let { watch.text = act.getString(R.string.watch_channel, it.username) }
     }
 
     private fun go() {

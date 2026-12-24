@@ -14,7 +14,8 @@ import com.diriktv.sidekick.data.LiveStream
 import com.diriktv.sidekick.data.Video
 
 sealed class GridItem {
-    data class Header(val text: String) : GridItem()
+    /** [id] tells headers on a page apart whatever language they're in. */
+    data class Header(val text: String, val id: String = text) : GridItem()
     data class Stream(val stream: LiveStream) : GridItem()
     data class Channel(
         val slug: String,
@@ -29,8 +30,11 @@ sealed class GridItem {
     data class Clip(val clip: com.diriktv.sidekick.data.Clip) : GridItem()
     /** A Kick Drops campaign card on the Drops page. */
     data class Drop(val campaign: DropCampaign) : GridItem()
-    /** A recent search or action chip. */
-    data class Query(val text: String) : GridItem()
+    /**
+     * A recent search, or an action chip: that one has an [action], whatever its text says, and its
+     * own [icon]. [wide] chips take two columns, for text that wouldn't fit in one.
+     */
+    data class Query(val text: String, val action: String? = null, val icon: Int = R.drawable.ic_history, val wide: Boolean = action != null) : GridItem()
 
     /** The category a live stream, clip or category card belongs to (for hiding categories). */
     val categoryName: String?
@@ -44,14 +48,14 @@ sealed class GridItem {
     /** Identity for de-duplicating pages as they load. */
     val key: String
         get() = when (this) {
-            is Header -> "h:$text"
+            is Header -> "h:$id"
             is Stream -> "s:${stream.slug.lowercase()}"
             is Channel -> "c:${slug.lowercase()}"
             is Cat -> "k:${category.id}"
             is Vod -> "v:${video.uuid}"
             is Clip -> "p:${clip.id}"
             is Drop -> "d:${campaign.id}"
-            is Query -> "q:${text.lowercase()}"
+            is Query -> if (action != null) "a:$action" else "q:${text.lowercase()}"
         }
 }
 
@@ -143,8 +147,10 @@ class GridAdapter(
     fun append(list: List<GridItem>) {
         val wasEmpty = items.isEmpty()
         val start = items.size
-        items.addAll(list)
-        notifyItemRangeInserted(start, list.size)
+        // Kick's lists can shift between pages, which repeats a card from the page before.
+        val shown = items.mapTo(HashSet()) { it.key }
+        items.addAll(list.filter { shown.add(it.key) })
+        notifyItemRangeInserted(start, items.size - start)
         if (wasEmpty && list.isNotEmpty()) revealList()
     }
 
@@ -159,7 +165,11 @@ class GridAdapter(
 
     fun spanLookup(spanCount: Int) = object : GridLayoutManager.SpanSizeLookup() {
         override fun getSpanSize(position: Int) =
-            if (items.getOrNull(position) is GridItem.Header) spanCount else 1
+            when (val item = items.getOrNull(position)) {
+                is GridItem.Header -> spanCount
+                is GridItem.Query -> if (item.wide) 2 else 1
+                else -> 1
+            }
     }
 
     override fun getItemCount() = items.size
@@ -228,6 +238,7 @@ class GridAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         val v = holder.itemView
+        val c = v.context
         v.setTag(R.id.thumbFrame, (item as? GridItem.Stream)?.stream?.slug)
         if (cascade && android.os.SystemClock.uptimeMillis() - cascadeAt < 400 && !v.context.motionOff()) {
             v.alpha = 0f
@@ -249,11 +260,11 @@ class GridAdapter(
                 holder.title?.text = Fmt.cleanTitle(s.title).ifEmpty { s.title }
                 holder.channel?.text = s.username
                 holder.category?.apply { text = s.category.orEmpty(); setVisible(s.category != null) }
-                holder.viewers?.apply { text = Fmt.viewers(s.viewers); setVisible(true) }
+                holder.viewers?.apply { text = Fmt.viewers(c, s.viewers); setVisible(true) }
                 holder.liveBadge?.let { b ->
                     b.setVisible(true)
                     (b as? TextView)?.apply {
-                        text = "LIVE"
+                        setText(R.string.live_badge)
                         setTextColor(0xFFFFFFFF.toInt())
                         setBackgroundResource(R.drawable.bg_live_badge)
                     }
@@ -267,33 +278,32 @@ class GridAdapter(
                 holder.thumb?.loadThumb(art)
                 holder.avatar?.apply { setVisible(true); loadAvatar(d.organizationLogo, d.organization ?: d.categoryName) }
                 holder.title?.text = d.name
-                val rewardCount = d.rewards.size
-                val rewardText = if (rewardCount == 1) "1 reward" else "$rewardCount rewards"
-                holder.channel?.text = listOfNotNull(d.categoryName, rewardText).joinToString(" • ")
+                val rewards = c.resources.getQuantityString(R.plurals.drops_rewards, d.rewards.size, d.rewards.size)
+                holder.channel?.text = Fmt.join(c, listOfNotNull(d.categoryName, rewards))
+                fun time(minutes: Int) = DropCampaign.formatMinutes(minutes).resolve(c)
                 val statusText = when {
                     d.claimableCount > 0 ->
-                        if (d.claimableCount == 1) "1 reward ready to claim" else "${d.claimableCount} rewards ready to claim"
-                    d.allClaimed -> "All rewards claimed"
+                        c.resources.getQuantityString(R.plurals.drops_rewards_ready, d.claimableCount, d.claimableCount)
+                    d.allClaimed -> c.getString(R.string.drops_all_claimed)
                     d.progressMinutes > 0 && d.maxRequiredMinutes > 0 ->
-                        "${DropCampaign.formatMinutes(d.progressMinutes)} / ${DropCampaign.formatMinutes(d.maxRequiredMinutes)} • ${(d.overallProgress * 100).toInt()}%"
+                        Fmt.join(c, listOf("${time(d.progressMinutes)} / ${time(d.maxRequiredMinutes)}", Fmt.percent((d.overallProgress * 100).toInt())))
                     d.minRequiredMinutes > 0 && d.maxRequiredMinutes > d.minRequiredMinutes ->
-                        "Watch ${DropCampaign.formatMinutes(d.minRequiredMinutes)}–${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
-                    d.maxRequiredMinutes > 0 ->
-                        "Watch ${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
-                    else -> d.organization ?: "Drops"
+                        c.getString(R.string.drops_watch_range, time(d.minRequiredMinutes), time(d.maxRequiredMinutes))
+                    d.maxRequiredMinutes > 0 -> c.getString(R.string.drops_watch, time(d.maxRequiredMinutes))
+                    else -> d.organization ?: c.getString(R.string.nav_drops)
                 }
                 holder.category?.apply { text = statusText; setVisible(true) }
                 holder.viewers?.setVisible(false)
                 val badgeText = when {
-                    d.claimableCount > 0 -> "READY"
-                    d.allClaimed -> "CLAIMED"
+                    d.claimableCount > 0 -> R.string.drops_badge_ready
+                    d.allClaimed -> R.string.drops_badge_claimed
                     else -> null
                 }
                 holder.liveBadge?.let { b ->
                     b.setVisible(badgeText != null)
                     if (badgeText != null) {
                         (b as? TextView)?.apply {
-                            text = badgeText
+                            setText(badgeText)
                             setTextColor(if (d.claimableCount > 0) 0xFF0B0E0F.toInt() else 0xFFFFFFFF.toInt())
                             background = android.graphics.drawable.GradientDrawable().apply {
                                 setColor(context.getColor(if (d.claimableCount > 0) R.color.kick_green else R.color.surface3))
@@ -304,8 +314,8 @@ class GridAdapter(
                 }
                 val timePill = when {
                     d.progressMinutes > 0 && d.maxRequiredMinutes > 0 ->
-                        "${DropCampaign.formatMinutes(d.progressMinutes)} / ${DropCampaign.formatMinutes(d.maxRequiredMinutes)}"
-                    d.maxRequiredMinutes > 0 -> DropCampaign.formatMinutes(d.maxRequiredMinutes)
+                        "${time(d.progressMinutes)} / ${time(d.maxRequiredMinutes)}"
+                    d.maxRequiredMinutes > 0 -> time(d.maxRequiredMinutes)
                     else -> null
                 }
                 holder.duration?.apply { text = timePill.orEmpty(); setVisible(timePill != null) }
@@ -322,12 +332,12 @@ class GridAdapter(
                 holder.avatar?.setVisible(false)
                 holder.title?.text = video.title
                 holder.channel?.text =
-                    listOfNotNull(item.channelName, Fmt.ago(video.createdAt), video.views.takeIf { it > 0 }?.let { "${Fmt.count(it)} views" })
-                        .filter { it.isNotEmpty() }.joinToString(" • ")
+                    Fmt.join(c, listOfNotNull(item.channelName, Fmt.ago(c, video.createdAt), video.views.takeIf { it > 0 }?.let { Fmt.views(c, it) })
+                        .filter { it.isNotEmpty() })
                 holder.category?.apply { text = video.category.orEmpty(); setVisible(video.category != null) }
                 holder.viewers?.setVisible(false)
                 holder.liveBadge?.setVisible(false)
-                holder.duration?.apply { text = if (video.isLive) "● Recording" else Fmt.time(video.durationMs); setVisible(true) }
+                holder.duration?.apply { text = if (video.isLive) c.getString(R.string.recording) else Fmt.time(video.durationMs); setVisible(true) }
                 holder.resumeBar?.apply {
                     max = 1000
                     progress = (item.progress * 1000).toInt()
@@ -335,16 +345,16 @@ class GridAdapter(
                 }
             }
             is GridItem.Clip -> {
-                val c = item.clip
-                holder.thumb?.loadThumb(c.thumbnail)
-                holder.avatar?.apply { setVisible(true); loadAvatar(c.channelAvatar, c.channelName) }
-                holder.title?.text = c.title.ifBlank { "Clip" }
+                val clip = item.clip
+                holder.thumb?.loadThumb(clip.thumbnail)
+                holder.avatar?.apply { setVisible(true); loadAvatar(clip.channelAvatar, clip.channelName) }
+                holder.title?.text = clip.title.ifBlank { c.getString(R.string.clip) }
                 holder.channel?.text =
-                    listOf(c.channelName, "${Fmt.count(c.views)} views", Fmt.ago(c.createdAt)).filter { it.isNotEmpty() }.joinToString(" • ")
-                holder.category?.apply { text = c.category.orEmpty(); setVisible(c.category != null) }
+                    Fmt.join(c, listOf(clip.channelName, Fmt.views(c, clip.views), Fmt.ago(c, clip.createdAt)).filter { it.isNotEmpty() })
+                holder.category?.apply { text = clip.category.orEmpty(); setVisible(clip.category != null) }
                 holder.viewers?.setVisible(false)
                 holder.liveBadge?.setVisible(false)
-                holder.duration?.apply { text = Fmt.time(c.durationMs); setVisible(true) }
+                holder.duration?.apply { text = Fmt.time(clip.durationMs); setVisible(true) }
                 holder.resumeBar?.setVisible(false)
             }
             is GridItem.Channel -> {
@@ -356,9 +366,12 @@ class GridAdapter(
             is GridItem.Cat -> {
                 holder.banner?.loadThumb(item.category.banner)
                 holder.name?.text = item.category.name
-                holder.viewers?.text = Fmt.viewers(item.category.viewers)
+                holder.viewers?.text = Fmt.viewers(c, item.category.viewers)
             }
-            is GridItem.Query -> holder.name?.text = item.text
+            is GridItem.Query -> holder.name?.apply {
+                text = item.text
+                setCompoundDrawablesRelativeWithIntrinsicBounds(item.icon, 0, 0, 0)
+            }
         }
     }
 

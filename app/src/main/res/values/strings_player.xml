@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Watching: the player, its menu, chat and multi-view. General notes for translators are at the top of
+         strings.xml. -->
+
+    <!-- ======== Watching: words used in several places ======== -->
+
+    <!-- Verbs: buttons that stop and go on playing. -->
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="paused">Paused</string>
+    <!-- Picture quality, like 1080p. Noun. -->
+    <string name="quality">Quality</string>
+    <!-- Quality chosen automatically. About 6 letters. -->
+    <string name="quality_auto">Auto</string>
+    <!-- Subtitles. -->
+    <string name="captions">Captions</string>
+    <string name="chat">Chat</string>
+    <!-- The recording of a stream that's over (Kick's "VOD"). -->
+    <string name="past_broadcast">Past broadcast</string>
+    <string name="stream_ended">Stream ended</string>
+    <!-- Buttons and menu rows. Verbs. -->
+    <string name="watch_channel">Watch <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="go_to_channel">Go to channel</string>
+    <!-- Don't move on to another stream. -->
+    <string name="stay_here">Stay here</string>
+    <!-- Lengths of time, for the sleep timer. -->
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <!-- While a list of streams loads. -->
+    <string name="finding_live">Finding live channels…</string>
+
+    <!-- ======== The player's controls ======== -->
+
+    <!-- Beside the time bar, when you're behind the live stream: press to jump to it. Verb. About 9 letters. -->
+    <string name="go_live">GO LIVE</string>
+    <!-- Small labels above the button the remote is on; also read out by a screen reader. About 25 letters. -->
+    <string name="tooltip_back">Back %1$ds</string>
+    <string name="tooltip_forward">Forward %1$ds</string>
+    <!-- You're watching the stream as it happens. -->
+    <string name="tooltip_at_live">You\'re live</string>
+    <string name="tooltip_jump_to_live">Jump to live</string>
+    <string name="tooltip_hide_chat">Hide chat</string>
+    <string name="tooltip_go_to">Go to <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <!-- Read out by a screen reader for buttons with a picture. Verbs. -->
+    <string name="rewind">Rewind</string>
+    <string name="forward">Forward</string>
+    <string name="play_pause">Play/Pause</string>
+    <!-- In the line under the stream's title while the sleep timer runs. %1$s is one of sleep_time_left,
+         sleep_end_of_video or sleep_end_of_stream: "sleep 12:34 left". -->
+    <string name="player_sleep">sleep <xliff:g id="when" example="12:34 left">%1$s</xliff:g></string>
+
+    <!-- ======== Short notes over the picture ======== -->
+    <!-- One line each, gone after a few seconds. About 60 letters. %1$s times are like 12:34. -->
+
+    <string name="paused_other_sound">Paused: another app is playing sound</string>
+    <string name="low_latency_turned_on">Low latency on</string>
+    <string name="low_latency_turned_off">Low latency off</string>
+    <string name="loudness_turned_on">Loudness equalization on</string>
+    <string name="loudness_turned_off">Loudness equalization off</string>
+    <string name="picture_size_changed">Picture size: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="quality_changed">Quality: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="speed_changed">Speed: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
+    <string name="rewind_unavailable">Rewind isn\'t available for this stream</string>
+    <string name="watching_behind">Watching <xliff:g id="time" example="12:34">%1$s</xliff:g> behind live</string>
+    <string name="back_to_live">Back to live</string>
+    <string name="resuming_from">Resuming from <xliff:g id="time" example="12:34">%1$s</xliff:g></string>
+    <string name="followed_channel">Following <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="unfollowed_channel">Unfollowed <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="stream_stalled">The stream stalled, reconnecting…</string>
+    <!-- After pressing the remote's next or previous button. -->
+    <string name="zap_error">Couldn\'t check who\'s live</string>
+    <string name="zap_none">Nobody else you follow is live</string>
+    <!-- %1$s and %2$s are qualities like 720p. -->
+    <string name="quality_too_much"><xliff:g id="quality" example="1080p">%1$s</xliff:g> was too much for this TV, switching to <xliff:g id="lower_quality" example="720p">%2$s</xliff:g></string>
+    <string name="steady_low_latency_paused">Still buffering, so low latency is paused for this stream</string>
+    <!-- "Auto" is quality_auto. -->
+    <string name="steady_auto_lowered">Your connection is too slow for <xliff:g id="quality" example="1080p">%1$s</xliff:g>, so Auto is staying at <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> or lower for now</string>
+    <string name="steady_lowered">Your connection is too slow for <xliff:g id="quality" example="1080p">%1$s</xliff:g>, so it\'s lowered to <xliff:g id="lower_quality" example="720p">%2$s</xliff:g> for now</string>
+    <string name="steady_raised">Your connection is steadier, going back up to <xliff:g id="quality" example="1080p">%1$s</xliff:g></string>
+    <!-- Kick Drops: %1$s is a reward's name. -->
+    <string name="drop_claimed">Drop claimed: <xliff:g id="reward">%1$s</xliff:g></string>
+    <plurals name="drops_claimed_count">
+        <item quantity="one">%1$d drop claimed</item>
+        <item quantity="other">%1$d drops claimed</item>
+    </plurals>
+    <!-- ☰ is the remote's menu button and "Drops" a row in the menu it opens. -->
+    <string name="drop_ready">Drop ready: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops &amp; rewards</string>
+
+    <!-- ======== Going on with a past broadcast ======== -->
+
+    <string name="resume_title">Pick up where you left off?</string>
+    <string name="resume_about">You stopped at <xliff:g id="time" example="1:12:34">%1$s</xliff:g>.</string>
+    <!-- Verb. -->
+    <string name="resume_from">Resume from <xliff:g id="time" example="1:12:34">%1$s</xliff:g></string>
+    <string name="start_over">Start over</string>
+
+    <!-- ======== Raids ======== -->
+    <!-- A raid: a streamer ends their stream and sends all their viewers to another channel. Usually left in English.
+         %1$s is the channel being watched, %2$s the one the viewers are sent to. -->
+
+    <string name="raid_title">Raid!</string>
+    <string name="raid_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> is sending their viewers to <xliff:g id="target" example="bob">%2$s</xliff:g>.</string>
+    <!-- %3$s is how many viewers, maybe shortened (12.3K). -->
+    <plurals name="raid_about_viewers">
+        <item quantity="one"><xliff:g id="channel" example="ann">%1$s</xliff:g> is sending their viewers to <xliff:g id="target" example="bob">%2$s</xliff:g> with <xliff:g id="count" example="1">%3$s</xliff:g> viewer.</item>
+        <item quantity="other"><xliff:g id="channel" example="ann">%1$s</xliff:g> is sending their viewers to <xliff:g id="target" example="bob">%2$s</xliff:g> with <xliff:g id="count" example="12.3K">%3$s</xliff:g> viewers.</item>
+    </plurals>
+    <string name="raid_going"><xliff:g id="channel" example="ann">%1$s</xliff:g> raided <xliff:g id="target" example="bob">%2$s</xliff:g>, taking you there</string>
+
+    <!-- ======== When a stream won't play ======== -->
+    <!-- A card with a title, a sentence or two (the _about) and two buttons. -->
+
+    <string name="error_load_channel">Couldn\'t load <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="error_offline_retries">Check your internet connection; it tries again by itself once you\'re back online.</string>
+    <string name="error_lost_connection">Lost connection</string>
+    <string name="error_lost_connection_about">The video stopped loading. Check your internet; it picks up again by itself once you\'re back online.</string>
+    <string name="error_video_unavailable">This video isn\'t available</string>
+    <string name="error_video_unavailable_about">Kick wouldn\'t send it. It may have been removed, or the stream may have just ended.</string>
+    <string name="error_decoder">Your TV couldn\'t play this</string>
+    <string name="error_decoder_about">Try a lower quality; it\'s easier on the TV.</string>
+    <string name="error_playback">Something went wrong</string>
+    <string name="error_playback_about">Playback stopped unexpectedly. Trying again usually fixes it.</string>
+    <!-- %1$s is a channel that isn't streaming. -->
+    <string name="error_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> is offline</string>
+    <string name="error_offline_about">Catch up on their past broadcasts and clips on their channel.</string>
+    <!-- Buttons. One line, about 20 letters. "Lower quality" opens the list of qualities; the others are verbs. -->
+    <string name="error_lower_quality">Lower quality</string>
+    <string name="error_open_channel">Open channel</string>
+    <string name="error_go_back">Go back</string>
+
+    <!-- ======== When a stream ends ======== -->
+    <!-- Fills the screen: what happened, and the stream that comes next. -->
+
+    <!-- Small lines in capitals. -->
+    <string name="end_eyebrow_ended">STREAM ENDED</string>
+    <string name="end_eyebrow_offline">OFFLINE</string>
+    <string name="end_title_ended"><xliff:g id="channel" example="ann">%1$s</xliff:g> has gone offline</string>
+    <string name="end_title_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> isn\'t live right now</string>
+    <!-- %1$s is a length of time like 5h 12m. "They" is the streamer. -->
+    <string name="end_thanks_streamed">Thanks for watching. They streamed for <xliff:g id="time" example="5h 12m">%1$s</xliff:g>.</string>
+    <string name="end_thanks">Thanks for watching.</string>
+    <string name="end_check_back">Check back later, or catch up on a past broadcast.</string>
+    <!-- Above the next stream, in capitals. %1$s is one of the four reasons below. -->
+    <string name="end_up_next">"UP NEXT  ·  <xliff:g id="reason" example="POPULAR IN CHESS">%1$s</xliff:g>"</string>
+    <!-- Why this stream was picked. The app turns these into capitals. -->
+    <string name="end_reason_raid"><xliff:g id="channel" example="ann">%1$s</xliff:g> raided <xliff:g id="target" example="bob">%2$s</xliff:g></string>
+    <!-- It's one of the channels you follow. -->
+    <string name="end_reason_following">Live from your Following</string>
+    <string name="end_reason_category">Popular in <xliff:g id="category" example="Chess">%1$s</xliff:g></string>
+    <string name="end_reason_popular">Popular on Kick right now</string>
+    <!-- Buttons. Verbs. %2$d counts down the seconds until it happens by itself. -->
+    <string name="end_watch_in">Watch <xliff:g id="channel" example="ann">%1$s</xliff:g> in %2$d</string>
+    <string name="end_open_channel">Open <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+
+    <!-- After a clip, a small card with the next one. %1$d counts down the seconds. -->
+    <string name="clip_next_in">UP NEXT IN %1$d</string>
+    <!-- Two buttons on the remote (OK and Back) and what they do. -->
+    <string name="clip_next_hint">"OK  play now     Back  stay here"</string>
+
+    <!-- ======== Channels you follow, over the picture ======== -->
+    <!-- A row of cards opened with the remote's down arrow. -->
+
+    <string name="rail_title">Live now from Following</string>
+    <string name="rail_error">Couldn\'t check who\'s live. Try again in a moment.</string>
+    <string name="rail_no_follows">Follow channels (or sign in to Kick) to see who\'s live here.</string>
+    <string name="rail_none">Nobody else you follow is live right now.</string>
+
+    <!-- ======== Sleep timer ======== -->
+    <!-- Stops playing after a while, for people who fall asleep in front of the TV. -->
+
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_about">Playback stops and the TV can go to sleep.</string>
+    <string name="sleep_hour_and_a_half">1.5 hours</string>
+    <string name="sleep_stream_ends">When this stream ends</string>
+    <string name="sleep_stream_ends_about">Instead of moving on to what\'s next</string>
+    <string name="sleep_video_ends">End of this video</string>
+    <!-- What the timer is set to, at the right of its row: when it stops. About 14 letters. %1$s is a time like
+         12:34. -->
+    <string name="sleep_time_left"><xliff:g id="time" example="12:34">%1$s</xliff:g> left</string>
+    <string name="sleep_end_of_video">End of video</string>
+    <string name="sleep_end_of_stream">End of stream</string>
+    <!-- Short notes. %1$s is what the timer is set to: "30 minutes", "15:00 left". -->
+    <string name="sleep_set">Sleep timer: <xliff:g id="time" example="30 minutes">%1$s</xliff:g></string>
+    <string name="sleep_stopping_channel">Stopping when <xliff:g id="channel" example="ann">%1$s</xliff:g> ends</string>
+    <string name="sleep_stopping_stream">Stopping when this stream ends</string>
+    <string name="sleep_stopping_video">Stopping at the end of this video</string>
+    <string name="sleep_turned_off">Sleep timer off</string>
+    <string name="sleep_warning">Sleep timer: stopping in 1 minute</string>
+    <!-- The question a minute before it stops, and its answers. -->
+    <string name="sleep_still_watching">Still watching?</string>
+    <string name="sleep_still_watching_about">Playback stops in 1 minute.</string>
+    <string name="sleep_extend">Keep watching 15 more minutes</string>
+    <string name="sleep_turn_off">Turn the sleep timer off</string>
+    <string name="sleep_let_stop">Stop in a minute</string>
+    <!-- After it stopped. -->
+    <string name="sleep_stopped">The sleep timer stopped playback.</string>
+    <string name="sleep_keep_watching">Keep watching</string>
+
+    <!-- ======== The player's menu (☰) ======== -->
+    <!-- Rows like in Settings: a name (one line, about 26 letters), a line under it (the _about, up to two lines) and a
+         value at the right (about 14 letters). Names shared with Settings are in strings_settings.xml. -->
+
+    <!-- Small line above the menu's title when the channel's name isn't known. Noun: the video player. -->
+    <string name="menu_player">Player</string>
+    <!-- Under "Watch ann": that channel started streaming a moment ago. -->
+    <string name="menu_went_live">Just went live</string>
+    <string name="menu_low_latency_about">Closer to live; snaps back if the stream falls behind</string>
+    <string name="menu_low_latency_paused_about">Paused for this stream because it kept buffering</string>
+    <!-- Chat isn't shown. -->
+    <string name="menu_chat_hidden">Hidden</string>
+    <string name="menu_loudness_about">Turns quiet talking up, loud moments down</string>
+    <string name="menu_multiview_about">Watch another live channel alongside</string>
+    <string name="menu_pip_about">Keep watching in a corner while you browse</string>
+    <!-- Technical numbers about the video, for the curious. YouTube's name for the same thing works well. -->
+    <string name="menu_stats">Stats for nerds</string>
+    <string name="menu_test_connection_about">Stops the video for a moment to see what\'s slow or not answering</string>
+    <string name="menu_alerts_about">A notice when <xliff:g id="channel" example="ann">%1$s</xliff:g> goes live</string>
+    <string name="menu_alerts_about_channel">A notice when this channel goes live</string>
+    <string name="menu_channel_about">Past broadcasts, clips &amp; info</string>
+
+    <!-- ======== Quality, speed, captions and picture size ======== -->
+
+    <!-- %1$s is the quality playing now, like 720p. -->
+    <string name="quality_auto_about">Adjusts to your connection • now <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
+    <string name="quality_remembered">Your choice is remembered for next time.</string>
+    <string name="quality_held">Held at <xliff:g id="quality" example="720p">%1$s</xliff:g> or lower for now because your connection is slow. Pick a quality to try it again.</string>
+    <!-- Under the best quality: the picture as the streamer sends it. Noun. -->
+    <string name="quality_source">Source</string>
+    <string name="menu_speed">Playback speed</string>
+    <string name="speed_normal">Normal</string>
+    <!-- Times as fast: 1.5x. -->
+    <string name="speed_times"><xliff:g id="speed" example="1.5">%1$s</xliff:g>x</string>
+    <string name="captions_about">Auto-generated by Kick • remembered for next time</string>
+    <!-- A captions choice Kick gives no name for. -->
+    <string name="captions_track">Track %1$d</string>
+    <string name="picture_size">Picture size</string>
+    <!-- 4:3 is the shape of old TVs; ultrawide is wider than a TV. -->
+    <string name="picture_size_about">For 4:3 and ultrawide streams</string>
+    <string name="picture_size_remembered">Remembered for every stream.</string>
+    <string name="picture_fit">Fit</string>
+    <string name="picture_fit_about">The whole picture, with black bars if it doesn\'t match the screen</string>
+    <string name="picture_stretch">Stretch</string>
+    <string name="picture_stretch_about">Stretched to fill the screen</string>
+    <string name="picture_zoom">Zoom</string>
+    <string name="picture_zoom_about">Fills the screen, cutting off the edges</string>
+
+    <!-- ======== The menu's chat page ======== -->
+
+    <string name="menu_layout">Customize layout</string>
+    <string name="menu_layout_about">Put chat anywhere, at any size, remembered for <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="menu_layout_about_channel">Put chat anywhere, at any size, remembered for this channel</string>
+    <string name="menu_scroll_back">Scroll back</string>
+    <string name="menu_scroll_back_about">Pause chat to read earlier messages (▲▼, OK to return)</string>
+    <!-- Note when chat is hidden, so there's nothing to scroll. -->
+    <string name="menu_scroll_back_hidden">Show chat first</string>
+    <!-- What's kept out of chat. Noun. -->
+    <string name="menu_filters">Filters</string>
+    <!-- How many filters are switched on. -->
+    <plurals name="menu_filters_on">
+        <item quantity="one">%1$d on</item>
+        <item quantity="other">%1$d on</item>
+    </plurals>
+    <string name="menu_filters_about">Applies to new messages.</string>
+    <string name="menu_text_size">Text size</string>
+    <string name="menu_muted_words_about">Hide messages with these words or phrases</string>
+    <string name="menu_calm_chat_about">Steady pace; skips some messages when chat floods</string>
+    <string name="menu_animated_emotes_about">Play moving emotes (uses more memory)</string>
+    <string name="menu_seventv_about">Show the channel\'s 7TV emotes as images</string>
+
+    <!-- ======== Voting ======== -->
+
+    <!-- Verbs, for the row that opens a poll or a prediction. In a prediction, viewers bet channel points on what will
+         happen. -->
+    <string name="menu_vote">Vote</string>
+    <string name="menu_predict">Predict</string>
+    <!-- Small line above the question. Nouns. -->
+    <string name="menu_poll">Poll</string>
+    <string name="menu_prediction">Prediction</string>
+    <string name="predict_points_title">How many points?</string>
+    <!-- %1$s is a number, maybe shortened (1K). -->
+    <plurals name="predict_points">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> point</item>
+        <item quantity="other"><xliff:g id="count" example="1K">%1$s</xliff:g> points</item>
+    </plurals>
+    <string name="vote_sent">Vote sent</string>
+
+    <!-- ======== The menu's Drops page ======== -->
+    <!-- Kick Drops: rewards for watching. More about them in strings.xml (drops_). -->
+
+    <string name="menu_drops">Drops &amp; rewards</string>
+    <!-- At the right of its row: rewards waiting to be claimed, a campaign is on, or watch time is being counted. -->
+    <plurals name="menu_drops_ready">
+        <item quantity="one">%1$d ready</item>
+        <item quantity="other">%1$d ready</item>
+    </plurals>
+    <string name="menu_drops_active">Active</string>
+    <string name="menu_drops_tracking">Tracking</string>
+    <string name="menu_drops_sign_in">Sign in to earn drops</string>
+    <string name="menu_drops_sign_in_about">Watch time only counts when signed in to your Kick account</string>
+    <!-- A switch. -->
+    <string name="menu_drops_track">Track watch time</string>
+    <string name="menu_drops_track_about">Reports live watch time to Kick automatically</string>
+    <!-- %1$s is a campaign's name. -->
+    <string name="menu_drops_track_counting">Counting minutes toward <xliff:g id="campaign">%1$s</xliff:g></string>
+    <string name="menu_drops_auto_claim_about" formatted="false">Claim rewards automatically when watch time reaches 100%</string>
+    <!-- After a campaign's name: the reward can be claimed by pressing OK. -->
+    <string name="menu_drops_select">Ready — select to claim</string>
+    <string name="menu_drops_none">No active drop for this channel</string>
+    <string name="menu_drops_none_about">Open Drops in the main menu to browse all active campaigns</string>
+    <string name="menu_drops_refresh">Refresh progress</string>
+
+    <!-- ======== Arranging chat ======== -->
+    <!-- Chat is moved with the remote while the stream plays. A small card says what the buttons do. -->
+
+    <!-- The tools, in a row at the top of the card. One word each, about 12 letters. Nouns or verbs, whichever is
+         shorter. -->
+    <string name="layout_tool_mode">Layout</string>
+    <string name="layout_tool_move">Move</string>
+    <string name="layout_tool_size">Size</string>
+    <string name="layout_tool_text">Text</string>
+    <string name="layout_tool_clear">Transparency</string>
+    <!-- What the arrows do with the tool chosen: the buttons, then what they change. Keep the symbols and the spaces
+         between the groups. Where a place is named ("Left side"), it's where chat is now. -->
+    <string name="layout_hint_beside_left">"▲ ▼  Beside the video     ◀ ▶  Left side"</string>
+    <string name="layout_hint_beside_right">"▲ ▼  Beside the video     ◀ ▶  Right side"</string>
+    <string name="layout_hint_over">"▲ ▼  Over the video     ◀ ▶  jump to an edge"</string>
+    <string name="layout_hint_move">"◀ ▶ ▲ ▼  move it anywhere (hold to go faster)"</string>
+    <!-- dp and sp are Android's units of size. %2$s is a percentage like 80%. -->
+    <string name="layout_hint_width">"◀ ▶  width %1$ddp"</string>
+    <string name="layout_hint_size">"◀ ▶  width %1$ddp     ▲ ▼  height <xliff:g id="height" example="80%">%2$s</xliff:g>"</string>
+    <string name="layout_hint_text">"◀ ▶  text size %1$dsp  (smaller fits more chat)"</string>
+    <!-- %1$s is a percentage. Backing: the dark area behind the messages. -->
+    <string name="layout_hint_clear">"◀ ▶  transparency <xliff:g id="transparency" example="40%">%1$s</xliff:g>"</string>
+    <string name="layout_hint_clear_full">"◀ ▶  transparency <xliff:g id="transparency" example="100%">%1$s</xliff:g> (no backing)"</string>
+    <!-- The card's second line: OK goes to the next tool, BACK and ☰ save. -->
+    <string name="layout_hint_keys">"OK next  •  BACK save for <xliff:g id="channel" example="ann">%1$s</xliff:g>  •  ☰ save for all channels"</string>
+    <string name="layout_hint_keys_channel">"OK next  •  BACK save for this channel  •  ☰ save for all channels"</string>
+    <string name="layout_saved">Chat layout saved for <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="layout_saved_channel">Chat layout saved for this channel</string>
+    <string name="layout_saved_all">Chat layout saved for all channels</string>
+
+    <!-- ======== Multi-view ======== -->
+    <!-- Two to four live streams on the screen at once. %1$s is a channel's name. -->
+
+    <string name="multiview">Multi-view</string>
+    <string name="multiview_add">Add a stream</string>
+    <string name="multiview_add_about">Pick a live channel to watch alongside</string>
+    <string name="multiview_last">Your last multi-view</string>
+    <!-- At the bottom of the screen: the remote's buttons and what they do. -->
+    <string name="multiview_hint">"OK  full screen     ☰  add, swap or remove     The focused stream plays sound"</string>
+    <plurals name="multiview_streams">
+        <item quantity="one">%1$d stream</item>
+        <item quantity="other">%1$d streams</item>
+    </plurals>
+    <string name="multiview_quality_warning">More streams means lower quality for each</string>
+    <!-- %1$d is how many streams. -->
+    <plurals name="multiview_limit_warning">
+        <item quantity="one">Your TV may only play %1$d at once</item>
+        <item quantity="other">Your TV may only play %1$d at once</item>
+    </plurals>
+    <!-- In place of a stream's picture. Two short lines; keep the line break (\n). -->
+    <plurals name="multiview_decoder_limit">
+        <item quantity="one">Your TV can only play %1$d stream at once\n☰ to remove one, or OK to watch this one full screen</item>
+        <item quantity="other">Your TV can only play %1$d streams at once\n☰ to remove one, or OK to watch this one full screen</item>
+    </plurals>
+    <string name="multiview_problem">Playback problem\nTrying again in a minute</string>
+    <string name="multiview_load_error">Couldn\'t load <xliff:g id="channel" example="ann">%1$s</xliff:g>\nTrying again in a minute</string>
+    <string name="multiview_offline"><xliff:g id="channel" example="ann">%1$s</xliff:g> is offline\nStarts by itself when they go live</string>
+    <!-- Its menu. Verbs. Swap: put another channel in this one's place. -->
+    <string name="multiview_swap">Swap <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="multiview_swap_about">Replace it with another live channel</string>
+    <!-- Title of the list of channels to choose from. -->
+    <string name="multiview_swap_title">Swap <xliff:g id="channel" example="ann">%1$s</xliff:g> for…</string>
+    <string name="multiview_full_screen">Watch <xliff:g id="channel" example="ann">%1$s</xliff:g> full screen</string>
+    <string name="multiview_make_big">Make <xliff:g id="channel" example="ann">%1$s</xliff:g> the big one</string>
+    <string name="multiview_remove">Remove <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="multiview_remove_last">Remove <xliff:g id="channel" example="ann">%1$s</xliff:g> (back to one stream)</string>
+    <!-- How the streams are arranged. Noun. -->
+    <string name="multiview_layout">Layout</string>
+    <string name="multiview_layout_big">One big</string>
+    <string name="multiview_layout_big_about">One big stream, the others beside it</string>
+    <string name="multiview_layout_grid">Grid</string>
+    <string name="multiview_layout_grid_about">All the same size</string>
+    <!-- Above a list of channels to add. ♥ marks the ones you follow. -->
+    <string name="picker_about">Live now • ♥ = following</string>
+    <string name="picker_none">Couldn\'t find anyone else live</string>
+
+    <!-- ======== Chat from your phone ======== -->
+    <!-- A window with a QR code. (What the phone then shows is in strings_phone.xml.) -->
+
+    <!-- Also the name of the button that opens it. -->
+    <string name="phone_chat_title">Chat from your phone</string>
+    <string name="phone_chat_about">Scan with your phone\'s camera to read and send chat. The page follows whatever your TV is playing, so you only need to scan once.\n\nYour phone needs to be on the same Wi-Fi.</string>
+    <!-- "Settings → Account" is the way to a page in this app. -->
+    <string name="phone_chat_signed_out">Sign in to Kick on the TV to send messages (Settings → Account). You can still read along.</string>
+    <string name="phone_chat_no_network">Chatting from your phone needs the TV to be on Wi-Fi or Ethernet.</string>
+    <!-- Read out by a screen reader. -->
+    <string name="phone_chat_qr_description">QR code: scan it to chat from your phone</string>
+
+    <!-- ======== Lines in chat ======== -->
+    <!-- Small grey lines between the messages. %1$s is a user's name. -->
+
+    <string name="chat_connected">Connected to chat</string>
+    <string name="chat_disconnected">Chat disconnected, reconnecting…</string>
+    <string name="chat_cleared">Chat was cleared by a moderator</string>
+    <!-- After a message a moderator removed: "Deleted" (past participle, about the message). -->
+    <string name="chat_deleted">Deleted</string>
+    <string name="chat_deleted_by_ai">Deleted by AI</string>
+    <!-- Small line above an answer: whose message it answers. %2$s is the start of that message. -->
+    <string name="chat_replying">↪ Replying to @<xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <string name="chat_replying_quote">↪ Replying to @<xliff:g id="user" example="ann">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
+    <string name="chat_banned"><xliff:g id="user" example="ann">%1$s</xliff:g> was banned</string>
+    <!-- Timed out: not allowed to write in chat for a while. -->
+    <plurals name="chat_timed_out_minutes">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d minute</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d minutes</item>
+    </plurals>
+    <plurals name="chat_timed_out_hours">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d hour</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d hours</item>
+    </plurals>
+    <plurals name="chat_timed_out_days">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d day</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> was timed out for %2$d days</item>
+    </plurals>
+    <!-- Subscribed: started or renewed a paid monthly subscription to the channel (not the same as following it). -->
+    <string name="chat_subscribed"><xliff:g id="user" example="ann">%1$s</xliff:g> subscribed</string>
+    <plurals name="chat_subscribed_months">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> subscribed for %2$d month</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> subscribed for %2$d months</item>
+    </plurals>
+    <!-- A sub is a paid subscription; someone bought it for another viewer. -->
+    <string name="chat_gifted_sub_to"><xliff:g id="user" example="ann">%1$s</xliff:g> gifted a sub to <xliff:g id="receiver" example="bob">%2$s</xliff:g></string>
+    <plurals name="chat_gifted_subs">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> gifted %2$d sub</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> gifted %2$d subs</item>
+    </plurals>
+    <!-- Used as the name in the two lines above when the giver stays anonymous. -->
+    <string name="chat_anonymous_gifter">Someone</string>
+    <!-- Hosting: that streamer is showing this stream to their own viewers. -->
+    <string name="chat_hosting"><xliff:g id="user" example="ann">%1$s</xliff:g> is hosting</string>
+    <plurals name="chat_hosting_viewers">
+        <item quantity="one"><xliff:g id="user" example="ann">%1$s</xliff:g> is hosting with %2$d viewer</item>
+        <item quantity="other"><xliff:g id="user" example="ann">%1$s</xliff:g> is hosting with %2$d viewers</item>
+    </plurals>
+
+    <!-- Chat's rules, shown at the top of it, separated by dots when there's more than one. Keep them short.
+         Slow mode: everyone has to wait that many seconds (s) between messages. -->
+    <string name="chat_mode_slow">Slow mode %1$ds</string>
+    <!-- Only people following the channel can write; "min" is minutes they must have followed for. -->
+    <string name="chat_mode_followers">Followers only</string>
+    <string name="chat_mode_followers_for">Followers only (%1$d min)</string>
+    <!-- Only paying subscribers can write. -->
+    <string name="chat_mode_subscribers">Subscribers only</string>
+    <!-- Messages can only have emotes (small pictures) in them. -->
+    <string name="chat_mode_emotes">Emotes only</string>
+
+    <!-- ======== Polls and predictions above chat ======== -->
+    <!-- One small line, its parts separated by dots, like "PREDICTION • 1:45 left". Keep each part short. In a
+         prediction, viewers bet channel points on what will happen. -->
+
+    <string name="chat_poll_prediction">PREDICTION</string>
+    <string name="chat_poll_poll">POLL</string>
+    <!-- The prediction's outcome is known. -->
+    <string name="chat_poll_decided">DECIDED</string>
+    <string name="chat_poll_cancelled">CANCELLED</string>
+    <!-- No more bets; waiting for the outcome. -->
+    <string name="chat_poll_locked">LOCKED</string>
+    <!-- The poll is over; these are its results. -->
+    <string name="chat_poll_results">RESULTS</string>
+    <!-- %1$s is a time like 1:45. -->
+    <string name="chat_poll_time_left"><xliff:g id="time" example="1:45">%1$s</xliff:g> left</string>
+    <!-- Under a poll you can vote in: the remote's menu button (☰) opens it. -->
+    <string name="chat_poll_vote_hint">"☰  to vote"</string>
+
+    <!-- ======== Around chat ======== -->
+
+    <!-- Above chat, in capitals. About 16 letters. -->
+    <string name="chat_title">STREAM CHAT</string>
+    <!-- Button under chat while it's scrolled back to older messages. When new ones came in, their number follows after
+         a dot: "↓  Back to newest  •  5 new". -->
+    <string name="chat_back_to_newest">"↓  Back to newest"</string>
+    <plurals name="chat_new_messages">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+</resources>

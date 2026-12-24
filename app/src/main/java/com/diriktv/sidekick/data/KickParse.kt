@@ -152,8 +152,10 @@ object KickParse {
         val arr = JSONArray(text)
         return (0 until arr.length()).mapNotNull { i ->
             val o = arr.getJSONObject(i)
-            val source = o.optStringOrNull("source") ?: return@mapNotNull null
+            val source = o.optStringOrNull("source").orEmpty()
             val video = o.optJSONObject("video")
+            // Without either there's no way to play it.
+            if (source.isEmpty() && video?.optStringOrNull("uuid") == null) return@mapNotNull null
             val cats = o.optJSONArray("categories")
             Video(
                 uuid = video?.optStringOrNull("uuid") ?: o.optString("slug"),
@@ -168,6 +170,41 @@ object KickParse {
             )
         }
     }
+
+    /** A past broadcast in Kick's newer list: the id it plays by, when it started and a picture from it. */
+    class Recording(val id: String, val startMs: Long?, val thumbnail: String?)
+
+    fun recordings(text: String): List<Recording> {
+        val arr = JSONObject(text).optJSONArray("data") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optStringOrNull("id") ?: return@mapNotNull null
+            Recording(id, Fmt.parseUtc(o.optStringOrNull("start_time")), o.optJSONObject("thumbnail")?.optStringOrNull("src"))
+        }
+    }
+
+    /**
+     * Each of [videos]' entry in the newer list, by its uuid. Broadcasts from before mid-December
+     * 2026 have another id there, and only that one plays; when they started is the same in both.
+     */
+    fun matchRecordings(videos: List<Video>, recordings: List<Recording>): Map<String, Recording> {
+        val byId = recordings.associateBy { it.id }
+        val byStart = recordings.filter { it.startMs != null }.associateBy { it.startMs }
+        return videos.mapNotNull { v ->
+            (byId[v.uuid] ?: Fmt.parseUtc(v.createdAt)?.let { byStart[it] })?.let { v.uuid to it }
+        }.toMap()
+    }
+
+    /** The channel's number, which the list of its past broadcasts repeats for each. */
+    fun videosChannelId(text: String): Long? =
+        JSONArray(text).optJSONObject(0)?.optLong("channel_id")?.takeIf { it > 0 }
+
+    /**
+     * Where a recording plays from: a broadcast that's still live has a "dvr" address, a finished
+     * one a "vod" address that stops working after a while. Null when Kick doesn't give one out.
+     */
+    fun recording(text: String): String? = JSONObject(text).optJSONObject("playback_url")
+        ?.let { it.optStringOrNull("dvr") ?: it.optStringOrNull("vod") }
 
     fun search(text: String): SearchResults {
         val json = JSONObject(text)
@@ -199,6 +236,13 @@ object KickParse {
         }.filter { it.id != 0 }
         return SearchResults(channels, categories)
     }
+
+    /**
+     * Categories found for [query] with the one most likely meant first: the one called exactly
+     * that, then by viewers. Kick lists "Roblox Studio" before "Roblox".
+     */
+    fun bestFirst(categories: List<Category>, query: String): List<Category> =
+        categories.sortedWith(compareByDescending<Category> { it.name.equals(query.trim(), ignoreCase = true) }.thenByDescending { it.viewers })
 
     fun recentChat(text: String): KickApi.RecentChat {
         val data = JSONObject(text).optJSONObject("data")
@@ -308,7 +352,7 @@ object KickParse {
             val frac = r.optDouble("progress", if (claimed) 1.0 else 0.0).takeIf { it.isFinite() } ?: 0.0
             DropReward(
                 id = rid,
-                name = r.optStringOrNull("name")?.trim() ?: "Drop reward",
+                name = r.optStringOrNull("name")?.trim().orEmpty(),
                 imageUrl = dropImageUrl(r.optStringOrNull("image_url")),
                 requiredMinutes = req,
                 watchedMinutes = if (claimed) req else kotlin.math.round(frac.coerceIn(0.0, 1.0) * req).toInt(),

@@ -152,21 +152,21 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
         val texts = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         val line = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
         texts.addView(TextView(act).apply {
-            text = "●  JUST WENT LIVE"
+            setText(R.string.alert_went_live)
             setTextColor(act.getColor(R.color.kick_green))
             textSize = 12f
-            letterSpacing = 0.08f
+            letterSpacing = Fmt.spacing(context, 0.08f)
             font(AppFonts.Weight.MEDIUM)
         }, line())
         texts.addView(TextView(act).apply {
-            text = if (others > 0) "${s.username} and $others more" else s.username
+            text = if (others > 0) act.resources.getQuantityString(R.plurals.alert_and_more, others, s.username, others) else s.username
             setTextColor(act.getColor(R.color.text_primary))
             textSize = 20f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             font(AppFonts.Weight.MEDIUM)
         }, line().apply { topMargin = act.dp(2) })
-        val about = listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() }).joinToString(" • ")
+        val about = Fmt.join(act, listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() }))
         if (about.isNotEmpty()) texts.addView(TextView(act).apply {
             text = about
             setTextColor(act.getColor(R.color.text_secondary))
@@ -177,10 +177,7 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
         }, line().apply { topMargin = act.dp(2) })
         // What to press, drawn as a button.
         texts.addView(TextView(act).apply {
-            text = when (act) {
-                is PlayerActivity -> "OK  Watch now"
-                else -> "▶❚❚  Watch now"
-            }
+            setText(if (act is PlayerActivity) R.string.alert_watch_ok else R.string.alert_watch_play)
             setTextColor(0xFF000000.toInt())
             textSize = 13f
             font(AppFonts.Weight.BOLD)

@@ -61,18 +61,8 @@
                 android:fontFamily="sans-serif-black"
                 android:fontFeatureSettings="tnum"
                 android:includeFontPadding="false"
-                android:text="0"
                 android:textColor="@color/text_primary"
                 android:textSize="30sp" />
-
-            <TextView
-                android:id="@+id/percentSign"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="%"
-                android:textColor="@color/text_secondary"
-                android:textSize="20sp" />
         </LinearLayout>
 
         <com.diriktv.sidekick.ui.DownloadMeter

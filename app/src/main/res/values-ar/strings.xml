@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Arabic (Modern Standard). Rules for translators and notes on each text: values/strings.xml.
+         The TV layout stays left to right; \u200E and \u200F only keep pairs of arrows and @names in order. -->
+
+    <!-- ======== About this translation ======== -->
+    <string name="translation_language">ar</string>
+
+    <!-- ======== Shared by several screens ======== -->
+    <string name="on">مفعّل</string>
+    <string name="off">متوقف</string>
+    <string name="recommended">موصى به</string>
+    <string name="size_small">صغير</string>
+    <string name="size_medium">متوسط</string>
+    <string name="size_large">كبير</string>
+    <string name="size_extra_large">كبير جدًا</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="try_again">إعادة المحاولة</string>
+    <string name="trying_again">جارٍ إعادة المحاولة…</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="live_badge">مباشر</string>
+    <string name="live_dot">● مباشر</string>
+    <string name="live">مباشر</string>
+    <string name="live_now">مباشر الآن</string>
+    <string name="offline">غير متصل</string>
+    <string name="clip">مقطع</string>
+    <string name="following">أتابعها</string>
+
+    <!-- ======== Numbers, sizes and times ======== -->
+    <string name="count_thousands"><xliff:g id="number" example="12.3">%1$s</xliff:g> ألف</string>
+    <string name="count_millions"><xliff:g id="number" example="1.2">%1$s</xliff:g> مليون</string>
+    <plurals name="viewers">
+        <item quantity="zero">لا مشاهدين</item>
+        <item quantity="one">مشاهد واحد</item>
+        <item quantity="two">مشاهدان</item>
+        <item quantity="few"><xliff:g id="count" example="12.3K">%1$s</xliff:g> مشاهدين</item>
+        <item quantity="many"><xliff:g id="count" example="12.3K">%1$s</xliff:g> مشاهدًا</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> مشاهد</item>
+    </plurals>
+    <plurals name="followers">
+        <item quantity="zero">لا متابعين</item>
+        <item quantity="one">متابع واحد</item>
+        <item quantity="two">متابعان</item>
+        <item quantity="few"><xliff:g id="count" example="12.3K">%1$s</xliff:g> متابعين</item>
+        <item quantity="many"><xliff:g id="count" example="12.3K">%1$s</xliff:g> متابعًا</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> متابع</item>
+    </plurals>
+    <plurals name="views">
+        <item quantity="zero">لا مشاهدات</item>
+        <item quantity="one">مشاهدة واحدة</item>
+        <item quantity="two">مشاهدتان</item>
+        <item quantity="few">المشاهدات: <xliff:g id="count" example="12.3K">%1$s</xliff:g></item>
+        <item quantity="many">المشاهدات: <xliff:g id="count" example="12.3K">%1$s</xliff:g></item>
+        <item quantity="other">المشاهدات: <xliff:g id="count" example="12.3K">%1$s</xliff:g></item>
+    </plurals>
+    <string name="size_gb"><xliff:g id="size" example="1.2">%1$s</xliff:g> غيغابايت</string>
+    <string name="size_mb"><xliff:g id="size" example="12">%1$s</xliff:g> ميغابايت</string>
+    <string name="size_kb"><xliff:g id="size" example="640">%1$s</xliff:g> كيلوبايت</string>
+    <plurals name="size_bytes">
+        <item quantity="zero">%1$d بايت</item>
+        <item quantity="one">بايت واحد</item>
+        <item quantity="two">بايتان</item>
+        <item quantity="few">%1$d بايت</item>
+        <item quantity="many">%1$d بايت</item>
+        <item quantity="other">%1$d بايت</item>
+    </plurals>
+    <string name="unit_mbps">%1$.1f ميغابت/ث</string>
+    <string name="unit_mbps_whole">%1$.0f ميغابت/ث</string>
+    <string name="unit_seconds_decimal">%1$.1f ث</string>
+    <string name="unit_dp">%1$ddp</string>
+    <string name="duration_minutes">%1$d د</string>
+    <string name="duration_hours">%1$d س</string>
+    <string name="duration_hours_minutes">%1$d س %2$d د</string>
+    <string name="duration_seconds">%1$d ث</string>
+    <string name="duration_minutes_seconds">%1$d د %2$d ث</string>
+    <string name="ago_now">الآن</string>
+    <string name="ago_minutes">قبل %1$d د</string>
+    <string name="ago_hours">قبل %1$d س</string>
+    <string name="ago_days">قبل %1$d ي</string>
+    <plurals name="ago_months">
+        <item quantity="zero">قبل أقل من شهر</item>
+        <item quantity="one">قبل شهر</item>
+        <item quantity="two">قبل شهرين</item>
+        <item quantity="few">قبل %1$d أشهر</item>
+        <item quantity="many">قبل %1$d شهرًا</item>
+        <item quantity="other">قبل %1$d شهر</item>
+    </plurals>
+
+    <!-- ======== Side menus and questions ======== -->
+    <string name="confirm_eyebrow">هل هذا مؤكد؟</string>
+    <string name="sheet_back">"◀  رجوع"</string>
+    <string name="sheet_close">زر الرجوع للإغلاق</string>
+    <string name="recording">● قيد التسجيل</string>
+
+    <!-- ======== Side menu ======== -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_browse">الاستكشاف</string>
+    <string name="nav_search">البحث</string>
+    <string name="nav_drops">Drops</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_sign_in_again">إعادة الدخول</string>
+    <string name="nav_badge_many">99+</string>
+    <plurals name="nav_drops_ready">
+        <item quantity="zero">صفحة Drops، لا مكافآت جاهزة للاستلام</item>
+        <item quantity="one">صفحة Drops، مكافأة واحدة جاهزة للاستلام</item>
+        <item quantity="two">صفحة Drops، مكافأتان جاهزتان للاستلام</item>
+        <item quantity="few">صفحة Drops، هناك %1$d مكافآت جاهزة للاستلام</item>
+        <item quantity="many">صفحة Drops، هناك %1$d مكافأة جاهزة للاستلام</item>
+        <item quantity="other">صفحة Drops، هناك %1$d مكافأة جاهزة للاستلام</item>
+    </plurals>
+    <plurals name="nav_following_live">
+        <item quantity="zero">أتابعها، لا قنوات مباشرة</item>
+        <item quantity="one">أتابعها، قناة واحدة مباشرة</item>
+        <item quantity="two">أتابعها، قناتان مباشرتان</item>
+        <item quantity="few">أتابعها، %1$d قنوات مباشرة</item>
+        <item quantity="many">أتابعها، %1$d قناة مباشرة</item>
+        <item quantity="other">أتابعها، %1$d قناة مباشرة</item>
+    </plurals>
+    <string name="nav_account_expired">انتهت صلاحية تسجيل دخولك إلى Kick. يلزم تسجيل الدخول مجددًا</string>
+    <string name="signed_in_as">تم تسجيل الدخول باسم <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <string name="sign_in_to_kick">تسجيل الدخول إلى Kick</string>
+    <string name="press_back_again">الضغط على الرجوع مرة أخرى للخروج</string>
+
+    <!-- ======== Shown when the app opens ======== -->
+    <string name="whats_new">ما الجديد</string>
+    <string name="crash_title">أُغلق Sidekick بشكل غير متوقع</string>
+    <string name="crash_eyebrow">المرة السابقة</string>
+    <string name="crash_send_automatically">إرسال التقارير القادمة تلقائيًا</string>
+    <string name="crash_send_automatically_about">من الآن فصاعدًا، تُرسل التفاصيل التقنية للأعطال وللبثوث التي يتعذّر تشغيلها إلى مطوّر Sidekick عبر Sentry. لا تتضمن أبدًا حسابك ولا القنوات المُشاهَدة ولا عمليات بحثك ولا الدردشة. يمكنك إيقاف ذلك من الإعدادات ← الملاحظات.</string>
+    <string name="crash_automatic_on">تقارير المشكلات مفعّلة. لا يزال بإمكانك الإبلاغ عن هذا العطل هنا.</string>
+    <string name="crash_dont_report">عدم الإبلاغ</string>
+
+    <!-- ======== Home ======== -->
+    <string name="home_top_live">الأكثر مشاهدة الآن</string>
+    <string name="home_top_live_in">الأكثر مشاهدة الآن • <xliff:g id="language" example="Spanish">%1$s</xliff:g></string>
+    <string name="home_top_clips">أبرز مقاطع اليوم</string>
+    <string name="channel_top_clips">أبرز المقاطع</string>
+    <string name="home_continue_watching">متابعة المشاهدة</string>
+    <string name="home_recently_watched">شوهدت مؤخرًا</string>
+    <string name="home_watched">شوهدت <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="home_featured">مميّز</string>
+    <string name="home_watch">مشاهدة</string>
+    <string name="home_channel_hint">"☰  القناة"</string>
+    <string name="home_error_refresh">تعذّر تحديث الرئيسية. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g></string>
+    <string name="home_error_load">تعذّر الوصول إلى Kick</string>
+    <string name="home_error_retry">زر ☰ لإعادة المحاولة. تُحدَّث الرئيسية أيضًا من تلقاء نفسها عند عودة الاتصال.</string>
+
+    <string name="language_all">كل اللغات</string>
+    <string name="language_en">الإنجليزية</string>
+    <string name="language_es">الإسبانية</string>
+    <string name="language_pt">البرتغالية</string>
+    <string name="language_de">الألمانية</string>
+    <string name="language_fr">الفرنسية</string>
+    <string name="language_it">الإيطالية</string>
+    <string name="language_ar">العربية</string>
+    <string name="language_tr">التركية</string>
+    <string name="language_ru">الروسية</string>
+    <string name="language_pl">البولندية</string>
+    <string name="language_nl">الهولندية</string>
+    <string name="language_ja">اليابانية</string>
+    <string name="language_ko">الكورية</string>
+
+    <!-- ======== Following ======== -->
+    <string name="following_sort">الترتيب: <xliff:g id="order" example="Most viewers">%1$s</xliff:g></string>
+    <string name="following_sort_title">ترتيب صفحة «أتابعها»</string>
+    <string name="sort_viewers">الأكثر مشاهدين</string>
+    <string name="sort_recent">الأحدث بثًا</string>
+    <string name="sort_name">أبجديًا</string>
+    <string name="following_last_live">آخر بث: <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <string name="following_no_broadcasts">لا بثوث سابقة</string>
+    <string name="following_expired">انتهت صلاحية تسجيل الدخول إلى Kick • لعرض كل القنوات المتابَعة، يلزم تسجيل الدخول مجددًا من الإعدادات ← الحساب</string>
+    <string name="following_empty_expired">انتهت صلاحية تسجيل دخولك إلى Kick، لذا يتعذّر تحميل القنوات المتابَعة في حسابك.\nيمكنك تسجيل الدخول مجددًا من الإعدادات ← الحساب.</string>
+    <string name="following_empty">لا قنوات متابَعة بعد.\n\nلإحضار متابعاتك من Kick، يمكنك تسجيل الدخول من الإعدادات،\nأو الضغط على ♥ في المشغّل أو في صفحة أي قناة.</string>
+
+    <!-- ======== Browse ======== -->
+    <string name="browse_categories">استكشاف الفئات</string>
+    <string name="browse_error">تعذّر تحميل الفئات</string>
+    <string name="category_empty">لا أحد يبث هنا الآن.</string>
+    <string name="category_error">تعذّر تحميل البثوث</string>
+
+    <!-- ======== Search ======== -->
+    <string name="search_hint">البحث في Kick</string>
+    <string name="search_about">القنوات والبثوث المباشرة والفئات</string>
+    <string name="key_space">مسافة</string>
+    <string name="key_delete">حذف</string>
+    <string name="key_clear">مسح الكل</string>
+    <string name="key_voice">البحث الصوتي</string>
+    <string name="search_recent">عمليات البحث الأخيرة</string>
+    <string name="search_popular">رائج الآن</string>
+    <string name="search_categories">الفئات</string>
+    <string name="search_channels">القنوات</string>
+    <string name="search_empty">اسم قناة أو لعبة أو فئة</string>
+    <string name="search_nothing">لا نتائج في Kick عن «<xliff:g id="query" example="chess">%1$s</xliff:g>»</string>
+    <string name="search_error">تعذّر البحث في Kick</string>
+
+    <!-- ======== A channel's page ======== -->
+    <string name="channel_error">تعذّر تحميل هذه القناة</string>
+    <string name="channel_watch_live">مشاهدة البث</string>
+    <string name="follow">متابعة</string>
+    <string name="channel_alerts_on">التنبيه مفعّل</string>
+    <string name="channel_alerts_off">التنبيه متوقف</string>
+    <string name="about">نبذة</string>
+    <string name="channel_alerts_on_note">سيصلك تنبيه عندما تبدأ قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> البث</string>
+    <string name="channel_alerts_off_note">لن تصلك تنبيهات ببدء بث قناة <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="unfollow_confirm">إلغاء متابعة <xliff:g id="channel" example="ann">%1$s</xliff:g>؟</string>
+    <string name="unfollow_confirm_about">ستُزال القناة من صفحة «أتابعها».</string>
+    <string name="unfollow">إلغاء المتابعة</string>
+    <string name="channel_broadcasts">البثوث السابقة</string>
+    <string name="channel_clips">المقاطع</string>
+    <string name="channel_current_stream">البث الحالي</string>
+    <string name="clips_today">اليوم</string>
+    <string name="clips_week">هذا الأسبوع</string>
+    <string name="clips_month">هذا الشهر</string>
+    <string name="clips_all">كل الأوقات</string>
+    <string name="channel_no_clips">لا مقاطع بعد</string>
+    <string name="channel_broadcasts_error">"تعذّر تحميل البثوث السابقة. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  زر OK لإعادة المحاولة."</string>
+    <string name="channel_clips_error">"تعذّر تحميل المقاطع. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  زر OK لإعادة المحاولة."</string>
+    <string name="channel_about">نبذة عن <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="channel_no_links">لا روابط</string>
+    <string name="channel_no_links_about">لم تُضف قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> أي روابط</string>
+    <string name="channel_link_title">صفحة <xliff:g id="channel" example="ann">%1$s</xliff:g> على <xliff:g id="site" example="Instagram">%2$s</xliff:g></string>
+    <string name="channel_link_body">لفتحها، يمكنك مسح الرمز بهاتفك.</string>
+    <string name="qr_description">رمز QR للمسح بالهاتف</string>
+
+    <!-- ======== Signing in ======== -->
+    <string name="login_title">تسجيل الدخول بالهاتف</string>
+    <string name="login_steps">"1.  توصيل الهاتف بشبكة Wi-Fi نفسها المتصل بها هذا التلفزيون\n2.  مسح الرمز بكاميرا الهاتف\n3.  كتابة بيانات دخول Kick على الهاتف"</string>
+    <string name="login_hint">"زر الرجوع للإلغاء  •  ☰ لتسجيل الدخول على التلفزيون بجهاز التحكم"</string>
+    <string name="login_unofficial">تطبيق Sidekick غير رسمي ولا يتبع Kick. لا تُرسل بيانات دخولك إلا إلى <xliff:g id="address">kick.com</xliff:g>.</string>
+    <string name="login_qr_description">رمز QR للمسح وتسجيل الدخول من الهاتف</string>
+    <string name="login_no_network">لتسجيل الدخول بالهاتف، يجب أن يكون التلفزيون متصلًا بشبكة Wi-Fi أو Ethernet.</string>
+    <string name="login_loading">جارٍ تحميل <xliff:g id="address">kick.com</xliff:g>…</string>
+    <string name="login_scan">يمكنك مسح الرمز وتسجيل الدخول من هاتفك.</string>
+    <string name="login_waiting">وصلت البيانات، بانتظار اكتمال تحميل <xliff:g id="address">kick.com</xliff:g>…</string>
+    <string name="login_signing_in">جارٍ تسجيل الدخول باسم <xliff:g id="user" example="ann">%1$s</xliff:g>…</string>
+    <string name="login_enter_code">أرسل Kick رمز تحقق إلى بريدك الإلكتروني. يُرجى إدخاله على هاتفك.</string>
+    <string name="login_checking_code">جارٍ التحقق من الرمز…</string>
+    <string name="login_done">تم تسجيل الدخول باسم <xliff:g id="user" example="ann">%1$s</xliff:g>. لم يعد الهاتف مطلوبًا.</string>
+    <string name="login_wrong_page">التلفزيون ليس على صفحة تسجيل الدخول في <xliff:g id="address">kick.com</xliff:g>. يمكنك التحقق منها بزر ☰ ثم إعادة المحاولة.</string>
+    <string name="login_code_wrong_page">التلفزيون ليس على <xliff:g id="address">kick.com</xliff:g> الآن. يمكنك التحقق منه بزر ☰ ثم إعادة المحاولة.</string>
+    <string name="login_security_check">ربما يطلب Kick إجراء فحص أمني. يمكنك إكماله على التلفزيون بجهاز التحكم بعد الضغط على ☰.</string>
+
+    <!-- ======== Go-live alerts ======== -->
+    <string name="alert_went_live">"●  بدأ البث للتو"</string>
+    <plurals name="alert_and_more">
+        <item quantity="zero">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g></item>
+        <item quantity="one">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> وقناة أخرى</item>
+        <item quantity="two">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> وقناتان أخريان</item>
+        <item quantity="few">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> و%2$d قنوات أخرى</item>
+        <item quantity="many">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> و%2$d قناة أخرى</item>
+        <item quantity="other">قناة <xliff:g id="channel" example="ann">%1$s</xliff:g> و%2$d قناة أخرى</item>
+    </plurals>
+    <string name="alert_watch_ok">"زر OK  المشاهدة الآن"</string>
+    <string name="alert_watch_play">"\u200F\u200E▶❚❚\u200E  المشاهدة الآن"</string>
+
+    <!-- ======== The TV's own home screen ======== -->
+    <string name="tv_row_live">مباشر على Kick</string>
+
+    <!-- ======== Screen readers ======== -->
+    <string name="step_of">الخطوة %1$d من %2$d</string>
+
+    <!-- ======== Drops &amp; rewards ======== -->
+    <string name="drops_empty">لا توجد حملات Drops نشطة على Kick الآن.\n\nيُحتسب وقت المشاهدة تلقائيًا بعد تسجيل الدخول، كلما كانت في البث مكافآت Drops نشطة.</string>
+    <string name="drops_error_load">تعذّر تحميل Drops</string>
+    <string name="drops_error_refresh">تعذّر تحديث Drops</string>
+    <string name="drops_signed_out">لاحتساب وقت المشاهدة واستلام مكافآت Kick Drops تلقائيًا، يلزم تسجيل الدخول</string>
+    <string name="drops_sign_in_expired">انتهت صلاحية تسجيل دخولك إلى Kick • يلزم تسجيل الدخول مجددًا لاحتساب وقت Drops واستلام المكافآت</string>
+    <string name="drops_header_ready">جاهزة للاستلام</string>
+    <string name="drops_header_in_progress">قيد التقدّم</string>
+    <string name="drops_header_active">الحملات النشطة</string>
+    <string name="drops_header_claimed">مُستلَمة</string>
+    <string name="drops_chip_sign_in">تسجيل الدخول للاحتساب والاستلام</string>
+    <string name="drops_chip_sign_in_again">إعادة الدخول للاحتساب والاستلام</string>
+    <string name="drops_chip_refresh">تحديث</string>
+    <string name="drops_chip_auto_claim_on">الاستلام التلقائي: مفعّل</string>
+    <string name="drops_chip_auto_claim_off">الاستلام التلقائي: متوقف</string>
+    <plurals name="drops_chip_claim_all">
+        <item quantity="zero">لا مكافآت جاهزة</item>
+        <item quantity="one">استلام المكافأة الجاهزة</item>
+        <item quantity="two">استلام المكافأتين الجاهزتين</item>
+        <item quantity="few">استلام %1$d مكافآت جاهزة</item>
+        <item quantity="many">استلام %1$d مكافأة جاهزة</item>
+        <item quantity="other">استلام %1$d مكافأة جاهزة</item>
+    </plurals>
+    <string name="drops_auto_claim_turned_on">الاستلام التلقائي لمكافآت Drops مفعّل</string>
+    <string name="drops_auto_claim_turned_off">الاستلام التلقائي لمكافآت Drops متوقف</string>
+    <string name="drops_claiming_all">جارٍ استلام المكافآت الجاهزة…</string>
+    <plurals name="drops_claimed_all">
+        <item quantity="zero">لم تُستلَم أي مكافأة</item>
+        <item quantity="one">تم استلام مكافأة واحدة!</item>
+        <item quantity="two">تم استلام مكافأتين!</item>
+        <item quantity="few">تم استلام %1$d مكافآت!</item>
+        <item quantity="many">تم استلام %1$d مكافأة!</item>
+        <item quantity="other">تم استلام %1$d مكافأة!</item>
+    </plurals>
+    <plurals name="drops_claimed_some">
+        <item quantity="zero">لم تُستلَم أي مكافأة؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="one">تم استلام مكافأة واحدة؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="two">تم استلام مكافأتين؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="few">تم استلام %1$d مكافآت؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="many">تم استلام %1$d مكافأة؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="other">تم استلام %1$d مكافأة؛ <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+    </plurals>
+    <string name="drops_none_ready">لا مكافآت جاهزة للاستلام الآن.</string>
+
+    <plurals name="drops_rewards">
+        <item quantity="zero">لا مكافآت</item>
+        <item quantity="one">مكافأة واحدة</item>
+        <item quantity="two">مكافأتان</item>
+        <item quantity="few">%1$d مكافآت</item>
+        <item quantity="many">%1$d مكافأة</item>
+        <item quantity="other">%1$d مكافأة</item>
+    </plurals>
+    <plurals name="drops_rewards_ready">
+        <item quantity="zero">لا مكافآت جاهزة للاستلام</item>
+        <item quantity="one">مكافأة واحدة جاهزة للاستلام</item>
+        <item quantity="two">مكافأتان جاهزتان للاستلام</item>
+        <item quantity="few">%1$d مكافآت جاهزة للاستلام</item>
+        <item quantity="many">%1$d مكافأة جاهزة للاستلام</item>
+        <item quantity="other">%1$d مكافأة جاهزة للاستلام</item>
+    </plurals>
+    <string name="drops_all_claimed">تم استلام كل المكافآت</string>
+    <string name="drops_watch">المشاهدة المطلوبة: <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_watch_range">المشاهدة المطلوبة: <xliff:g id="shortest" example="30m">%1$s</xliff:g> – <xliff:g id="longest" example="2h">%2$s</xliff:g></string>
+    <string name="drops_badge_ready">جاهزة</string>
+    <string name="drops_badge_claimed">مُستلَمة</string>
+
+    <string name="drops_campaign">حملة Drops</string>
+    <string name="drops_ends">تنتهي في <xliff:g id="date" example="Oct 20">%1$s</xliff:g></string>
+    <string name="drops_watched">تمت مشاهدة <xliff:g id="time" example="1h 20m">%1$s</xliff:g></string>
+    <string name="drops_watch_eligible">مشاهدة بث مؤهَّل</string>
+    <string name="drops_watch_eligible_about">يُحتسب وقت المشاهدة تلقائيًا أثناء التشغيل</string>
+    <string name="drops_watch_eligible_signed_out">لكسب وقت المشاهدة، يلزم تسجيل الدخول من الإعدادات ← الحساب</string>
+    <string name="drops_watch_eligible_tracking_off">يلزم تفعيل «احتساب وقت مشاهدة Drops» في الإعدادات ← الحساب</string>
+    <string name="drops_link_account">ربط حساب اللعبة</string>
+    <string name="drops_link_account_required">مطلوب قبل استلام مكافآت <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+    <string name="drops_link_account_about">يمكنك مسح الرمز بهاتفك لربط حسابك</string>
+    <string name="drops_link_qr_title">ربط حسابك</string>
+    <string name="drops_link_qr_body">بمسح الرمز بهاتفك يمكنك ربط حسابك في <xliff:g id="company" example="Facepunch">%1$s</xliff:g> بحساب Kick لتصل المكافآت المُستلَمة إلى اللعبة.</string>
+    <string name="drops_manage">الإدارة على <xliff:g id="address">kick.com/drops</xliff:g></string>
+    <string name="drops_manage_about">فتح مخزون Kick Drops على هاتفك</string>
+    <string name="drops_manage_qr_title">مخزون Kick Drops</string>
+    <string name="drops_manage_qr_body">يمكنك مسح الرمز بهاتفك لعرض حسابات الألعاب المرتبطة والمكافآت المُستلَمة على Kick.</string>
+
+    <string name="drops_unnamed_reward">مكافأة Drops</string>
+    <string name="drops_reward_claimed">مُستلَمة • تمت مشاهدة <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_reward_ready">اكتمل وقت المشاهدة (<xliff:g id="time" example="2h">%1$s</xliff:g>) — يمكن استلامها الآن باختيارها</string>
+    <string name="drops_reward_progress"><xliff:g id="watched" example="30m">%1$s</xliff:g> / <xliff:g id="needed" example="2h">%2$s</xliff:g> • بقيت مشاهدة <xliff:g id="remaining" example="1h 30m">%3$s</xliff:g></string>
+    <string name="drops_reward_requires">تتطلب مشاهدة بث مؤهَّل لمدة <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_reward_requires_sign_in">تتطلب مشاهدة <xliff:g id="time" example="2h">%1$s</xliff:g> • يلزم تسجيل الدخول للاحتساب</string>
+    <string name="drops_value_claimed">مُستلَمة</string>
+    <string name="drops_value_claim">استلام</string>
+    <string name="drops_already_claimed">سبق استلام <xliff:g id="reward">%1$s</xliff:g></string>
+    <string name="drops_claiming">جارٍ استلام <xliff:g id="reward">%1$s</xliff:g>…</string>
+    <string name="drops_claimed">تم استلام <xliff:g id="reward">%1$s</xliff:g>!</string>
+    <string name="drops_claim_not_yet">تعذّر استلام هذه المكافأة بعد. قد يلزم ربط حساب لعبتك على <xliff:g id="address">kick.com/drops</xliff:g>.</string>
+    <string name="drops_claim_sign_in">لاستلام مكافآت Drops، يلزم تسجيل الدخول إلى حسابك على Kick.</string>
+    <string name="drops_claim_failed">تعذّر على Kick إتمام استلام هذه المكافأة الآن. يمكنك إعادة المحاولة بعد لحظات.</string>
+
+    <string name="drops_streams_title">بثوث مباشرة مؤهَّلة</string>
+    <string name="drops_streams_subtitle">يمكنك اختيار بث مباشر لبدء احتساب وقت المشاهدة للعبة <xliff:g id="game" example="Rust">%1$s</xliff:g>.</string>
+    <string name="drops_streams_loading">جارٍ تحميل البثوث المباشرة…</string>
+    <string name="drops_streams_error">تعذّر تحميل البثوث المباشرة لهذه الحملة.</string>
+    <string name="drops_streams_none">لا قنوات مؤهَّلة تبث الآن</string>
+    <string name="drops_streams_none_about">يمكنك المحاولة لاحقًا أو استكشاف <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+
+    <!-- ======== Updating Sidekick ======== -->
+    <string name="update_schedule_open">عند كل فتح للتطبيق</string>
+    <string name="update_schedule_daily">مرة يوميًا</string>
+    <string name="update_schedule_off_about">فقط عند البحث عنها من الإعدادات</string>
+    <string name="update_error_not_github">هذا التحديث ليس من صفحة Sidekick على GitHub، لذا لم يُنزَّل.</string>
+    <string name="update_error_redirected">وُجِّه التنزيل إلى مكان غير GitHub، لذا أُوقف.</string>
+    <string name="update_error_code">فشل التنزيل (%1$d)</string>
+    <string name="update_error_empty">الملف المُنزَّل فارغ</string>
+    <string name="update_error_other">فشل التنزيل</string>
+    <string name="update_error_incomplete">الملف المُنزَّل ليس تطبيقًا كاملًا. يمكنك إعادة المحاولة.</string>
+    <string name="update_error_not_sidekick">الملف المُنزَّل ليس Sidekick، لذا لن يُثبَّت.</string>
+    <string name="update_error_signature">هذا التحديث غير موقَّع من مطوّر Sidekick، لذا لن يُثبَّت. يمكنك الحصول على Sidekick من <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g> بدلًا منه.</string>
+    <string name="update_error_offline">توقف التنزيل. يُرجى التحقق من اتصال الإنترنت ثم إعادة المحاولة.</string>
+
+    <string name="update_checking">جارٍ البحث عن تحديثات…</string>
+    <string name="update_latest">لديك أحدث إصدار.</string>
+    <string name="update_check_offline">تعذّر البحث عن تحديثات. يُرجى التحقق من اتصال الإنترنت ثم إعادة المحاولة.</string>
+    <string name="update_check_failed">تعذّر البحث عن تحديثات. لم يستجب GitHub. يمكنك إعادة المحاولة بعد بضع دقائق.</string>
+
+    <string name="update_available">يتوفر تحديث</string>
+    <string name="update_no_notes">إصدار أحدث من Sidekick جاهز.</string>
+    <string name="update_now">التحديث الآن</string>
+    <string name="update_not_now">ليس الآن</string>
+    <string name="update_skip">تخطي هذا الإصدار</string>
+
+    <string name="update_title">التحديث إلى <xliff:g id="version" example="1.13.0">%1$s</xliff:g></string>
+    <string name="update_starting">جارٍ بدء التنزيل…</string>
+    <string name="update_progress">تم تنزيل <xliff:g id="done" example="1.2">%1$s</xliff:g> من <xliff:g id="total" example="2.4">%2$s</xliff:g> ميغابايت</string>
+    <string name="update_almost_done">على وشك الانتهاء</string>
+    <string name="update_seconds_left">بقي %1$d ث</string>
+    <string name="update_minutes_left">بقي %1$d د %2$d ث</string>
+    <string name="update_long_wait">قد يستغرق هذا بعض الوقت</string>
+    <string name="update_failed">لم يكتمل التنزيل</string>
+    <string name="update_ready">جاهز للتثبيت</string>
+    <string name="update_downloaded">تم تنزيل Sidekick <xliff:g id="version" example="1.13.0">%1$s</xliff:g>.</string>
+    <string name="update_install_now">التثبيت الآن</string>
+    <string name="update_install">تثبيت</string>
+    <string name="update_allow">السماح بالتثبيت</string>
+    <string name="update_allow_about">بعد السماح لتطبيق Sidekick بتثبيت التحديثات، يأتي دور زر «تثبيت».</string>
+    <string name="update_allow_fire_tv">يلزم فتح الإعدادات ← My Fire TV ← خيارات المطوّر ← تثبيت التطبيقات غير المعروفة، ثم تفعيل Sidekick.</string>
+    <string name="update_installer_error">تعذّر فتح أداة التثبيت: <xliff:g id="message">%1$s</xliff:g></string>
+
+    <!-- ======== What went wrong ======== -->
+    <string name="error_kick_blocked">رفض الفحص الأمني في Kick اتصال Sidekick مؤقتًا. عادةً ما يزول ذلك خلال بضع دقائق.</string>
+    <string name="error_kick_rate_limited">يحدّ Kick من عدد الطلبات الآن. يمكنك إعادة المحاولة بعد دقيقة.</string>
+    <string name="error_sign_in_expired">انتهت صلاحية تسجيل دخولك إلى Kick. يمكنك تسجيل الدخول مجددًا من الإعدادات ← الحساب.</string>
+    <string name="error_sign_in_expired_on_tv">انتهت صلاحية تسجيل دخولك إلى Kick. يمكنك تسجيل الدخول مجددًا على تلفزيونك (الإعدادات ← الحساب).</string>
+    <string name="error_kick_not_found">لم يعثر Kick على ذلك. ربما تغيّر اسمه أو حُذف.</string>
+    <string name="error_kick_server">يواجه Kick مشكلة الآن. يمكنك إعادة المحاولة بعد قليل.</string>
+    <string name="error_kick_unexpected">لم يستجب Kick بالشكل الذي يتوقعه Sidekick. يمكنك إعادة المحاولة بعد قليل.</string>
+    <string name="error_kick_offline">تعذّر على Sidekick الوصول إلى Kick. يُرجى التحقق من اتصال الإنترنت ثم إعادة المحاولة.</string>
+    <string name="error_kick_other">حدث خطأ أثناء الاتصال بـ Kick. يمكنك إعادة المحاولة بعد قليل.</string>
+    <string name="error_no_connection">تعذّر الوصول إلى Kick. يُرجى التحقق من اتصال الإنترنت.</string>
+    <string name="error_no_connection_tv">تعذّر الوصول إلى Kick. يُرجى التحقق من اتصال تلفزيونك بالإنترنت.</string>
+    <string name="error_too_many_tries">محاولات كثيرة. يُرجى الانتظار قليلًا.</string>
+
+    <string name="follow_saved_signed_out">تم الحفظ على هذا التلفزيون، لكن انتهت صلاحية تسجيل دخولك إلى Kick. لتحديث حسابك، يلزم تسجيل الدخول مجددًا.</string>
+    <string name="follow_saved_for_later">تم الحفظ على هذا التلفزيون. لم يقبل Kick المتابعة بعد، لذا سيعيد Sidekick المحاولة لاحقًا.</string>
+    <string name="unfollow_saved_for_later">تم الحفظ على هذا التلفزيون. لم يقبل Kick إلغاء المتابعة بعد، لذا سيعيد Sidekick المحاولة لاحقًا.</string>
+
+    <!-- ======== Test my connection ======== -->
+    <string name="test_running">جارٍ اختبار اتصالك…</string>
+    <string name="test_running_about">يستغرق هذا بضع ثوانٍ ويُنزّل جزءًا قصيرًا من فيديو.</string>
+    <string name="test_step_internet">اتصال الإنترنت</string>
+    <string name="test_step_names">العثور على خوادم Kick (DNS)</string>
+    <string name="test_step_api">موقع Kick</string>
+    <string name="test_step_video">سرعة الفيديو</string>
+    <string name="test_step_chat">خادم الدردشة</string>
+    <string name="test_again">إعادة الاختبار</string>
+    <string name="test_change_dns">تغيير خادم DNS</string>
+    <string name="test_dns_about">يُعاد الاختبار بالخادم الذي يقع عليه اختيارك.</string>
+
+    <string name="test_checking">جارٍ الفحص…</string>
+    <string name="test_passed">سليم</string>
+    <string name="test_failed">فشل</string>
+    <string name="test_skipped">تم التخطي</string>
+    <string name="test_not_connected">غير متصل</string>
+    <string name="test_connected">متصل</string>
+    <string name="test_found">موجودة</string>
+    <string name="test_some_missing">بعضها ناقص</string>
+    <string name="test_not_found">غير موجودة</string>
+    <string name="test_turned_away">مرفوض</string>
+    <string name="test_error">خطأ</string>
+    <string name="test_no_answer">لا استجابة</string>
+
+    <string name="verdict_no_network">تلفزيونك غير متصل بالإنترنت.</string>
+    <string name="verdict_no_network_advice">يُرجى التحقق من شبكة Wi-Fi أو كابل الشبكة في التلفزيون، ثم إعادة الاختبار.</string>
+    <string name="verdict_no_internet">تلفزيونك متصل بشبكتك، لكن الإنترنت لا يصل إليه.</string>
+    <string name="verdict_no_internet_advice">يمكنك إعادة تشغيل الراوتر ثم إعادة الاختبار. إن كانت الأجهزة الأخرى بلا إنترنت أيضًا، فالمشكلة من مزوّد الإنترنت.</string>
+    <string name="verdict_dns_none">الإنترنت لديك يعمل، لكن خادم DNS لا يستطيع العثور على Kick.</string>
+    <string name="verdict_dns_video">لا يستطيع خادم DNS لديك العثور على خادم الفيديو في Kick.</string>
+    <string name="verdict_dns_some">لا يستطيع خادم DNS لديك العثور على بعض خوادم Kick.</string>
+    <string name="verdict_try_dns">يمكنك تجربة خادم DNS آخر من الإعدادات ← التشغيل.</string>
+    <string name="verdict_kick_unreachable">الإنترنت لديك يعمل، لكن لا يمكن الوصول إلى أي من خوادم Kick من هنا.</string>
+    <string name="verdict_kick_unreachable_advice">ربما يحجب مزوّد الإنترنت Kick أو يواجه مشكلة في الوصول إليه. يمكنك تجربة خادم DNS آخر من الإعدادات ← التشغيل.</string>
+    <string name="verdict_turned_away">الإنترنت لديك سليم، لكن Kick يرفض هذا التلفزيون مؤقتًا.</string>
+    <string name="verdict_turned_away_advice">عادةً ما يزول ذلك من تلقاء نفسه. يُرجى الانتظار بضع دقائق ثم إعادة المحاولة.</string>
+    <string name="verdict_kick_trouble">الإنترنت لديك سليم، لكن Kick يواجه مشكلة.</string>
+    <string name="verdict_kick_trouble_advice">لا شيء يحتاج إلى إصلاح من جهتك. يمكنك إعادة المحاولة بعد قليل.</string>
+    <string name="verdict_website_unreachable">الإنترنت لديك يعمل، لكن موقع Kick لا يستجيب.</string>
+    <string name="verdict_website_unreachable_advice">يمكنك إعادة الاختبار بعد قليل، أو تجربة خادم DNS آخر من الإعدادات ← التشغيل.</string>
+    <string name="verdict_video_unreachable">الإنترنت لديك سليم، لكن خادم الفيديو في Kick لا يستجيب.</string>
+    <string name="verdict_video_unreachable_advice">ربما يواجه مزوّد الإنترنت مشكلة في الوصول إليه. يمكنك تجربة خادم DNS آخر من الإعدادات ← التشغيل.</string>
+    <string name="verdict_chat_unreachable">يستجيب Kick، لكن خادم الدردشة لا يستجيب.</string>
+    <string name="verdict_only_chat_unreachable">الفيديو سليم، لكن خادم الدردشة لا يستجيب.</string>
+    <string name="verdict_chat_advice">ربما يحجب شيء في شبكتك، مثل مانع إعلانات أو جدار حماية، موقع <xliff:g id="address">pusher.com</xliff:g> الذي يستخدمه Kick للدردشة.</string>
+    <string name="verdict_untested">اتصالك بـ Kick يعمل، لكن تعذّر اختبار سرعة الفيديو.</string>
+    <string name="verdict_untested_advice">لم يتوفر بث مباشر للاختبار به. يمكنك إعادة المحاولة بعد لحظات.</string>
+    <string name="verdict_good">اتصالك يبدو جيدًا.</string>
+    <string name="verdict_good_for">اتصالك يبدو جيدًا، وسرعته تكفي لجودة <xliff:g id="quality" example="1080p">%1$s</xliff:g>.</string>
+    <string name="verdict_good_advice">يصل الفيديو بسرعة <xliff:g id="speed" example="25 Mbps">%1$s</xliff:g>. إن استمر بث واحد في التوقف، فالسبب على الأرجح اتصال صاحب البث نفسه.</string>
+    <string name="verdict_slow">يصل الفيديو من Kick ببطء.</string>
+    <string name="verdict_slow_video_server">الإنترنت لديك سليم، لكن خادم الفيديو في Kick بطيء من هنا.</string>
+    <string name="verdict_slow_internet">اتصال الإنترنت لديك بطيء الآن.</string>
+    <string name="verdict_try_quality">يمكنك تجربة جودة <xliff:g id="quality" example="480p">%1$s</xliff:g>. يصل الفيديو بسرعة <xliff:g id="speed" example="2.5 Mbps">%2$s</xliff:g>، بينما تحتاج جودة <xliff:g id="best_quality" example="1080p">%3$s</xliff:g> إلى نحو <xliff:g id="needed_speed" example="10 Mbps">%4$s</xliff:g>.</string>
+    <string name="verdict_too_slow">يصل الفيديو بسرعة <xliff:g id="speed" example="0.4 Mbps">%1$s</xliff:g>، وهي بطيئة حتى لأدنى جودة. يمكنك تقريب التلفزيون من الراوتر أو استخدام كابل شبكة، ثم إعادة الاختبار.</string>
+</resources>

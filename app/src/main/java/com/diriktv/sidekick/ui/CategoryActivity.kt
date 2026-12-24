@@ -69,7 +69,7 @@ class CategoryActivity : FragmentActivity() {
                 done = page.next == null
                 if (first) {
                     errorRetry.hide()
-                    status.text = if (page.items.isEmpty()) "Nobody is live here right now." else ""
+                    status.text = if (page.items.isEmpty()) getString(R.string.category_empty) else ""
                     list.post { list.layoutManager?.findViewByPosition(1)?.requestFocus() }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -77,7 +77,7 @@ class CategoryActivity : FragmentActivity() {
             } catch (e: Exception) {
                 // Not marked done, so the button (or scrolling on, for later pages) tries again.
                 if (adapter.itemCount <= 1) {
-                    errorRetry.show("Couldn't load streams", e) { load() }
+                    errorRetry.show(getString(R.string.category_error), e) { load() }
                     errorRetry.focusable?.requestFocus()
                 }
             } finally {

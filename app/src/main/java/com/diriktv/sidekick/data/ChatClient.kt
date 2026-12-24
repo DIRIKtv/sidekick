@@ -2,6 +2,7 @@ package com.diriktv.sidekick.data
 
 import android.os.Handler
 import android.os.Looper
+import com.diriktv.sidekick.R
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -26,7 +27,11 @@ data class ChatMessage(
     val replyText: String? = null,
     /** Kick's id for the sender (needed to reply to them). */
     val senderId: Int = 0,
-)
+    /** Set once it was removed on Kick, when removed messages stay visible: by whom. */
+    val removal: Removal? = null,
+) {
+    val deleted get() = removal != null
+}
 
 /** Chat's restrictions, as Kick reports them for the chatroom. */
 data class ChatModes(
@@ -38,12 +43,16 @@ data class ChatModes(
     val emotesOnly: Boolean = false,
 ) {
     /** "Slow mode 10s • Followers only (10 min)", or null when chat is open to everyone. */
-    fun describe(): String? = listOfNotNull(
-        if (slowSeconds > 0) "Slow mode ${slowSeconds}s" else null,
-        if (followersOnly) "Followers only" + if (followMinutes > 0) " (${followMinutes} min)" else "" else null,
-        if (subsOnly) "Subscribers only" else null,
-        if (emotesOnly) "Emotes only" else null,
-    ).joinToString("  •  ").ifEmpty { null }
+    fun describe(): UiText? = listOfNotNull(
+        if (slowSeconds > 0) uiText(R.string.chat_mode_slow, slowSeconds) else null,
+        when {
+            !followersOnly -> null
+            followMinutes > 0 -> uiText(R.string.chat_mode_followers_for, followMinutes)
+            else -> uiText(R.string.chat_mode_followers)
+        },
+        if (subsOnly) uiText(R.string.chat_mode_subscribers) else null,
+        if (emotesOnly) uiText(R.string.chat_mode_emotes) else null,
+    ).takeIf { it.isNotEmpty() }?.let { UiText.Joined(it, "  •  ") }
 }
 
 /** Chat modes from a chatroom object (the channel API's "chatroom", or a ChatroomUpdatedEvent). */
@@ -65,22 +74,18 @@ fun parseChatModes(o: JSONObject): ChatModes {
 }
 
 /** Something that happened in chat other than a message, as a line for chat to show. */
-data class ChatEvent(val text: String)
+data class ChatEvent(val text: UiText)
 
 /** "x was banned" / "x was timed out for 10 minutes", from a UserBannedEvent. Returns the user and the line. */
-fun parseBan(data: JSONObject): Pair<String, String>? {
+fun parseBan(data: JSONObject): Pair<String, UiText>? {
     val user = data.optJSONObject("user")?.optStringOrNull("username") ?: return null
     val minutes = data.optInt("duration")
     val permanent = data.optBoolean("permanent") || minutes <= 0
-    val text = if (permanent) "$user was banned" else "$user was timed out for ${BanLength.of(minutes)}"
-    return user to text
-}
-
-private object BanLength {
-    fun of(m: Int) = when {
-        m % 1440 == 0 -> "${m / 1440} day" + if (m / 1440 != 1) "s" else ""
-        m % 60 == 0 -> "${m / 60} hour" + if (m / 60 != 1) "s" else ""
-        else -> "$m minute" + if (m != 1) "s" else ""
+    return user to when {
+        permanent -> uiText(R.string.chat_banned, user)
+        minutes % 1440 == 0 -> uiCount(R.plurals.chat_timed_out_days, minutes / 1440, user, minutes / 1440)
+        minutes % 60 == 0 -> uiCount(R.plurals.chat_timed_out_hours, minutes / 60, user, minutes / 60)
+        else -> uiCount(R.plurals.chat_timed_out_minutes, minutes, user, minutes)
     }
 }
 
@@ -88,16 +93,18 @@ private object BanLength {
 fun parseChatEvent(event: String, data: JSONObject): ChatEvent? = when (event) {
     "App\\Events\\SubscriptionEvent" -> data.optStringOrNull("username")?.let { u ->
         val months = data.optInt("months")
-        ChatEvent(if (months > 1) "$u subscribed for $months months" else "$u subscribed")
+        ChatEvent(if (months > 1) uiCount(R.plurals.chat_subscribed_months, months, u, months) else uiText(R.string.chat_subscribed, u))
     }
     "App\\Events\\GiftedSubscriptionsEvent" -> {
-        val gifter = data.optStringOrNull("gifter_username") ?: "Someone"
+        val gifter = data.optStringOrNull("gifter_username") ?: uiText(R.string.chat_anonymous_gifter)
         val n = data.optJSONArray("gifted_usernames")?.length() ?: 0
-        if (n <= 0) null else ChatEvent(if (n == 1) "$gifter gifted a sub to ${data.getJSONArray("gifted_usernames").optString(0)}" else "$gifter gifted $n subs")
+        if (n <= 0) null
+        else ChatEvent(if (n == 1) uiText(R.string.chat_gifted_sub_to, gifter, data.getJSONArray("gifted_usernames").optString(0))
+            else uiCount(R.plurals.chat_gifted_subs, n, gifter, n))
     }
     "App\\Events\\StreamHostEvent" -> data.optStringOrNull("host_username")?.let { h ->
         val n = data.optInt("number_viewers")
-        ChatEvent(if (n > 0) "$h is hosting with $n viewers" else "$h is hosting")
+        ChatEvent(if (n > 0) uiCount(R.plurals.chat_hosting_viewers, n, h, n) else uiText(R.string.chat_hosting, h))
     }
     else -> null
 }
@@ -208,8 +215,9 @@ class ChatClient(
     private val appKey: String,
     private val cluster: String,
     private val onMessage: (ChatMessage) -> Unit,
-    private val onDeleted: (String) -> Unit,
-    private val onStatus: (String) -> Unit,
+    /** A message was removed: its id, and who did it. */
+    private val onDeleted: (String, Removal) -> Unit,
+    private val onStatus: (UiText) -> Unit,
     private val channelId: Int = 0,
     private val onRaid: (RaidTarget) -> Unit = {},
     /** The pinned message changed: the new one, or null when it was unpinned. */
@@ -217,7 +225,7 @@ class ChatClient(
     /** A poll started or its results changed; null when it ended. */
     private val onPoll: (ChatPoll?) -> Unit = {},
     /** A user was banned or timed out: their name, and a line saying so. */
-    private val onBan: (String, String) -> Unit = { _, _ -> },
+    private val onBan: (String, UiText) -> Unit = { _, _ -> },
     /** A moderator cleared chat. */
     private val onCleared: () -> Unit = {},
     /** A sub, gifted subs or a host. */
@@ -267,7 +275,7 @@ class ChatClient(
         // One line per outage, not one per failed attempt.
         if (!announcedOutage) {
             announcedOutage = true
-            post { onStatus("Chat disconnected, reconnecting…") }
+            post { onStatus(uiText(R.string.chat_disconnected)) }
         }
         val delay = (1000L shl retries.coerceAtMost(5)).coerceAtMost(30_000L)
         retries++
@@ -295,7 +303,7 @@ class ChatClient(
                     announcedOutage = false
                     val missed = wasDown
                     wasDown = false
-                    post { onStatus("Connected to chat") }
+                    post { onStatus(uiText(R.string.chat_connected)) }
                     if (missed) post { onReconnected() }
                 }
             "pusher:ping" -> ws.send("""{"event":"pusher:pong","data":{}}""")
@@ -340,8 +348,8 @@ class ChatClient(
             }
             "App\\Events\\MessageDeletedEvent" -> {
                 val data = try { JSONObject(msg.optString("data")) } catch (e: Exception) { return }
-                val id = data.optJSONObject("message")?.optString("id") ?: return
-                post { onDeleted(id) }
+                val (id, by) = parseDeletion(data) ?: return
+                post { onDeleted(id, by) }
             }
             else -> if (msg.optString("event").contains("Prediction", ignoreCase = true)) post { onPrediction() }
         }

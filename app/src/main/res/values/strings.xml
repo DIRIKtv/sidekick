@@ -1,4 +1,615 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Sidekick</string>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Sidekick is an app for watching Kick (a live-streaming site) on a TV, used with a remote. These files hold its
+         text: strings.xml (menus, pages, messages), strings_settings.xml, strings_player.xml (watching and chat) and
+         strings_phone.xml (pages a phone opens). To translate, copy the four into values-<language> and translate what's
+         between the tags. donottranslate.xml isn't copied.
+
+         - Keep %1$s, %2$d and <xliff:g> tags with what's in them; they can be moved within the sentence.
+         - Give every plural the forms your language has (Android's quantities: zero, one, two, few, many, other).
+         - Write ' as \' and " as \". Keep the double quotes around a whole text: they keep its extra spaces.
+         - Keep the names Kick, Sidekick, 7TV, GitHub and Sentry, and symbols such as ☰ ◀ ▶ • →.
+         - It's read from a sofa: short is better than exact, above all where a comment gives a length. -->
+
+    <!-- ======== About this translation ======== -->
+
+    <!-- The language code of THIS file's text: "es", "pt-BR", "tr", "ar"… Not a word to translate. The pages shown on
+         phones use it for their language and reading direction. -->
+    <string name="translation_language">en</string>
+
+    <!-- ======== Shared by several screens ======== -->
+
+    <!-- State of a setting, shown at the right of its row and read out for its switch. -->
+    <string name="on">On</string>
+    <!-- State of a setting, a menu row or the sleep timer. -->
+    <string name="off">Off</string>
+    <!-- Small note under the option Sidekick suggests, in a list of choices. -->
+    <string name="recommended">Recommended</string>
+    <!-- Sizes offered for chat text and emotes. -->
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="size_extra_large">Extra large</string>
+    <!-- Button. Closes a question or a sheet without doing anything. -->
+    <string name="cancel">Cancel</string>
+    <!-- Button. Closes a window. Verb. -->
+    <string name="close">Close</string>
+    <!-- Button. Loads something again after an error. -->
+    <string name="try_again">Try again</string>
+    <!-- On the button above while it's loading. -->
+    <string name="trying_again">Trying again…</string>
+    <!-- Button or menu row that starts the sign-in to a Kick account. Verb. -->
+    <string name="sign_in">Sign in</string>
+    <!-- Small tag on a picture of a stream that's on right now. Very little room: about 6 letters. Keep the capitals
+         if your language uses them this way. -->
+    <string name="live_badge">LIVE</string>
+    <!-- The same tag with a dot in front, for a line of text. Keep the dot. -->
+    <string name="live_dot">● LIVE</string>
+    <!-- The same word in normal letters: the stream is shown as it happens, not a recording. -->
+    <string name="live">Live</string>
+    <!-- Under a channel's name: it's streaming at this moment. -->
+    <string name="live_now">Live now</string>
+    <!-- Under a channel's name: it isn't streaming. -->
+    <string name="offline">Offline</string>
+    <!-- What the page calls a clip that has no title. A clip is a short highlight cut from a stream. -->
+    <string name="clip">Clip</string>
+    <!-- The list of channels you follow; also a small tag on a channel that's in it. Noun, not a verb. -->
+    <string name="following">Following</string>
+
+    <!-- ======== Numbers, sizes and times ======== -->
+    <!-- %1$s is a number already written the way your language writes numbers. -->
+
+    <!-- Shortened thousands: 12.3K. Use the short form your language uses, if it differs. -->
+    <string name="count_thousands"><xliff:g id="number" example="12.3">%1$s</xliff:g>K</string>
+    <!-- Shortened millions: 1.2M. -->
+    <string name="count_millions"><xliff:g id="number" example="1.2">%1$s</xliff:g>M</string>
+    <!-- How many people are watching a stream. %1$s is the number, maybe shortened (12.3K). Shown on small tags. -->
+    <plurals name="viewers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> watching</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> watching</item>
+    </plurals>
+    <!-- How many people follow a channel. %1$s is the number, maybe shortened. -->
+    <plurals name="followers">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> follower</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> followers</item>
+    </plurals>
+    <!-- How often a clip or past broadcast was watched. %1$s is the number, maybe shortened. -->
+    <plurals name="views">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> view</item>
+        <item quantity="other"><xliff:g id="count" example="12.3K">%1$s</xliff:g> views</item>
+    </plurals>
+    <string name="size_gb"><xliff:g id="size" example="1.2">%1$s</xliff:g> GB</string>
+    <string name="size_mb"><xliff:g id="size" example="12">%1$s</xliff:g> MB</string>
+    <string name="size_kb"><xliff:g id="size" example="640">%1$s</xliff:g> KB</string>
+    <plurals name="size_bytes">
+        <item quantity="one">%1$d byte</item>
+        <item quantity="other">%1$d bytes</item>
+    </plurals>
+    <!-- Megabits per second, a speed. -->
+    <string name="unit_mbps">%1$.1f Mbps</string>
+    <string name="unit_mbps_whole">%1$.0f Mbps</string>
+    <!-- Seconds, like 0.4 s. -->
+    <string name="unit_seconds_decimal">%1$.1f s</string>
+    <!-- A width in dp, Android's unit of size. -->
+    <string name="unit_dp">%1$ddp</string>
+    <!-- Lengths of time, shortened as far as your language allows: m = minutes, h = hours, s = seconds. -->
+    <string name="duration_minutes">%1$dm</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="duration_minutes_seconds">%1$dm %2$ds</string>
+    <!-- How long ago something happened, shortened: m = minutes, h = hours, d = days, mo = months. Shown on cards. -->
+    <string name="ago_now">just now</string>
+    <string name="ago_minutes">%1$dm ago</string>
+    <string name="ago_hours">%1$dh ago</string>
+    <string name="ago_days">%1$dd ago</string>
+    <plurals name="ago_months">
+        <item quantity="one">%1$dmo ago</item>
+        <item quantity="other">%1$dmo ago</item>
+    </plurals>
+
+    <!-- ======== Side menus and questions ======== -->
+
+    <!-- Small line above a question such as "Clear the cache?". Shown in capitals. -->
+    <string name="confirm_eyebrow">Are you sure?</string>
+    <!-- At the bottom of a side menu: the button on the remote and what it does. ◀ is the remote's left arrow. BACK is
+         the name of the remote's Back button. -->
+    <string name="sheet_back">"◀  Back"</string>
+    <string name="sheet_close">BACK to close</string>
+    <!-- On a past broadcast's picture: it's still being streamed and recorded. Keep the dot. About 12 letters. -->
+    <string name="recording">● Recording</string>
+
+    <!-- ======== Side menu ======== -->
+    <!-- Always on screen at the left. Very little room: about 12 letters each, on one line. -->
+
+    <string name="nav_home">Home</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_search">Search</string>
+    <!-- Kick Drops, rewards for watching. Usually left in English. -->
+    <string name="nav_drops">Drops</string>
+    <string name="nav_settings">Settings</string>
+    <!-- At the bottom of the menu in place of the account's name. About 16 letters. -->
+    <string name="nav_sign_in_again">Sign in again</string>
+    <!-- Small number on a menu icon when there are more than 99. -->
+    <string name="nav_badge_many">99+</string>
+    <!-- Read out by a screen reader for the menu's items. -->
+    <plurals name="nav_drops_ready">
+        <item quantity="one">Drops, %1$d ready to claim</item>
+        <item quantity="other">Drops, %1$d ready to claim</item>
+    </plurals>
+    <plurals name="nav_following_live">
+        <item quantity="one">Following, %1$d live</item>
+        <item quantity="other">Following, %1$d live</item>
+    </plurals>
+    <string name="nav_account_expired">Your Kick sign-in has expired. Sign in again</string>
+    <string name="signed_in_as">Signed in as <xliff:g id="user" example="ann">%1$s</xliff:g></string>
+    <string name="sign_in_to_kick">Sign in to Kick</string>
+    <!-- Short note after pressing Back on the main screen; pressing it a second time closes the app. -->
+    <string name="press_back_again">Press back again to exit</string>
+
+    <!-- ======== Shown when the app opens ======== -->
+
+    <!-- Title of the list of changes after an update (the list itself stays in English). -->
+    <string name="whats_new">What\'s new</string>
+    <!-- After a crash. -->
+    <string name="crash_title">Sidekick closed unexpectedly</string>
+    <!-- Small line above that title: when it happened. -->
+    <string name="crash_eyebrow">Last time</string>
+    <string name="crash_send_automatically">Send future reports automatically</string>
+    <!-- Sentry is the name of the service that receives them. "Settings → Feedback" is a page in this app. -->
+    <string name="crash_send_automatically_about">From now on, the technical details of crashes and streams that won\'t play go to Sidekick\'s developer through Sentry. Your account, the channels you watch, your searches and chat are never included. You can turn this off in Settings → Feedback.</string>
+    <string name="crash_automatic_on">Problem reports are on. You can still report this crash here.</string>
+    <string name="crash_dont_report">Don\'t report</string>
+
+    <!-- ======== Home ======== -->
+
+    <!-- Titles of rows of cards. -->
+    <!-- The most-watched live streams. -->
+    <string name="home_top_live">Top live</string>
+    <!-- %1$s is a language from the list below, or "All languages". -->
+    <string name="home_top_live_in">Top live • <xliff:g id="language" example="Spanish">%1$s</xliff:g></string>
+    <string name="home_top_clips">Top clips today</string>
+    <string name="channel_top_clips">Top clips</string>
+    <!-- Past broadcasts that were started and not finished. -->
+    <string name="home_continue_watching">Continue watching</string>
+    <string name="home_recently_watched">Recently watched</string>
+    <!-- Under a channel's name: when you last watched it. %1$s is one of the "ago" texts, like "3h ago". -->
+    <string name="home_watched">Watched <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <!-- On the large picture at the top, after "LIVE": it's one of the biggest streams right now, not a channel you
+         follow. -->
+    <string name="home_featured">Featured</string>
+    <!-- Button on the large picture. Verb: watch this stream. About 10 letters. -->
+    <string name="home_watch">Watch</string>
+    <!-- Beside that button: the remote's menu button (☰) opens the channel's page. -->
+    <string name="home_channel_hint">"☰  Channel"</string>
+    <!-- %1$s is a whole sentence saying why. -->
+    <string name="home_error_refresh">Couldn\'t refresh Home. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g></string>
+    <string name="home_error_load">Couldn\'t reach Kick</string>
+    <!-- ☰ is the remote's menu button. -->
+    <string name="home_error_retry">Press ☰ to try again. Home also reloads by itself when the connection comes back.</string>
+
+    <!-- Languages that streams can be filtered by (Settings, and the title of a row on Home). -->
+    <string name="language_all">All languages</string>
+    <string name="language_en">English</string>
+    <string name="language_es">Spanish</string>
+    <string name="language_pt">Portuguese</string>
+    <string name="language_de">German</string>
+    <string name="language_fr">French</string>
+    <string name="language_it">Italian</string>
+    <string name="language_ar">Arabic</string>
+    <string name="language_tr">Turkish</string>
+    <string name="language_ru">Russian</string>
+    <string name="language_pl">Polish</string>
+    <string name="language_nl">Dutch</string>
+    <string name="language_ja">Japanese</string>
+    <string name="language_ko">Korean</string>
+
+    <!-- ======== Following ======== -->
+
+    <!-- A button at the top of the page; %1$s is the order chosen, one of the three below. -->
+    <string name="following_sort">Sort: <xliff:g id="order" example="Most viewers">%1$s</xliff:g></string>
+    <!-- Title of the menu it opens. -->
+    <string name="following_sort_title">Sort Following</string>
+    <string name="sort_viewers">Most viewers</string>
+    <!-- Channels that streamed last come first. -->
+    <string name="sort_recent">Recently live</string>
+    <!-- By name. -->
+    <string name="sort_name">A–Z</string>
+    <!-- Under an offline channel's name: when it last streamed. %1$s is one of the "ago" texts, like "3h ago". -->
+    <string name="following_last_live">Live <xliff:g id="when" example="3h ago">%1$s</xliff:g></string>
+    <!-- A past broadcast is the recording of a stream that's over. -->
+    <string name="following_no_broadcasts">No past broadcasts</string>
+    <!-- "Settings → Account" is the way to a page in this app. -->
+    <string name="following_expired">Kick sign-in expired • sign in again under Settings → Account to see all your follows</string>
+    <string name="following_empty_expired">Your Kick sign-in has expired, so your account\'s follows can\'t load.\nSign in again under Settings → Account.</string>
+    <string name="following_empty">Nothing followed yet.\n\nSign in under Settings to bring your Kick follows,\nor press ♥ in the player or on a channel page.</string>
+
+    <!-- ======== Browse ======== -->
+
+    <string name="browse_categories">Browse categories</string>
+    <string name="browse_error">Couldn\'t load categories</string>
+    <!-- A category's page: the live streams in it. -->
+    <string name="category_empty">Nobody is live here right now.</string>
+    <string name="category_error">Couldn\'t load streams</string>
+
+    <!-- ======== Search ======== -->
+
+    <!-- Grey text in the empty search box; also what the voice search asks for. -->
+    <string name="search_hint">Search Kick</string>
+    <!-- Under the box: what can be found. -->
+    <string name="search_about">Channels, live streams and categories</string>
+    <!-- Keys of the on-screen keyboard. About 6 letters. -->
+    <string name="key_space">Space</string>
+    <!-- Read out by a screen reader for keys with a picture. Delete: takes away the last letter. Clear: empties the
+         box. -->
+    <string name="key_delete">Delete</string>
+    <string name="key_clear">Clear</string>
+    <string name="key_voice">Voice search</string>
+    <!-- Headings above results. -->
+    <string name="search_recent">Recent searches</string>
+    <string name="search_popular">Popular right now</string>
+    <string name="search_categories">Categories</string>
+    <string name="search_channels">Channels</string>
+    <string name="search_empty">Type a channel, game or category</string>
+    <!-- %1$s is what was typed. -->
+    <string name="search_nothing">Nothing on Kick matches “<xliff:g id="query" example="chess">%1$s</xliff:g>”</string>
+    <string name="search_error">Couldn\'t search Kick</string>
+
+    <!-- ======== A channel's page ======== -->
+
+    <string name="channel_error">Couldn\'t load this channel</string>
+    <!-- Buttons in a row under the channel's name. One line each, about 12 letters. -->
+    <!-- Verb. -->
+    <string name="channel_watch_live">Watch live</string>
+    <!-- Verb: start following this channel. When it's followed the button says "Following". -->
+    <string name="follow">Follow</string>
+    <!-- State of the go-live alerts for this channel; pressing the button changes it. -->
+    <string name="channel_alerts_on">Alerts on</string>
+    <string name="channel_alerts_off">Alerts off</string>
+    <!-- Information about something. -->
+    <string name="about">About</string>
+    <!-- Short notes after pressing the alerts button. -->
+    <string name="channel_alerts_on_note">You\'ll be told when <xliff:g id="channel" example="ann">%1$s</xliff:g> goes live</string>
+    <string name="channel_alerts_off_note">No more go-live alerts for <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <!-- Question before unfollowing, its text and its button (a verb). "Following" is the page with that name. -->
+    <string name="unfollow_confirm">Unfollow <xliff:g id="channel" example="ann">%1$s</xliff:g>?</string>
+    <string name="unfollow_confirm_about">They\'ll be removed from Following.</string>
+    <string name="unfollow">Unfollow</string>
+    <!-- Two tabs under the buttons. -->
+    <string name="channel_broadcasts">Past broadcasts</string>
+    <string name="channel_clips">Clips</string>
+    <!-- In place of a channel's name on the card of its live stream. -->
+    <string name="channel_current_stream">Current stream</string>
+    <!-- Which clips to show: the best of … . One line, about 12 letters. -->
+    <string name="clips_today">Today</string>
+    <string name="clips_week">This week</string>
+    <string name="clips_month">This month</string>
+    <string name="clips_all">All time</string>
+    <string name="channel_no_clips">No clips yet</string>
+    <!-- %1$s is a whole sentence saying why. OK is the button in the middle of the remote. -->
+    <string name="channel_broadcasts_error">"Couldn\'t load past broadcasts. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Press OK to try again."</string>
+    <string name="channel_clips_error">"Couldn\'t load clips. <xliff:g id="reason" example="Kick is having trouble right now.">%1$s</xliff:g>  Press OK to try again."</string>
+    <!-- The menu with the channel's description and its links to other sites. -->
+    <string name="channel_about">About <xliff:g id="channel" example="ann">%1$s</xliff:g></string>
+    <string name="channel_no_links">No links</string>
+    <string name="channel_no_links_about"><xliff:g id="channel" example="ann">%1$s</xliff:g> hasn\'t added any</string>
+    <!-- Title beside a QR code: a channel's page on another site. -->
+    <string name="channel_link_title"><xliff:g id="channel" example="ann">%1$s</xliff:g> on <xliff:g id="site" example="Instagram">%2$s</xliff:g></string>
+    <string name="channel_link_body">Scan with your phone to open it.</string>
+    <!-- Read out by a screen reader for a QR code. -->
+    <string name="qr_description">QR code: scan it with your phone</string>
+
+    <!-- ======== Signing in ======== -->
+
+    <string name="login_title">Sign in with your phone</string>
+    <!-- Keep the numbers and the line breaks (\n). -->
+    <string name="login_steps">"1.  Connect your phone to the same Wi-Fi as this TV\n2.  Scan the code with your phone\'s camera\n3.  Type your Kick login on your phone"</string>
+    <!-- BACK is the remote's Back button, ☰ its menu button. -->
+    <string name="login_hint">"BACK cancels  •  ☰ signs in on the TV with the remote instead"</string>
+    <string name="login_unofficial">Sidekick is an unofficial app, not affiliated with Kick. Your login is only sent to <xliff:g id="address">kick.com</xliff:g>.</string>
+    <!-- Read out by a screen reader. -->
+    <string name="login_qr_description">QR code: scan it to sign in on your phone</string>
+    <string name="login_no_network">Phone sign-in needs the TV to be on Wi-Fi or Ethernet.</string>
+    <!-- What's happening, shown on the TV and on the phone. -->
+    <string name="login_loading">Loading <xliff:g id="address">kick.com</xliff:g>…</string>
+    <string name="login_scan">Scan the code and sign in on your phone.</string>
+    <string name="login_waiting">Got it — waiting for <xliff:g id="address">kick.com</xliff:g> to finish loading…</string>
+    <string name="login_signing_in">Signing in as <xliff:g id="user" example="ann">%1$s</xliff:g>…</string>
+    <string name="login_enter_code">Kick sent a verification code to your email. Enter it on your phone.</string>
+    <string name="login_checking_code">Checking the code…</string>
+    <string name="login_done">Signed in as <xliff:g id="user" example="ann">%1$s</xliff:g>. You can put your phone away.</string>
+    <string name="login_wrong_page">The TV isn\'t on <xliff:g id="address">kick.com</xliff:g>\'s sign-in page. Press ☰ to check it, then try again.</string>
+    <string name="login_code_wrong_page">The TV isn\'t on <xliff:g id="address">kick.com</xliff:g> right now. Press ☰ to check it, then try again.</string>
+    <!-- Security check: a test that you're not a robot. -->
+    <string name="login_security_check">Kick may be asking for a security check. Press ☰ to finish it on the TV with the remote.</string>
+
+    <!-- ======== Go-live alerts ======== -->
+    <!-- A small card in the corner when a channel you follow starts streaming. -->
+
+    <!-- Keep the dot. One line, about 25 letters. -->
+    <string name="alert_went_live">"●  JUST WENT LIVE"</string>
+    <!-- Several started at once: the biggest one's name and how many others. -->
+    <plurals name="alert_and_more">
+        <item quantity="one"><xliff:g id="channel" example="ann">%1$s</xliff:g> and %2$d more</item>
+        <item quantity="other"><xliff:g id="channel" example="ann">%1$s</xliff:g> and %2$d more</item>
+    </plurals>
+    <!-- A button on the remote and what it does: OK, or play/pause (keep the symbols). -->
+    <string name="alert_watch_ok">"OK  Watch now"</string>
+    <string name="alert_watch_play">"▶❚❚  Watch now"</string>
+
+    <!-- ======== The TV's own home screen ======== -->
+
+    <!-- Name of Sidekick's row of live streams there. -->
+    <string name="tv_row_live">Live on Kick</string>
+
+    <!-- ======== Screen readers ======== -->
+
+    <!-- Read out for the dots showing which of several large pictures is up. -->
+    <string name="step_of">Step %1$d of %2$d</string>
+
+    <!-- ======== Drops &amp; rewards ======== -->
+    <!-- "Kick Drops" is the name of Kick's rewards for watching: a game's campaign gives in-game items (rewards) after
+         enough watch time, and the viewer claims them. "Drops" is usually left in English. -->
+
+    <string name="drops_empty">No active Kick drop campaigns right now.\n\nWatch time is tracked automatically whenever a signed-in stream has active drops.</string>
+    <string name="drops_error_load">Couldn\'t load drops</string>
+    <string name="drops_error_refresh">Couldn\'t refresh drops</string>
+    <!-- Headings above groups of campaigns. -->
+    <string name="drops_signed_out">Sign in to count watch time and claim Kick Drops automatically</string>
+    <string name="drops_sign_in_expired">Your Kick sign-in has expired • sign in again to track and claim drops</string>
+    <string name="drops_header_ready">Ready to claim</string>
+    <string name="drops_header_in_progress">In progress</string>
+    <string name="drops_header_active">Active campaigns</string>
+    <!-- Campaigns whose rewards the viewer has already claimed. -->
+    <string name="drops_header_claimed">Claimed</string>
+    <!-- Buttons at the top of the page. One line each, about 30 letters. -->
+    <string name="drops_chip_sign_in">Sign in to track &amp; claim</string>
+    <string name="drops_chip_sign_in_again">Sign in again to track &amp; claim</string>
+    <!-- Verb: load the list again. -->
+    <string name="drops_chip_refresh">Refresh</string>
+    <!-- A switch: claims finished rewards by itself. -->
+    <string name="drops_chip_auto_claim_on">Auto-claim: On</string>
+    <string name="drops_chip_auto_claim_off">Auto-claim: Off</string>
+    <plurals name="drops_chip_claim_all">
+        <item quantity="one">Claim %1$d ready drop</item>
+        <item quantity="other">Claim all %1$d ready drops</item>
+    </plurals>
+    <!-- Short notes after pressing the switch above. -->
+    <string name="drops_auto_claim_turned_on">Auto-claim drops on</string>
+    <string name="drops_auto_claim_turned_off">Auto-claim drops off</string>
+    <string name="drops_claiming_all">Claiming ready drops…</string>
+    <plurals name="drops_claimed_all">
+        <item quantity="one">Claimed %1$d drop!</item>
+        <item quantity="other">Claimed %1$d drops!</item>
+    </plurals>
+    <!-- Some were claimed and then one failed. %2$s is a whole sentence saying why. -->
+    <plurals name="drops_claimed_some">
+        <item quantity="one">Claimed %1$d; <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+        <item quantity="other">Claimed %1$d; <xliff:g id="reason" example="Too many tries. Wait a moment.">%2$s</xliff:g></item>
+    </plurals>
+    <string name="drops_none_ready">No drops ready to claim right now.</string>
+
+    <!-- On a campaign's card. -->
+    <plurals name="drops_rewards">
+        <item quantity="one">%1$d reward</item>
+        <item quantity="other">%1$d rewards</item>
+    </plurals>
+    <plurals name="drops_rewards_ready">
+        <item quantity="one">%1$d reward ready to claim</item>
+        <item quantity="other">%1$d rewards ready to claim</item>
+    </plurals>
+    <string name="drops_all_claimed">All rewards claimed</string>
+    <!-- Verb: how long to watch for a reward. %1$s and %2$s are lengths of time like 30m or 2h. -->
+    <string name="drops_watch">Watch <xliff:g id="time" example="2h">%1$s</xliff:g></string>
+    <string name="drops_watch_range">Watch <xliff:g id="shortest" example="30m">%1$s</xliff:g>–<xliff:g id="longest" example="2h">%2$s</xliff:g></string>
+    <!-- Small tags on the picture. About 9 letters. Ready: a reward can be claimed. -->
+    <string name="drops_badge_ready">READY</string>
+    <string name="drops_badge_claimed">CLAIMED</string>
+
+    <!-- A campaign's menu. -->
+    <!-- Small line above the campaign's name. -->
+    <string name="drops_campaign">Drops campaign</string>
+    <!-- %1$s is a date like Oct 20. -->
+    <string name="drops_ends">Ends <xliff:g id="date" example="Oct 20">%1$s</xliff:g></string>
+    <string name="drops_watched"><xliff:g id="time" example="1h 20m">%1$s</xliff:g> watched</string>
+    <!-- Eligible: watching it counts towards the campaign's rewards. -->
+    <string name="drops_watch_eligible">Watch an eligible stream</string>
+    <string name="drops_watch_eligible_about">Accumulates watch time automatically while playing</string>
+    <string name="drops_watch_eligible_signed_out">Sign in under Settings → Account to earn watch time</string>
+    <!-- "Track drops watch time" is a switch in the settings: use the same words as settings_drops_track. -->
+    <string name="drops_watch_eligible_tracking_off">Enable Track drops watch time in Settings → Account</string>
+    <string name="drops_link_account">Link game account</string>
+    <!-- %1$s is a game. -->
+    <string name="drops_link_account_required">Required before claiming rewards for <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+    <string name="drops_link_account_about">Scan with your phone to connect your account</string>
+    <!-- Title and text beside a QR code. %1$s is a game or its maker. -->
+    <string name="drops_link_qr_title">Link your account</string>
+    <string name="drops_link_qr_body">Scan with your phone to connect your <xliff:g id="company" example="Facepunch">%1$s</xliff:g> account to Kick so claimed drops arrive in-game.</string>
+    <string name="drops_manage">Manage on <xliff:g id="address">kick.com/drops</xliff:g></string>
+    <string name="drops_manage_about">Open your Kick Drops inventory on your phone</string>
+    <string name="drops_manage_qr_title">Kick Drops inventory</string>
+    <string name="drops_manage_qr_body">Scan with your phone to view linked game accounts and claimed rewards on Kick.</string>
+
+    <!-- A reward in that menu, under its name. The placeholders are lengths of time like 30m or 2h. -->
+    <!-- Its name when Kick doesn't say one. -->
+    <string name="drops_unnamed_reward">Drop reward</string>
+    <string name="drops_reward_claimed">Claimed • <xliff:g id="time" example="2h">%1$s</xliff:g> watched</string>
+    <string name="drops_reward_ready">Watch time complete (<xliff:g id="time" example="2h">%1$s</xliff:g>) — select to claim now</string>
+    <string name="drops_reward_progress"><xliff:g id="watched" example="30m">%1$s</xliff:g> / <xliff:g id="needed" example="2h">%2$s</xliff:g> • watch <xliff:g id="remaining" example="1h 30m">%3$s</xliff:g> more</string>
+    <string name="drops_reward_requires">Watch <xliff:g id="time" example="2h">%1$s</xliff:g> on an eligible stream</string>
+    <string name="drops_reward_requires_sign_in">Requires <xliff:g id="time" example="2h">%1$s</xliff:g> watch time • sign in to track</string>
+    <!-- At the right of its row. About 9 letters. "Claimed" is a state, "Claim" is a verb: press to do it. -->
+    <string name="drops_value_claimed">Claimed</string>
+    <string name="drops_value_claim">Claim</string>
+    <!-- Short notes. %1$s is the reward's name. -->
+    <string name="drops_already_claimed"><xliff:g id="reward">%1$s</xliff:g> is already claimed</string>
+    <string name="drops_claiming">Claiming <xliff:g id="reward">%1$s</xliff:g>…</string>
+    <string name="drops_claimed">Claimed <xliff:g id="reward">%1$s</xliff:g>!</string>
+    <!-- Why a reward couldn't be claimed. -->
+    <string name="drops_claim_not_yet">Couldn\'t claim this drop yet. You may need to link your game account on <xliff:g id="address">kick.com/drops</xliff:g>.</string>
+    <string name="drops_claim_sign_in">Sign in to your Kick account to claim drops.</string>
+    <string name="drops_claim_failed">Kick couldn\'t claim this drop right now. Try again in a moment.</string>
+
+    <!-- The list of live streams that count towards a campaign. %1$s is a game. -->
+    <string name="drops_streams_title">Eligible live streams</string>
+    <string name="drops_streams_subtitle">Pick a live stream to start accumulating watch time for <xliff:g id="game" example="Rust">%1$s</xliff:g>.</string>
+    <string name="drops_streams_loading">Loading live streams…</string>
+    <string name="drops_streams_error">Couldn\'t load live streams for this campaign.</string>
+    <string name="drops_streams_none">No eligible channels are live right now</string>
+    <string name="drops_streams_none_about">Try again later or browse <xliff:g id="game" example="Rust">%1$s</xliff:g></string>
+
+    <!-- ======== Updating Sidekick ======== -->
+
+    <!-- How often Sidekick looks for a new version of itself (Settings). -->
+    <string name="update_schedule_open">Every time the app opens</string>
+    <string name="update_schedule_daily">Once a day</string>
+    <string name="update_schedule_off_about">Only when you check in Settings</string>
+    <!-- Why an update was refused. -->
+    <string name="update_error_not_github">That update isn\'t from Sidekick\'s GitHub page, so it wasn\'t downloaded.</string>
+    <string name="update_error_redirected">The download was sent somewhere other than GitHub, so it was stopped.</string>
+    <!-- %1$d is a technical error number, like 404. -->
+    <string name="update_error_code">Download failed (%1$d)</string>
+    <string name="update_error_empty">Empty download</string>
+    <string name="update_error_other">Download failed</string>
+    <string name="update_error_incomplete">The download isn\'t a complete app. Try again.</string>
+    <string name="update_error_not_sidekick">The download isn\'t Sidekick, so it won\'t be installed.</string>
+    <!-- "Signed" is about the digital signature that proves who made an app. -->
+    <string name="update_error_signature">This update isn\'t signed by Sidekick\'s developer, so it won\'t be installed. Get Sidekick from <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g> instead.</string>
+    <!-- No connection while downloading. -->
+    <string name="update_error_offline">The download stopped. Check your internet connection, then try again.</string>
+
+    <!-- Checking from Settings. -->
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_latest">You\'re on the latest version.</string>
+    <string name="update_check_offline">Couldn\'t check for updates. Check your internet connection, then try again.</string>
+    <string name="update_check_failed">Couldn\'t check for updates. GitHub didn\'t answer. Try again in a few minutes.</string>
+
+    <!-- The menu that offers a new version. (Its list of changes comes from the developer and stays in English.) -->
+    <string name="update_available">Update available</string>
+    <!-- In place of that list when it's empty. -->
+    <string name="update_no_notes">A newer version of Sidekick is ready.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_not_now">Not now</string>
+    <string name="update_skip">Skip this version</string>
+
+    <!-- The download window. %1$s is a version number like 1.13.0. -->
+    <string name="update_title">Updating to <xliff:g id="version" example="1.13.0">%1$s</xliff:g></string>
+    <string name="update_starting">Starting download…</string>
+    <!-- One line made of two parts with a dot between them: how much of the file is here, and one of the four texts
+         below it. -->
+    <string name="update_progress"><xliff:g id="done" example="1.2">%1$s</xliff:g> of <xliff:g id="total" example="2.4">%2$s</xliff:g> MB</string>
+    <string name="update_almost_done">almost done</string>
+    <!-- s = seconds, m = minutes. -->
+    <string name="update_seconds_left">%1$ds left</string>
+    <string name="update_minutes_left">%1$dm %2$ds left</string>
+    <string name="update_long_wait">this could take a while</string>
+    <string name="update_failed">Download didn\'t finish</string>
+    <string name="update_ready">Ready to install</string>
+    <string name="update_downloaded">Sidekick <xliff:g id="version" example="1.13.0">%1$s</xliff:g> is downloaded.</string>
+    <!-- Buttons, verbs. "Allow installs" opens the TV's settings, where Sidekick has to be allowed to install apps;
+         update_allow_about names the button update_install. -->
+    <string name="update_install_now">Install now</string>
+    <string name="update_install">Install</string>
+    <string name="update_allow">Allow installs</string>
+    <string name="update_allow_about">Allow Sidekick to install updates, then choose Install.</string>
+    <!-- The way through the settings of an Amazon Fire TV: use the words Fire TV has in your language. -->
+    <string name="update_allow_fire_tv">Open Settings → My Fire TV → Developer options → Install unknown apps, and turn on Sidekick.</string>
+    <!-- %1$s is a technical message from the TV. -->
+    <string name="update_installer_error">Couldn\'t open the installer: <xliff:g id="message">%1$s</xliff:g></string>
+
+    <!-- ======== What went wrong ======== -->
+    <!-- "Settings → Account" is the way to a page in this app: use your words for "Settings" (nav_settings) and
+         "Account" (settings_account), and keep the arrow. -->
+
+    <!-- Kick's bot protection turned the app away. -->
+    <string name="error_kick_blocked">Kick\'s security check turned Sidekick away for now. This usually clears up within a few minutes.</string>
+    <string name="error_kick_rate_limited">Kick is limiting requests right now. Try again in a minute.</string>
+    <string name="error_sign_in_expired">Your Kick sign-in has expired. Sign in again under Settings → Account.</string>
+    <!-- The same, read on a phone. -->
+    <string name="error_sign_in_expired_on_tv">Your Kick sign-in has expired. Sign in again on your TV (Settings → Account).</string>
+    <string name="error_kick_not_found">Kick couldn\'t find that. It may have been renamed or removed.</string>
+    <string name="error_kick_server">Kick is having trouble right now. Try again in a little while.</string>
+    <string name="error_kick_unexpected">Kick didn\'t answer the way Sidekick expected. Try again in a little while.</string>
+    <string name="error_kick_offline">Sidekick couldn\'t reach Kick. Check your internet connection, then try again.</string>
+    <string name="error_kick_other">Something went wrong talking to Kick. Try again in a little while.</string>
+    <string name="error_no_connection">Couldn\'t reach Kick. Check your internet connection.</string>
+    <!-- The same, read on a phone. -->
+    <string name="error_no_connection_tv">Couldn\'t reach Kick. Check your TV\'s internet connection.</string>
+    <!-- You did something (voted, claimed a reward) too often in a short time. -->
+    <string name="error_too_many_tries">Too many tries. Wait a moment.</string>
+
+    <!-- After pressing Follow or Unfollow: it changed on this TV, but not on the Kick account. -->
+    <string name="follow_saved_signed_out">Saved on this TV, but your Kick sign-in has expired. Sign in again to update your account.</string>
+    <string name="follow_saved_for_later">Saved on this TV. Kick didn\'t take the follow yet, so Sidekick will try again later.</string>
+    <string name="unfollow_saved_for_later">Saved on this TV. Kick didn\'t take the unfollow yet, so Sidekick will try again later.</string>
+
+    <!-- ======== Test my connection ======== -->
+    <!-- A window that checks each step a stream needs, one row per step, then says what's wrong in one sentence (the
+         title) and what to do about it (the _advice). DNS is what finds a server's address from its name; most
+         languages keep "DNS". -->
+
+    <string name="test_running">Testing your connection…</string>
+    <string name="test_running_about">This takes a few seconds and downloads a little video.</string>
+    <!-- The steps, one row each. About 30 letters. -->
+    <string name="test_step_internet">Internet connection</string>
+    <string name="test_step_names">Finding Kick\'s servers (DNS)</string>
+    <string name="test_step_api">Kick\'s website</string>
+    <string name="test_step_video">Video speed</string>
+    <string name="test_step_chat">Chat server</string>
+    <!-- Buttons, verbs. -->
+    <string name="test_again">Test again</string>
+    <string name="test_change_dns">Change DNS server</string>
+    <!-- Above the list of DNS servers that button opens. -->
+    <string name="test_dns_about">The test runs again with the one you pick.</string>
+
+    <!-- Short results at the right of a step's row. Little room: two short words at most. -->
+    <string name="test_checking">Checking…</string>
+    <string name="test_passed">OK</string>
+    <string name="test_failed">Failed</string>
+    <!-- Not checked, because an earlier step failed. -->
+    <string name="test_skipped">Skipped</string>
+    <string name="test_not_connected">Not connected</string>
+    <string name="test_connected">Connected</string>
+    <!-- The addresses of Kick's servers were found. -->
+    <string name="test_found">Found</string>
+    <string name="test_some_missing">Some missing</string>
+    <string name="test_not_found">Not found</string>
+    <!-- Kick refused to answer this TV. -->
+    <string name="test_turned_away">Turned away</string>
+    <string name="test_error">Error</string>
+    <string name="test_no_answer">No answer</string>
+
+    <!-- %1$s and %3$s are picture qualities like 1080p; %2$s and %4$s are speeds like 6.9 Mbps. -->
+    <string name="verdict_no_network">Your TV isn\'t connected to the internet.</string>
+    <string name="verdict_no_network_advice">Check the TV\'s Wi-Fi or network cable, then test again.</string>
+    <string name="verdict_no_internet">Your TV is on your network, but the internet isn\'t reaching it.</string>
+    <string name="verdict_no_internet_advice">Restart your router, then test again. If other devices are offline too, it\'s your internet provider.</string>
+    <string name="verdict_dns_none">Your internet works, but your DNS server can\'t find Kick.</string>
+    <string name="verdict_dns_video">Your DNS server can\'t find Kick\'s video server.</string>
+    <string name="verdict_dns_some">Your DNS server can\'t find some of Kick\'s servers.</string>
+    <!-- "Settings → Playback" is the way to a page in this app: use your words for both. -->
+    <string name="verdict_try_dns">Try another DNS server in Settings → Playback.</string>
+    <string name="verdict_kick_unreachable">Your internet works, but none of Kick\'s servers can be reached from here.</string>
+    <string name="verdict_kick_unreachable_advice">Your internet provider may be blocking Kick or having trouble reaching it. Try another DNS server in Settings → Playback.</string>
+    <string name="verdict_turned_away">Your internet is fine, but Kick is turning this TV away for now.</string>
+    <string name="verdict_turned_away_advice">This usually clears up by itself. Wait a few minutes, then try again.</string>
+    <string name="verdict_kick_trouble">Your internet is fine, but Kick is having trouble.</string>
+    <string name="verdict_kick_trouble_advice">There\'s nothing to fix on your side. Try again in a little while.</string>
+    <string name="verdict_website_unreachable">Your internet works, but Kick\'s website isn\'t answering.</string>
+    <string name="verdict_website_unreachable_advice">Test again in a little while. Try another DNS server in Settings → Playback.</string>
+    <string name="verdict_video_unreachable">Your internet is fine, but Kick\'s video server isn\'t answering.</string>
+    <string name="verdict_video_unreachable_advice">Your internet provider may be having trouble reaching it. Try another DNS server in Settings → Playback.</string>
+    <string name="verdict_chat_unreachable">Kick answers, but its chat server doesn\'t.</string>
+    <string name="verdict_only_chat_unreachable">Video is fine, but the chat server isn\'t answering.</string>
+    <string name="verdict_chat_advice">Something on your network, like an ad blocker or a firewall, may be blocking <xliff:g id="address">pusher.com</xliff:g>, which Kick uses for chat.</string>
+    <string name="verdict_untested">Your connection to Kick works, but the video speed couldn\'t be tested.</string>
+    <string name="verdict_untested_advice">No live stream was available to test with. Try again in a moment.</string>
+    <string name="verdict_good">Your connection looks good.</string>
+    <string name="verdict_good_for">Your connection looks good, fast enough for <xliff:g id="quality" example="1080p">%1$s</xliff:g>.</string>
+    <string name="verdict_good_advice">Video arrives at <xliff:g id="speed" example="25 Mbps">%1$s</xliff:g>. If one stream keeps stopping, it\'s most likely that streamer\'s own connection.</string>
+    <string name="verdict_slow">Video from Kick is arriving slowly.</string>
+    <string name="verdict_slow_video_server">Your internet is fine, but Kick\'s video server is slow from here.</string>
+    <string name="verdict_slow_internet">Your internet connection is slow right now.</string>
+    <string name="verdict_try_quality">Try <xliff:g id="quality" example="480p">%1$s</xliff:g>. Video arrives at <xliff:g id="speed" example="2.5 Mbps">%2$s</xliff:g>, and <xliff:g id="best_quality" example="1080p">%3$s</xliff:g> needs about <xliff:g id="needed_speed" example="10 Mbps">%4$s</xliff:g>.</string>
+    <string name="verdict_too_slow">Video arrives at <xliff:g id="speed" example="0.4 Mbps">%1$s</xliff:g>, too slow even for the lowest quality. Move the TV closer to your router or use a network cable, then test again.</string>
 </resources>

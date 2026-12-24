@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
 import android.view.View
+import com.diriktv.sidekick.R
 import com.diriktv.sidekick.ui.AppFonts
 import com.diriktv.sidekick.ui.dp
 import com.diriktv.sidekick.ui.motionOff
@@ -37,8 +38,9 @@ internal class SeekRipple(context: Context) : View(context) {
         if (still) return
         side = if (direction < 0) -1 else 1
         pressedAt = SystemClock.uptimeMillis()
-        val s = abs(totalMs) / 1000
-        text = if (atLive) "Live" else (if (totalMs < 0) "−" else "+") + if (s >= 60) "${s / 60}m ${s % 60}s" else "${s}s"
+        val s = (abs(totalMs) / 1000).toInt()
+        text = if (atLive) context.getString(R.string.live) else (if (totalMs < 0) "−" else "+") +
+            if (s >= 60) context.getString(R.string.duration_minutes_seconds, s / 60, s % 60) else context.getString(R.string.duration_seconds, s)
         invalidate()
     }
 

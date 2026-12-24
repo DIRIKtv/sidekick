@@ -43,8 +43,9 @@ class ReleaseNotesTest {
     }
 
     @Test
-    fun emptyNotesGetADefault() {
-        assertEquals("A newer version of Sidekick is ready.", ReleaseNotes.forTv("   \n"))
+    fun emptyNotesSayNothing() {
+        // The update prompt has a line of its own for this.
+        assertEquals("", ReleaseNotes.forTv("   \n"))
     }
 }
 

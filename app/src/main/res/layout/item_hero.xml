@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
-                    android:letterSpacing="0.06"
+                    android:letterSpacing="@dimen/spacing_hero"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -197,7 +197,7 @@
                     android:paddingTop="9dp"
                     android:paddingEnd="20dp"
                     android:paddingBottom="9dp"
-                    android:text="Watch"
+                    android:text="@string/home_watch"
                     android:textColor="#0B0E0F"
                     android:textSize="14sp" />
 
@@ -206,7 +206,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="☰  Channel"
+                    android:text="@string/home_channel_hint"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>

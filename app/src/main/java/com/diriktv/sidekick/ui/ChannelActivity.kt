@@ -36,7 +36,7 @@ class ChannelActivity : FragmentActivity() {
     private var clipsLoading = false
     /** Which clips: Kick's day, week, month or all. */
     private var clipTime = "all"
-    private val clipTimes = listOf("day" to "Today", "week" to "This week", "month" to "This month", "all" to "All time")
+    private val clipTimes = listOf("day" to R.string.clips_today, "week" to R.string.clips_week, "month" to R.string.clips_month, "all" to R.string.clips_all)
     private lateinit var vodAdapter: GridAdapter
     private var header: View? = null
     /** The open tab: 0 past broadcasts, 1 clips. */
@@ -112,7 +112,7 @@ class ChannelActivity : FragmentActivity() {
             } catch (e: Exception) {
                 findViewById<View>(R.id.progress).setVisible(false)
                 // Stay on the page with a way to try again, rather than closing with a cryptic toast.
-                errorRetry.show("Couldn't load this channel", e) { load() }
+                errorRetry.show(getString(R.string.channel_error), e) { load() }
                 errorRetry.focusable?.requestFocus()
                 return@launch
             }
@@ -140,7 +140,7 @@ class ChannelActivity : FragmentActivity() {
         val c = channel ?: return
         val items: List<GridItem> = if (tab == 0) {
             // The broadcast that's still going is shown as the live stream itself, not its recording.
-            val live = if (c.isLive) listOf(GridItem.Stream(LiveStream(c.slug, "Current stream", c.liveTitle.orEmpty(),
+            val live = if (c.isLive) listOf(GridItem.Stream(LiveStream(c.slug, getString(R.string.channel_current_stream), c.liveTitle.orEmpty(),
                 c.liveViewers, videos.firstOrNull { it.isLive }?.thumbnail ?: c.liveThumbnail, c.avatar, c.liveCategory, null, c.liveStartTime))) else emptyList()
             live + videos.filterNot { it.isLive && c.isLive }.map { v ->
                 val pos = prefs.vodPosition(v.uuid)
@@ -179,13 +179,13 @@ class ChannelActivity : FragmentActivity() {
     /** Today, this week, this month or all time: the clips tab starts over with that list. */
     private fun chooseClipTime() {
         val c = channel ?: return
-        OptionSheet(this).show(OptionSheet.Page("Top clips", eyebrow = c.username) {
+        OptionSheet(this).show(OptionSheet.Page(getString(R.string.channel_top_clips), eyebrow = c.username) {
             clipTimes.map { (key, label) ->
-                OptionSheet.Item(label, checked = key == clipTime) { sheet ->
+                OptionSheet.Item(getString(label), checked = key == clipTime) { sheet ->
                     sheet.dismiss()
                     if (key == clipTime) return@Item
                     clipTime = key
-                    header?.findViewById<TextView>(R.id.clipSort)?.text = label
+                    header?.findViewById<TextView>(R.id.clipSort)?.setText(label)
                     clips = emptyList(); clipsNext = null
                     retryTab()
                 }
@@ -196,13 +196,13 @@ class ChannelActivity : FragmentActivity() {
     /** The bio and the channel's links; a link opens on your phone through a QR code. */
     private fun showAbout() {
         val c = channel ?: return
-        OptionSheet(this).show(OptionSheet.Page("About ${c.username}", subtitle = c.bio?.takeIf { it.isNotBlank() }?.take(400)) {
+        OptionSheet(this).show(OptionSheet.Page(getString(R.string.channel_about, c.username), subtitle = c.bio?.takeIf { it.isNotBlank() }?.take(400)) {
             c.socials.map { (name, url) ->
                 OptionSheet.Item(name, sub = url.removePrefix("https://"), icon = R.drawable.ic_info) { sheet ->
                     sheet.dismiss()
-                    QrDialog.show(this@ChannelActivity, "${c.username} on $name", "Scan with your phone to open it.", url, url.removePrefix("https://"))
+                    QrDialog.show(this@ChannelActivity, getString(R.string.channel_link_title, c.username, name), getString(R.string.channel_link_body), url, url.removePrefix("https://"))
                 }
-            }.ifEmpty { listOf(OptionSheet.Item("No links", sub = "${c.username} hasn't added any") { it.dismiss() }) }
+            }.ifEmpty { listOf(OptionSheet.Item(getString(R.string.channel_no_links), sub = getString(R.string.channel_no_links_about, c.username)) { it.dismiss() }) }
         })
     }
 
@@ -211,15 +211,16 @@ class ChannelActivity : FragmentActivity() {
         tabViews().forEachIndexed { i, t -> t.isActivated = i == tab }
         h.findViewById<TextView>(R.id.clipSort).apply {
             setVisible(tab == 1)
-            text = "${clipTimes.first { it.first == clipTime }.second}  ▾"
+            text = listOf(getString(clipTimes.first { it.first == clipTime }.second), "▾").joinToString("  ")
         }
         val error = if (tab == 0) videosError else clipsError
         h.findViewById<TextView>(R.id.tabEmpty).apply {
             // "Empty" and "couldn't load" are different things: a failed list says so, and OK retries it.
             text = when {
-                error != null -> "Couldn't load ${if (tab == 0) "past broadcasts" else "clips"}. ${com.diriktv.sidekick.data.KickErrors.describe(error)}  Press OK to try again."
-                tab == 0 -> "No past broadcasts"
-                else -> "No clips yet"
+                error != null -> getString(if (tab == 0) R.string.channel_broadcasts_error else R.string.channel_clips_error,
+                    com.diriktv.sidekick.data.KickErrors.describe(error).resolve(this@ChannelActivity))
+                tab == 0 -> getString(R.string.following_no_broadcasts)
+                else -> getString(R.string.channel_no_clips)
             }
             setVisible(loaded && vodAdapter.items.isEmpty())
             isFocusable = error != null
@@ -234,7 +235,7 @@ class ChannelActivity : FragmentActivity() {
     private fun retryTab() {
         val c = channel ?: return
         val which = tab
-        header?.findViewById<TextView>(R.id.tabEmpty)?.text = "Trying again…"
+        header?.findViewById<TextView>(R.id.tabEmpty)?.setText(R.string.trying_again)
         lifecycleScope.launch {
             if (which == 0) {
                 val r = runCatching { KickApi.videos(c.slug) }
@@ -256,12 +257,12 @@ class ChannelActivity : FragmentActivity() {
     private fun bindHeader(v: View) {
         val c = channel ?: return
         v.findViewById<ImageView>(R.id.avatar).loadAvatar(c.avatar, c.username)
-        v.findViewById<TextView>(R.id.name).text = c.username + if (c.verified) "  ✓" else ""
-        v.findViewById<TextView>(R.id.followers).text = "${Fmt.count(c.followers)} followers"
+        v.findViewById<TextView>(R.id.name).text = listOfNotNull(c.username, if (c.verified) "✓" else null).joinToString("  ")
+        v.findViewById<TextView>(R.id.followers).text = Fmt.followers(this, c.followers)
         v.findViewById<TextView>(R.id.bio).apply { text = c.bio.orEmpty(); setVisible(!c.bio.isNullOrBlank()) }
         v.findViewById<TextView>(R.id.liveInfo).apply {
             setVisible(c.isLive)
-            text = listOfNotNull("● LIVE", Fmt.viewers(c.liveViewers), c.liveCategory, c.liveTitle).joinToString("  •  ")
+            text = Fmt.join(this@ChannelActivity, listOfNotNull(getString(R.string.live_dot), Fmt.viewers(this@ChannelActivity, c.liveViewers), c.liveCategory, c.liveTitle), "  •  ")
         }
         v.findViewById<TextView>(R.id.btnWatch).apply {
             setVisible(c.isLive)
@@ -274,7 +275,7 @@ class ChannelActivity : FragmentActivity() {
         val alerts = v.findViewById<TextView>(R.id.btnAlerts)
         fun updateAlerts() {
             val muted = c.slug.lowercase() in prefs.mutedAlerts
-            alerts.text = if (muted) "Alerts off" else "Alerts on"
+            alerts.setText(if (muted) R.string.channel_alerts_off else R.string.channel_alerts_on)
             alerts.alpha = if (muted) 0.7f else 1f
             alerts.setVisible(Follows.isFollowing(this, c.slug) && prefs.liveAlerts)
         }
@@ -284,7 +285,7 @@ class ChannelActivity : FragmentActivity() {
             val muted = key in prefs.mutedAlerts
             prefs.mutedAlerts = if (muted) prefs.mutedAlerts - key else prefs.mutedAlerts + key
             updateAlerts()
-            android.widget.Toast.makeText(this, if (muted) "You'll be told when ${c.username} goes live" else "No more go-live alerts for ${c.username}",
+            android.widget.Toast.makeText(this, getString(if (muted) R.string.channel_alerts_on_note else R.string.channel_alerts_off_note, c.username),
                 android.widget.Toast.LENGTH_SHORT).show()
         }
         v.findViewById<TextView>(R.id.btnAbout).apply {
@@ -295,7 +296,7 @@ class ChannelActivity : FragmentActivity() {
         v.findViewById<TextView>(R.id.clipSort).setOnClickListener { chooseClipTime() }
         fun updateFav() {
             val on = Follows.isFollowing(this, c.slug)
-            fav.text = if (on) "Following" else "Follow"
+            fav.setText(if (on) R.string.following else R.string.follow)
             fav.setCompoundDrawablesRelativeWithIntrinsicBounds(if (on) R.drawable.ic_heart else R.drawable.ic_heart_outline, 0, 0, 0)
             updateAlerts()
         }
@@ -303,7 +304,7 @@ class ChannelActivity : FragmentActivity() {
             val result = Follows.toggle(this@ChannelActivity, c.slug, c.username, c.avatar)
             if (result.following) Burst.at(fav)
             updateFav()
-            result.accountProblem?.let { android.widget.Toast.makeText(this@ChannelActivity, it, android.widget.Toast.LENGTH_LONG).show() }
+            result.accountProblem?.let { android.widget.Toast.makeText(this@ChannelActivity, it.resolve(this@ChannelActivity), android.widget.Toast.LENGTH_LONG).show() }
         }
         updateFav()
         fav.focusZoom(1.05f)
@@ -317,8 +318,8 @@ class ChannelActivity : FragmentActivity() {
         showTabs()
         fav.setOnClickListener {
             if (Follows.isFollowing(this, c.slug)) {
-                OptionSheet.confirm(this, "Unfollow ${c.username}?", "They'll be removed from Following.",
-                    "Unfollow", R.drawable.ic_heart_outline) { toggle() }
+                OptionSheet.confirm(this, getString(R.string.unfollow_confirm, c.username), getString(R.string.unfollow_confirm_about),
+                    getString(R.string.unfollow), R.drawable.ic_heart_outline) { toggle() }
             } else {
                 toggle()
             }

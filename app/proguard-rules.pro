@@ -3,3 +3,6 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Line numbers in crash reports, so they can be read back with the release's mapping file.
+-keepattributes LineNumberTable,SourceFile

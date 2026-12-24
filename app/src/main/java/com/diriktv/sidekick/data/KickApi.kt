@@ -1,5 +1,7 @@
 package com.diriktv.sidekick.data
 
+import com.diriktv.sidekick.BuildConfig
+import com.diriktv.sidekick.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -121,6 +123,7 @@ object KickApi {
     }
 
     val http: OkHttpClient = OkHttpClient.Builder()
+        .dns(AppDns)
         // Images and playlists come from a few hosts; the default of 5 per host queues thumbnails.
         .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 16 })
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -349,8 +352,66 @@ object KickApi {
         return KickParse.clips(get(url), cursor)
     }
 
-    suspend fun videos(slug: String, low: Boolean = false): List<Video> =
-        KickParse.videos(get("https://kick.com/api/v2/channels/${path(slug)}/videos", low))
+    /** The channel's past broadcasts. [low] is for a quick look behind everything else, without their own pictures. */
+    suspend fun videos(slug: String, low: Boolean = false): List<Video> {
+        val text = get("https://kick.com/api/v2/channels/${path(slug)}/videos", low)
+        val videos = KickParse.videos(text)
+        if (low || videos.isEmpty()) return videos
+        // This list has the channel's picture for all of them, and ids that don't always play; a
+        // newer one has each broadcast's own.
+        val newer = try {
+            KickParse.videosChannelId(text)?.let { KickParse.recordings(get("https://web.kick.com/api/v1/channels/$it/videos")) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }.orEmpty()
+        val match = KickParse.matchRecordings(videos, newer)
+        match.forEach { (uuid, r) -> recordingIds[uuid] = r.id }
+        return videos.map { v -> match[v.uuid]?.thumbnail?.let { v.copy(thumbnail = it) } ?: v }
+    }
+
+    /** The id a past broadcast plays by, by the uuid it's listed (and remembered in the history) with. */
+    private val recordingIds = ConcurrentHashMap<String, String>()
+
+    /**
+     * Where [slug]'s past broadcast [uuid] plays from, or null if Kick doesn't offer it. One opened
+     * from the history hasn't had its id looked up yet, so that happens when the uuid isn't known.
+     */
+    suspend fun recording(slug: String, uuid: String): String? {
+        val known = recordingIds[uuid]
+        try {
+            return recording(known ?: uuid)
+        } catch (e: java.io.IOException) {
+            if (known != null || KickErrors.isOffline(e)) throw e
+            videos(slug)
+            val id = recordingIds[uuid]
+            if (id == null || id == uuid) throw e
+            return recording(id)
+        }
+    }
+
+    /**
+     * Where the past broadcast (or the recording of a live one) with this [id] plays from, or null
+     * if Kick doesn't offer it. The address expires, so ask each time. Says what's asking and that
+     * there's nothing here for ads or measuring; nothing about the viewer or the TV.
+     */
+    suspend fun recording(id: String): String? {
+        fun none() = JSONObject().put("sdk_available", false)
+        val body = JSONObject()
+            .put("video_player", JSONObject()
+                .put("player", JSONObject().put("player_name", "sidekick").put("player_version", BuildConfig.VERSION_NAME)
+                    .put("player_software", "ExoPlayer").put("player_software_version", androidx.media3.common.MediaLibraryInfo.VERSION))
+                .put("mux_sdk", none()).put("pal_sdk", none().put("nonce", ""))
+                .put("datazoom_sdk", none().put("datazoom_sdk_version", "").put("om_sdk_version", ""))
+                .put("google_ads_sdk", none()).put("ima_sdk", none()))
+            .put("video_session", JSONObject().put("page_type", "video").put("player_remote_played", false)
+                .put("enable_sampling", false).put("url_path", "").put("autoplay_behaviour", "auto")
+                .put("play_muted", false).put("viewer_connection_type", ""))
+            .put("user_session", JSONObject().put("session_id", "").put("player_device_id", "unknown")
+                .put("browser_lang", "en").put("non_personalised_ads", true).put("gdpr", 0))
+        return KickParse.recording(post("https://web.kick.com/api/v1/stream/${path(id)}/playback", body))
+    }
 
     private val lastLiveCache = ConcurrentHashMap<String, Cached<Long?>>()
 
@@ -400,7 +461,7 @@ object KickApi {
     suspend fun emoteUrls(slug: String): List<String> = emotes(slug).map { it.url }
 
     /** Sends [text] to a chatroom as the signed-in account. Returns null on success, else why it failed. */
-    suspend fun sendChat(chatroomId: Int, text: String, replyTo: ChatMessage? = null): String? = withContext(Dispatchers.IO) {
+    suspend fun sendChat(chatroomId: Int, text: String, replyTo: ChatMessage? = null): UiText? = withContext(Dispatchers.IO) {
         val json = JSONObject().put("content", text).put("type", if (replyTo != null) "reply" else "message")
         if (replyTo != null) json.put("metadata", JSONObject()
             .put("original_message", JSONObject().put("id", replyTo.id).put("content", replyTo.content))
@@ -413,14 +474,14 @@ object KickApi {
                 val msg = runCatching { JSONObject(resp.body?.string().orEmpty()).let { o ->
                     o.optJSONObject("status")?.optStringOrNull("message") ?: o.optStringOrNull("message") } }.getOrNull()
                 when {
-                    resp.code == 401 -> "Your Kick sign-in has expired. Sign in again on your TV (Settings → Account)."
-                    msg != null -> msg
-                    resp.code == 403 -> "Kick didn't accept the message. Chat may be followers- or subscribers-only."
-                    resp.code == 429 -> "You're sending messages too fast."
-                    else -> "Kick couldn't send that message. Try again in a moment."
+                    resp.code == 401 -> uiText(R.string.error_sign_in_expired_on_tv)
+                    msg != null -> UiText.Plain(msg)
+                    resp.code == 403 -> uiText(R.string.send_not_accepted)
+                    resp.code == 429 -> uiText(R.string.send_too_fast)
+                    else -> uiText(R.string.send_failed)
                 }
             }
-        }.getOrElse { "Couldn't reach Kick. Check your TV's internet connection." }
+        }.getOrElse { uiText(R.string.error_no_connection_tv) }
     }
 
     /**
@@ -500,28 +561,27 @@ object KickApi {
     }
 
     /** Votes for answer [index] (0-based, in Kick's order) of the poll running in [slug]'s chat. Returns null, or why it failed. */
-    suspend fun votePoll(slug: String, index: Int): String? =
+    suspend fun votePoll(slug: String, index: Int): UiText? =
         vote("https://kick.com/api/v2/channels/${path(slug)}/polls/vote", JSONObject().put("id", index))
 
     /** Puts [amount] channel points on [outcomeId] in [slug]'s prediction. Returns null, or why it failed. */
-    suspend fun votePrediction(slug: String, predictionId: String, outcomeId: String, amount: Long): String? =
+    suspend fun votePrediction(slug: String, predictionId: String, outcomeId: String, amount: Long): UiText? =
         vote("https://kick.com/api/v2/channels/${path(slug)}/predictions/vote",
             JSONObject().put("prediction_id", predictionId).put("outcome_id", outcomeId).put("amount", amount))
 
-    private suspend fun vote(url: String, body: JSONObject): String? = try {
+    private suspend fun vote(url: String, body: JSONObject): UiText? = try {
         post(url, body)
         null
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: KickException) {
-        when (e.kind) {
-            KickException.Kind.SIGNED_OUT -> "Your Kick sign-in has expired. Sign in again in Settings → Account."
-            KickException.Kind.RATE_LIMITED -> "Too many tries. Wait a moment."
-            else -> if (e.code in 400..499) "Kick didn't take the vote. Voting may have closed, or you've already voted."
-                else "Kick couldn't take the vote right now."
-        }
+        uiText(when (e.kind) {
+            KickException.Kind.SIGNED_OUT -> R.string.vote_sign_in_expired
+            KickException.Kind.RATE_LIMITED -> R.string.error_too_many_tries
+            else -> if (e.code in 400..499) R.string.vote_not_taken else R.string.vote_failed
+        })
     } catch (e: Exception) {
-        "Couldn't reach Kick. Check your internet connection."
+        uiText(R.string.error_no_connection)
     }
 
     /** Follows or unfollows [slug] on the signed-in account. Throws when Kick doesn't accept it. */
@@ -566,11 +626,14 @@ object KickApi {
         return KickParse.dropLivestreams(get(url))
     }
 
+    /** Why a drop couldn't be claimed. [passing]: no connection or too many tries, so it's worth trying again soon. */
+    class ClaimError(val text: UiText, val passing: Boolean = false)
+
     /**
      * Claims [rewardId] in [campaignId] for the signed-in account.
-     * Returns null on success, or a plain-English reason why Kick didn't accept it.
+     * Returns null on success, or why Kick didn't accept it.
      */
-    suspend fun claimDrop(campaignId: String, rewardId: String): String? = withContext(Dispatchers.IO) {
+    suspend fun claimDrop(campaignId: String, rewardId: String): ClaimError? = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("reward_id", rewardId)
             .put("campaign_id", campaignId)
@@ -588,15 +651,15 @@ object KickApi {
                         ?: o.optJSONObject("error")?.optStringOrNull("message")
                 }.getOrNull()
                 when {
-                    resp.code == 401 -> "Your Kick sign-in has expired. Sign in again under Settings → Account."
-                    resp.code == 400 -> msg ?: "Couldn't claim this drop yet. You may need to link your game account on kick.com/drops."
-                    resp.code == 403 -> "Sign in to your Kick account to claim drops."
-                    resp.code == 429 -> "Too many tries. Wait a moment."
-                    msg != null -> msg
-                    else -> "Kick couldn't claim this drop right now. Try again in a moment."
+                    resp.code == 401 -> ClaimError(uiText(R.string.error_sign_in_expired))
+                    resp.code == 400 -> ClaimError(msg?.let { UiText.Plain(it) } ?: uiText(R.string.drops_claim_not_yet))
+                    resp.code == 403 -> ClaimError(uiText(R.string.drops_claim_sign_in))
+                    resp.code == 429 -> ClaimError(uiText(R.string.error_too_many_tries), passing = true)
+                    msg != null -> ClaimError(UiText.Plain(msg))
+                    else -> ClaimError(uiText(R.string.drops_claim_failed))
                 }
             }
-        }.getOrElse { "Couldn't reach Kick. Check your internet connection." }
+        }.getOrElse { ClaimError(uiText(R.string.error_no_connection), passing = true) }
     }
 
     /** Short-lived token for Kick's viewer tracking WebSocket (used to accumulate watch time for Drops). */

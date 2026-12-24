@@ -163,7 +163,7 @@ class LoginActivity : FragmentActivity() {
     // region phone pairing
 
     private fun startPairing() {
-        val s = PairingServer(onCredentials = { u, p -> onPhoneCredentials(u, p) }, onCode = { onPhoneCode(it) },
+        val s = PairingServer(this, onCredentials = { u, p -> onPhoneCredentials(u, p) }, onCode = { onPhoneCode(it) },
             logo = runCatching {
                 java.io.ByteArrayOutputStream().also { out ->
                     android.graphics.BitmapFactory.decodeResource(resources, R.drawable.logo_wordmark)
@@ -176,13 +176,13 @@ class LoginActivity : FragmentActivity() {
         if (url == null) {
             s.stop()
             qr.setImageResource(R.drawable.ic_info)
-            urlText.text = "Phone sign-in needs the TV to be on Wi-Fi or Ethernet."
+            urlText.setText(R.string.login_no_network)
             return
         }
         server = s
         qr.setImageBitmap(qrBitmap(url, dp(200)))
         urlText.text = url.substringBefore("/?")
-        setStatus("loading", "Loading kick.com…")
+        setStatus("loading", getString(R.string.login_loading))
     }
 
     /** Updates both the phone page and the TV's status line. */
@@ -194,7 +194,7 @@ class LoginActivity : FragmentActivity() {
 
     private fun onPhoneCredentials(user: String, password: String) {
         pendingLogin = user to password
-        if (formReady) submitPending() else setStatus("working", "Got it — waiting for kick.com to finish loading…")
+        if (formReady) submitPending() else setStatus("working", getString(R.string.login_waiting))
     }
 
     /** kick.com itself, where a login may be typed in. */
@@ -217,13 +217,13 @@ class LoginActivity : FragmentActivity() {
         val (user, password) = pendingLogin ?: return
         // Never type the login into anything but kick.com.
         if (!onKick(web.url)) {
-            setStatus("error", "The TV isn't on kick.com's sign-in page. Press ☰ to check it, then try again.")
+            setStatus("error", getString(R.string.login_wrong_page))
             pendingLogin = null
             return
         }
         pendingLogin = null
         workingSince = System.currentTimeMillis()
-        setStatus("working", "Signing in as $user…")
+        setStatus("working", getString(R.string.login_signing_in, user))
         web.evaluateJavascript(
             SET_VALUE_FN + """
             (function(){var u=document.querySelector('input[name="emailOrUsername"]');
@@ -241,11 +241,11 @@ class LoginActivity : FragmentActivity() {
 
     private fun onPhoneCode(code: String) {
         if (!onKick(web.url)) {
-            setStatus("error", "The TV isn't on kick.com right now. Press ☰ to check it, then try again.")
+            setStatus("error", getString(R.string.login_code_wrong_page))
             return
         }
         workingSince = System.currentTimeMillis()
-        setStatus("working", "Checking the code…")
+        setStatus("working", getString(R.string.login_checking_code))
         web.evaluateJavascript(
             SET_VALUE_FN + """
             (function(){function vis(e){return e&&e.offsetParent!==null}
@@ -276,15 +276,15 @@ class LoginActivity : FragmentActivity() {
             val error = json.optString("error")
             when {
                 json.optBoolean("code") -> if (state != "code" || System.currentTimeMillis() - workingSince > 4000) {
-                    setStatus("code", "Kick sent a verification code to your email. Enter it on your phone.")
+                    setStatus("code", getString(R.string.login_enter_code))
                 }
                 state == "working" && error.isNotBlank() -> setStatus("error", error)
                 json.optBoolean("form") -> {
                     formReady = true
                     if (pendingLogin != null) submitPending()
-                    else if (state == "loading") setStatus("ready", "Scan the code and sign in on your phone.")
+                    else if (state == "loading") setStatus("ready", getString(R.string.login_scan))
                     else if (state == "working" && System.currentTimeMillis() - workingSince > 20_000) {
-                        setStatus("error", "Kick may be asking for a security check. Press ☰ to finish it on the TV with the remote.")
+                        setStatus("error", getString(R.string.login_security_check))
                     }
                 }
             }
@@ -381,8 +381,8 @@ class LoginActivity : FragmentActivity() {
             if (me != null) {
                 signedIn = true
                 Follows.signIn(this@LoginActivity, token, me.first, me.second)
-                setStatus("done", "Signed in as ${me.first}. You can put your phone away.")
-                Toast.makeText(this@LoginActivity, "Signed in as ${me.first}", Toast.LENGTH_LONG).show()
+                setStatus("done", getString(R.string.login_done, me.first))
+                Toast.makeText(this@LoginActivity, getString(R.string.signed_in_as, me.first), Toast.LENGTH_LONG).show()
                 setResult(RESULT_OK)
                 // Give the phone a moment to see the success message before the server stops.
                 ui.postDelayed({ finish() }, 3000)

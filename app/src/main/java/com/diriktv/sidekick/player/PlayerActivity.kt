@@ -17,6 +17,7 @@ import androidx.activity.addCallback
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -83,9 +84,9 @@ class PlayerActivity : FragmentActivity() {
 
         /** Picture size choices: key, label, what it does. */
         val PICTURE_SIZES = listOf(
-            Triple("fit", "Fit", "The whole picture, with black bars if it doesn't match the screen"),
-            Triple("fill", "Stretch", "Stretched to fill the screen"),
-            Triple("zoom", "Zoom", "Fills the screen, cutting off the edges"),
+            Triple("fit", R.string.picture_fit, R.string.picture_fit_about),
+            Triple("fill", R.string.picture_stretch, R.string.picture_stretch_about),
+            Triple("zoom", R.string.picture_zoom, R.string.picture_zoom_about),
         )
 
         private const val ACTION_PIP_PLAY_PAUSE = "com.diriktv.sidekick.PIP_PLAY_PAUSE"
@@ -101,6 +102,9 @@ class PlayerActivity : FragmentActivity() {
     internal lateinit var chat: ChatController
     internal lateinit var menu: PlayerMenu
     internal lateinit var leveler: LoudnessLeveler
+    internal lateinit var steady: SteadyQuality
+    /** Low latency as this stream is playing it: the setting, unless it kept rebuffering. */
+    internal val lowLatencyNow get() = prefs.lowLatency && !steady.normalBuffer
     internal val sleepTimer = SleepTimer(onWarn = { onSleepWarning() }, onExpire = { onSleepTimer() })
     internal val watchTracker = com.diriktv.sidekick.data.WatchTracker()
 
@@ -168,7 +172,8 @@ class PlayerActivity : FragmentActivity() {
     /** When live playback started buffering without an error (0 when it isn't). */
     private var stalledSince = 0L
     /** True while the viewer intentionally stepped back (or paused and resumed) inside the live window. */
-    private var userRewoundLive = false
+    internal var userRewoundLive = false
+        private set
     /** Last time low-latency auto-catch-up snapped back to the live edge. */
     private var lastDriftCatchUpAt = 0L
     /** Reused Timeline.Window for checking HlsMediaSource's live target offset. */
@@ -198,6 +203,7 @@ class PlayerActivity : FragmentActivity() {
         bindViews()
         initPlayer()
         menu = PlayerMenu(this)
+        steady = SteadyQuality(this)
         controls = PlayerControls(this)
         chat = ChatController(this)
         // A player handed over from a preview already has its tracks: apply the caption choice now.
@@ -289,11 +295,20 @@ class PlayerActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         saveVodPosition()
-        val previous = slug to vodUrl
+        val previous = playing()
+        val address = vodUrl
         FocusPreview.take(null)
         adopted = false
         if (!readIntent(intent)) return
-        if (previous == (slug to vodUrl) && (player.playbackState != Player.STATE_IDLE || liveLoad?.isActive == true)) return
+        if (previous == playing() && (player.playbackState != Player.STATE_IDLE || liveLoad?.isActive == true || vodLoad?.isActive == true)) {
+            // The address it was looked up at, not the empty or expired one it was asked for with.
+            vodUrl = address
+            return
+        }
+        vodLoad?.cancel()
+        dvrLoad?.cancel()
+        // The player keeps the old video's position until the next one loads: not to be saved as the new one's.
+        vodLoaded = null
         setIntent(intent)
         // Anything still scheduled for the previous stream mustn't touch the new one.
         ui.removeCallbacks(retryRunnable)
@@ -308,6 +323,7 @@ class PlayerActivity : FragmentActivity() {
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE).clearOverridesOfType(C.TRACK_TYPE_VIDEO).build()
         }
+        steady.reset()
         endCard.hide()
         upNext?.hide()
         liveRail?.hide()
@@ -327,6 +343,9 @@ class PlayerActivity : FragmentActivity() {
         player.stop()
         begin()
     }
+
+    /** What's on, to tell whether the next thing asked for is the same. A broadcast's address changes; its id doesn't. */
+    private fun playing() = listOf(slug, vodUuid ?: clipId ?: vodUrl)
 
     /** Reads what to play. Returns false if there's nothing to play. */
     private fun readIntent(intent: Intent): Boolean {
@@ -375,6 +394,7 @@ class PlayerActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         saveVodPosition(updateHomeScreen = true)
+        dvrLoad?.cancel()
         player.pause()
         if (mode == Mode.LIVE) {
             player.stop()
@@ -437,7 +457,7 @@ class PlayerActivity : FragmentActivity() {
         val playing = player.playWhenReady
         val action = android.app.RemoteAction(
             android.graphics.drawable.Icon.createWithResource(this, if (playing) R.drawable.ic_pause else R.drawable.ic_play),
-            if (playing) "Pause" else "Play", if (playing) "Pause" else "Play",
+            getString(if (playing) R.string.pause else R.string.play), getString(if (playing) R.string.pause else R.string.play),
             android.app.PendingIntent.getBroadcast(this, 0, Intent(ACTION_PIP_PLAY_PAUSE).setPackage(packageName),
                 android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT),
         )
@@ -516,12 +536,12 @@ class PlayerActivity : FragmentActivity() {
         }
     }
 
-    internal fun pictureSizeLabel() = PICTURE_SIZES.firstOrNull { it.first == prefs.pictureSize }?.second ?: "Fit"
+    internal fun pictureSizeLabel() = getString(PICTURE_SIZES.firstOrNull { it.first == prefs.pictureSize }?.second ?: R.string.picture_fit)
 
     internal fun setPictureSize(key: String) {
         prefs.pictureSize = key
         applyPictureSize()
-        controls.flashOsd("Picture size: ${pictureSizeLabel()}", R.drawable.ic_tv)
+        controls.flashOsd(getString(R.string.picture_size_changed, pictureSizeLabel()), R.drawable.ic_tv)
     }
 
     /** True while the player is one handed over from a Home preview, already playing this stream. */
@@ -569,7 +589,7 @@ class PlayerActivity : FragmentActivity() {
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 // Another app took the sound (or it came back): say why it paused.
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && !playWhenReady && !inPip) {
-                    controls.flashOsd("Paused: another app is playing sound", R.drawable.ic_pause, 3000)
+                    controls.flashOsd(getString(R.string.paused_other_sound), R.drawable.ic_pause, 3000)
                 }
                 syncWatchTracker()
                 updatePip()
@@ -641,10 +661,11 @@ class PlayerActivity : FragmentActivity() {
                 buffering.setVisible(false)
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 val name = channel?.username ?: slug
-                val why = if (com.diriktv.sidekick.data.KickErrors.isOffline(e)) "Check your internet connection; it tries again by itself once you're back online."
-                else com.diriktv.sidekick.data.KickErrors.describe(e)
-                showError("Couldn't load $name", why,
-                    R.drawable.ic_info, ErrorAction("Try again", R.drawable.ic_refresh) { startLive() }, goBack())
+                val why = if (com.diriktv.sidekick.data.KickErrors.isOffline(e)) getString(R.string.error_offline_retries)
+                else com.diriktv.sidekick.data.KickErrors.describe(e).resolve(this@PlayerActivity)
+                showError(getString(R.string.error_load_channel, name), why,
+                    R.drawable.ic_info, ErrorAction(R.string.try_again, R.drawable.ic_refresh) { startLive() },
+                    if (com.diriktv.sidekick.data.KickErrors.isOffline(e)) testConnectionAction() else goBack())
                 retryAfterReconnect = true
                 return@launch
             }
@@ -658,7 +679,10 @@ class PlayerActivity : FragmentActivity() {
                 showEnded(ended = false)
                 return@launch
             }
-            streamStartMs = Fmt.parseUtc(c.liveStartTime) ?: 0L
+            val started = Fmt.parseUtc(c.liveStartTime) ?: 0L
+            // The streamer started over: rewinding shouldn't open the broadcast before.
+            if (started != streamStartMs) dvrSource = null
+            streamStartMs = started
             playLive(c.playbackUrl)
             syncWatchTracker()
             if (Follows.signedIn && !Follows.sessionExpired) {
@@ -675,7 +699,9 @@ class PlayerActivity : FragmentActivity() {
         mode = Mode.LIVE
         livePausedAt = 0
         userRewoundLive = false
-        PlayerFactory.setLowLatency(player, prefs.lowLatency)
+        steady.onLoad()
+        val lowLatency = lowLatencyNow
+        PlayerFactory.setLowLatency(player, lowLatency)
         if (adopted) {
             // Already playing (from the Home preview, with the matching latency mode): carry on.
             adopted = false
@@ -687,7 +713,7 @@ class PlayerActivity : FragmentActivity() {
             updateModeUi()
             return
         }
-        player.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(prefs.lowLatency), metadata(), lowLatency = prefs.lowLatency))
+        player.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), metadata(), lowLatency = lowLatency))
         setSpeed(1f)
         player.prepare()
         player.play()
@@ -696,30 +722,46 @@ class PlayerActivity : FragmentActivity() {
 
     /** Toggles Low latency from the player menu and applies it straight away on live playback. */
     internal fun toggleLowLatency() {
-        prefs.lowLatency = !prefs.lowLatency
-        controls.flashOsd(if (prefs.lowLatency) "Low latency on" else "Low latency off", R.drawable.ic_bolt)
-        if (mode == Mode.LIVE) {
-            val url = channel?.playbackUrl
-            if (url != null) {
-                adopted = false
-                playLive(url)
-            } else {
-                startLive()
-            }
+        // Paused because it kept rebuffering: the viewer wants it back, not off.
+        prefs.lowLatency = !lowLatencyNow
+        steady.onLatencyChosen()
+        controls.flashOsd(getString(if (prefs.lowLatency) R.string.low_latency_turned_on else R.string.low_latency_turned_off), R.drawable.ic_bolt)
+        if (mode == Mode.LIVE) reloadLive()
+    }
+
+    /** Loads the live stream again at the live edge, with the latency mode it should have now. */
+    internal fun reloadLive() {
+        val url = channel?.playbackUrl
+        if (url != null) {
+            adopted = false
+            playLive(url)
+        } else {
+            startLive()
         }
     }
 
-    /** Play the recording of the current broadcast from [positionMs] after stream start. */
-    private fun playDvr(positionMs: Long, announce: Boolean = true) {
+    /** The lookup of the live stream's recording, while it's running. */
+    private var dvrLoad: Job? = null
+
+    /**
+     * Play the recording of the current broadcast from [positionMs] after stream start. [renew] asks
+     * for its address again after trouble, since it may have expired.
+     */
+    private fun playDvr(positionMs: Long, announce: Boolean = true, renew: Boolean = false) {
         val target = slug
-        lifecycleScope.launch {
-            val src = dvrSource ?: runCatching {
-                KickApi.videos(target).firstOrNull { it.isLive }?.source
-            }.getOrNull()
+        dvrLoad?.cancel()
+        dvrLoad = lifecycleScope.launch {
+            val src = dvrSource.takeIf { !renew } ?: try {
+                KickApi.videos(target, low = true).firstOrNull { it.isLive }?.let { v -> v.source.ifEmpty { KickApi.recording(v.uuid) } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } ?: dvrSource
             // Switched to another stream while looking the recording up.
             if (target != slug || mode == Mode.VOD) return@launch
             if (src == null) {
-                controls.flashOsd("Rewind isn't available for this stream", R.drawable.ic_info)
+                controls.flashOsd(getString(R.string.rewind_unavailable), R.drawable.ic_info)
                 if (mode == Mode.LIVE) player.play()
                 return@launch
             }
@@ -727,37 +769,90 @@ class PlayerActivity : FragmentActivity() {
             mode = Mode.DVR
             livePausedAt = 0
             userRewoundLive = false
+            steady.onLoad()
             PlayerFactory.setLowLatency(player, false)
             player.setMediaItem(PlayerFactory.item(src, metadata = metadata()), positionMs)
             player.prepare()
             player.play()
             updateModeUi()
-            if (announce) controls.flashOsd("Watching ${Fmt.time(liveDurationMs() - positionMs)} behind live", R.drawable.ic_replay)
+            if (announce) controls.flashOsd(getString(R.string.watching_behind, Fmt.time(liveDurationMs() - positionMs)), R.drawable.ic_replay)
         }
     }
 
     internal fun goLive() {
         if (mode == Mode.VOD) return
+        dvrLoad?.cancel()
         userRewoundLive = false
         if (mode == Mode.LIVE) {
             val url = channel?.playbackUrl
-            if (prefs.lowLatency && url != null && currentSourceTargetOffsetMs().let { it != C.TIME_UNSET && it > PlayerFactory.LOW_LATENCY_MAX_OFFSET_MS + 2_000L }) {
+            if (lowLatencyNow && url != null && currentSourceTargetOffsetMs().let { it != C.TIME_UNSET && it > PlayerFactory.LOW_LATENCY_MAX_OFFSET_MS + 2_000L }) {
                 adopted = false
                 playLive(url)
             } else {
                 player.seekToDefaultPosition()
                 player.play()
             }
-            controls.flashOsd("Live", R.drawable.ic_skip_live)
+            controls.flashOsd(getString(R.string.live), R.drawable.ic_skip_live)
             return
         }
-        controls.flashOsd("Back to live", R.drawable.ic_skip_live)
+        controls.flashOsd(getString(R.string.back_to_live), R.drawable.ic_skip_live)
         startLive()
     }
 
-    private fun playVod() {
-        val url = vodUrl ?: return
+    /** The lookup of where a past broadcast plays from, while it's running. */
+    private var vodLoad: Job? = null
+
+    /** The broadcast the player has, once its address is known: until then its position is still the last video's. */
+    private var vodLoaded: String? = null
+
+    /** Plays the clip or past broadcast, or carries on [at] a position after trouble. */
+    private fun playVod(at: Long? = null) {
+        val stored = vodUrl ?: return
+        val uuid = vodUuid
+        val target = slug
+        if (isClip || uuid == null) return startVod(stored, at)
+        errorView.setVisible(false)
+        buffering.setVisible(true)
+        updateModeUi()
+        vodLoad?.cancel()
+        vodLoad = lifecycleScope.launch {
+            var failure: Exception? = null
+            val url = try {
+                KickApi.recording(target, uuid)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failure = e
+                null
+            } ?: stored.ifEmpty { null }
+            // Not while out of sight: it would start playing there.
+            withStarted {
+                if (uuid != vodUuid) return@withStarted
+                if (url != null) {
+                    vodUrl = url
+                    vodLoad = null
+                    return@withStarted startVod(url, at)
+                }
+                buffering.setVisible(false)
+                val offline = failure?.let { com.diriktv.sidekick.data.KickErrors.isOffline(it) } == true
+                showError(getString(R.string.error_video_unavailable),
+                    if (offline) getString(R.string.error_offline_retries) else getString(R.string.error_video_unavailable_about),
+                    R.drawable.ic_info, ErrorAction(R.string.try_again, R.drawable.ic_refresh) { playVod(at) },
+                    if (offline) testConnectionAction() else openChannel())
+                retryAfterReconnect = offline
+            }
+        }
+    }
+
+    private fun startVod(url: String, at: Long?) {
+        vodLoaded = vodUuid
         PlayerFactory.setLowLatency(player, false)
+        if (at != null) {
+            player.setMediaItem(PlayerFactory.item(url, metadata = metadata()), at)
+            player.prepare()
+            player.play()
+            return
+        }
         val resume = vodUuid?.let { prefs.vodPosition(it) } ?: 0L
         player.setMediaItem(PlayerFactory.item(url, metadata = metadata()), resume)
         player.prepare()
@@ -767,18 +862,18 @@ class PlayerActivity : FragmentActivity() {
             controls.cancelHide()
             OptionSheet(this).apply {
                 onDismiss = { player.play() }
-                show(OptionSheet.Page("Pick up where you left off?", eyebrow = vodTitle ?: "Past broadcast",
-                    subtitle = "You stopped at ${Fmt.time(resume)}.") {
+                show(OptionSheet.Page(getString(R.string.resume_title), eyebrow = vodTitle ?: getString(R.string.past_broadcast),
+                    subtitle = getString(R.string.resume_about, Fmt.time(resume))) {
                     listOf(
-                        OptionSheet.Item("Resume from ${Fmt.time(resume)}", icon = R.drawable.ic_play) { it.dismiss() },
-                        OptionSheet.Item("Start over", icon = R.drawable.ic_replay) { player.seekTo(0); it.dismiss() },
+                        OptionSheet.Item(getString(R.string.resume_from, Fmt.time(resume)), icon = R.drawable.ic_play) { it.dismiss() },
+                        OptionSheet.Item(getString(R.string.start_over), icon = R.drawable.ic_replay) { player.seekTo(0); it.dismiss() },
                     )
                 })
             }
             return
         }
         player.play()
-        if (resume > 10_000) controls.flashOsd("Resuming from ${Fmt.time(resume)}", R.drawable.ic_play)
+        if (resume > 10_000) controls.flashOsd(getString(R.string.resuming_from, Fmt.time(resume)), R.drawable.ic_play)
     }
 
     private fun loadChannel(connectChat: Boolean) {
@@ -811,18 +906,20 @@ class PlayerActivity : FragmentActivity() {
 
     /** VODs and clips go in the watch history (and VODs on the TV's Continue watching row). */
     private fun recordVodHistory() {
-        val url = vodUrl ?: return
+        if (vodUrl == null) return
         val c = channel
+        // Until the channel is loaded, keep the name and picture from last time.
+        val known = if (c == null) prefs.history.firstOrNull { it.slug.equals(slug, true) && it.avatar != null } else null
         prefs.recordHistory(
             HistoryEntry(
                 kind = if (isClip) HistoryEntry.CLIP else HistoryEntry.VOD,
                 slug = slug,
-                username = c?.username ?: slug,
-                avatar = c?.avatar,
+                username = c?.username ?: known?.username ?: slug,
+                avatar = c?.avatar ?: known?.avatar,
                 title = vodTitle.orEmpty(),
                 thumbnail = intent.getStringExtra(EXTRA_VOD_THUMB),
                 videoId = vodUuid ?: clipId,
-                source = url,
+                source = intent.getStringExtra(EXTRA_VOD_URL)?.ifEmpty { null },
                 durationMs = intent.getLongExtra(EXTRA_VOD_DURATION, 0L),
                 createdAt = intent.getStringExtra(EXTRA_VOD_DATE),
                 category = intent.getStringExtra(EXTRA_VOD_CATEGORY),
@@ -841,19 +938,20 @@ class PlayerActivity : FragmentActivity() {
         when (prefs.raidMode) {
             "off" -> return
             "auto" -> {
-                controls.flashOsd("$from raided ${t.username}, taking you there", R.drawable.ic_raid)
+                controls.flashOsd(getString(R.string.raid_going, from, t.username), R.drawable.ic_raid)
                 raidJump?.let { ui.removeCallbacks(it) }
                 raidJump = Runnable { if (!isFinishing && !inPip) Nav.watchLive(this, t.slug) }.also { ui.postDelayed(it, 2_500) }
             }
             else -> {
                 controls.cancelHide()
-                val viewers = if (t.viewers > 0) " with ${Fmt.count(t.viewers)} viewers" else ""
+                val about = if (t.viewers > 0) resources.getQuantityString(R.plurals.raid_about_viewers, Fmt.shown(t.viewers), from, t.username, Fmt.count(this, t.viewers))
+                    else getString(R.string.raid_about, from, t.username)
                 val sheet = OptionSheet(this)
-                sheet.show(OptionSheet.Page("Raid!", eyebrow = from,
-                    subtitle = "$from is sending their viewers to ${t.username}$viewers.") {
+                sheet.show(OptionSheet.Page(getString(R.string.raid_title), eyebrow = from,
+                    subtitle = about) {
                     listOf(
-                        OptionSheet.Item("Go to ${t.username}", icon = R.drawable.ic_raid) { it.dismiss(); Nav.watchLive(this, t.slug) },
-                        OptionSheet.Item("Stay here", icon = R.drawable.ic_close) { it.dismiss() },
+                        OptionSheet.Item(getString(R.string.tooltip_go_to, t.username), icon = R.drawable.ic_raid) { it.dismiss(); Nav.watchLive(this, t.slug) },
+                        OptionSheet.Item(getString(R.string.stay_here), icon = R.drawable.ic_close) { it.dismiss() },
                     )
                 })
             }
@@ -864,8 +962,8 @@ class PlayerActivity : FragmentActivity() {
         val c = channel ?: return
         if (Follows.isFollowing(this, c.slug)) {
             controls.cancelHide()
-            OptionSheet.confirm(this, "Unfollow ${c.username}?", "They'll be removed from Following.",
-                "Unfollow", R.drawable.ic_heart_outline) { setFollow(c) }
+            OptionSheet.confirm(this, getString(R.string.unfollow_confirm, c.username), getString(R.string.unfollow_confirm_about),
+                getString(R.string.unfollow), R.drawable.ic_heart_outline) { setFollow(c) }
         } else {
             setFollow(c)
         }
@@ -877,9 +975,9 @@ class PlayerActivity : FragmentActivity() {
             val on = result.following
             if (on) com.diriktv.sidekick.ui.Burst.at(controls.btnFollow)
             controls.updateFollowButton()
-            controls.updateTooltip(controls.btnFollow)
-            if (result.accountProblem != null) controls.flashOsd(result.accountProblem, R.drawable.ic_info, 5000)
-            else controls.flashOsd(if (on) "Following ${c.username}" else "Unfollowed ${c.username}", if (on) R.drawable.ic_heart else R.drawable.ic_heart_outline)
+            controls.refreshTooltip(controls.btnFollow) // focus moves on when the heart goes away
+            if (result.accountProblem != null) controls.flashOsd(result.accountProblem.resolve(this@PlayerActivity), R.drawable.ic_info, 5000)
+            else controls.flashOsd(getString(if (on) R.string.followed_channel else R.string.unfollowed_channel, c.username), if (on) R.drawable.ic_heart else R.drawable.ic_heart_outline)
         }
     }
 
@@ -898,7 +996,7 @@ class PlayerActivity : FragmentActivity() {
                 livePausedAt = System.currentTimeMillis()
                 livePausedPos = timelinePos()
             }
-            if (!controls.up) controls.flashOsd("Paused", R.drawable.ic_pause)
+            if (!controls.up) controls.flashOsd(getString(R.string.paused), R.drawable.ic_pause)
         } else {
             if (player.playbackState == Player.STATE_ENDED && mode == Mode.VOD) player.seekTo(0)
             val pausedFor = if (livePausedAt > 0) System.currentTimeMillis() - livePausedAt else 0
@@ -910,7 +1008,7 @@ class PlayerActivity : FragmentActivity() {
                 player.play()
             }
             livePausedAt = 0
-            if (!controls.up) controls.flashOsd("Play", R.drawable.ic_play)
+            if (!controls.up) controls.flashOsd(getString(R.string.play), R.drawable.ic_play)
         }
         controls.updatePlayButton()
         controls.refreshTooltip(controls.btnPlay)
@@ -966,7 +1064,7 @@ class PlayerActivity : FragmentActivity() {
             "${Fmt.time(target)} / ${Fmt.time(max)}"
         } else {
             val behind = max - target
-            if (behind < LIVE_EDGE_MS) "Live" else "${Fmt.time(target)}  •  −${Fmt.time(behind)}"
+            if (behind < LIVE_EDGE_MS) getString(R.string.live) else "${Fmt.time(target)}  •  −${Fmt.time(behind)}"
         }
         controls.flashOsd(label, icon, 1500)
         controls.updateProgress()
@@ -1045,8 +1143,9 @@ class PlayerActivity : FragmentActivity() {
             ui.postDelayed(retryRunnable, 1500L * retries)
             return
         }
+        com.diriktv.sidekick.data.ProblemReports.playbackError(this, mode.name, lowLatencyNow, player, error)
         buffering.setVisible(false)
-        val again = ErrorAction("Try again", R.drawable.ic_refresh) {
+        val again = ErrorAction(R.string.try_again, R.drawable.ic_refresh) {
             retries = 0
             retry()
         }
@@ -1054,17 +1153,17 @@ class PlayerActivity : FragmentActivity() {
             code == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
         when {
             offline ->
-                showError("Lost connection", "The video stopped loading. Check your internet; it picks up again by itself once you're back online.",
-                    R.drawable.ic_refresh, again, goBack())
+                showError(getString(R.string.error_lost_connection), getString(R.string.error_lost_connection_about),
+                    R.drawable.ic_refresh, again, testConnectionAction())
             code == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS || code == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ||
                 code == PlaybackException.ERROR_CODE_IO_NO_PERMISSION ->
-                showError("This video isn't available", "Kick wouldn't send it. It may have been removed, or the stream may have just ended.",
+                showError(getString(R.string.error_video_unavailable), getString(R.string.error_video_unavailable_about),
                     R.drawable.ic_info, again, openChannel())
             code in 4000..4999 || code in 3000..3999 ->
                 // Decoding (4xxx) or reading the format (3xxx): a lighter quality often plays.
-                showError("Your TV couldn't play this", "Try a lower quality; it's easier on the TV.", R.drawable.ic_tv, again,
-                    ErrorAction("Lower quality", R.drawable.ic_hd) { errorView.setVisible(false); menu.show(menu.qualityPage()) })
-            else -> showError("Something went wrong", "Playback stopped unexpectedly. Trying again usually fixes it.",
+                showError(getString(R.string.error_decoder), getString(R.string.error_decoder_about), R.drawable.ic_tv, again,
+                    ErrorAction(R.string.error_lower_quality, R.drawable.ic_hd) { errorView.setVisible(false); menu.show(menu.qualityPage()) })
+            else -> showError(getString(R.string.error_playback), getString(R.string.error_playback_about),
                 R.drawable.ic_info, again, openChannel())
         }
         // Network trouble of any kind: coming back online retries by itself.
@@ -1079,16 +1178,17 @@ class PlayerActivity : FragmentActivity() {
         if (decoderStepDowns >= 3) return false
         val heights = menu.videoTracks().map { it.format.height }.filter { it > 0 }.distinct()
         val failing = player.videoFormat?.height?.takeIf { it > 0 }
-            ?: qualityHeight.takeIf { it > 0 } ?: heights.maxOrNull() ?: return false
+            ?: steady.loweredTo.takeIf { it > 0 } ?: qualityHeight.takeIf { it > 0 } ?: heights.maxOrNull() ?: return false
         val lower = heights.filter { it < failing }.maxOrNull() ?: return false
         decoderStepDowns++
         // For this stream only: the saved default quality stays as it was.
         qualityHeight = lower
+        steady.onQualityChosen()
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, lower)
             .build()
-        controls.flashOsd("${failing}p was too much for this TV, switching to ${lower}p", R.drawable.ic_hd, 3500)
+        controls.flashOsd(getString(R.string.quality_too_much, "${failing}p", "${lower}p"), R.drawable.ic_hd, 3500)
         ui.removeCallbacks(retryRunnable)
         ui.post(retryRunnable)
         return true
@@ -1099,8 +1199,9 @@ class PlayerActivity : FragmentActivity() {
         retryAfterReconnect = false
         when (mode) {
             Mode.LIVE -> startLive()
-            Mode.DVR -> playDvr(player.currentPosition, announce = false)
-            Mode.VOD -> { player.prepare(); player.play() }
+            Mode.DVR -> playDvr(player.currentPosition, announce = false, renew = true)
+            // A past broadcast's address may have expired, so it's looked up again.
+            Mode.VOD -> if (isClip || vodUuid == null) { player.prepare(); player.play() } else playVod(player.currentPosition.takeIf { vodLoaded == vodUuid })
         }
     }
 
@@ -1143,25 +1244,45 @@ class PlayerActivity : FragmentActivity() {
     /** The small note left behind when the end card is dismissed (or there's no room for it). */
     internal fun showOfflineNote(ended: Boolean = true) {
         val name = channel?.username ?: slug
-        showError(if (ended) "Stream ended" else "$name is offline", "Catch up on their past broadcasts and clips on their channel.",
+        showError(if (ended) getString(R.string.stream_ended) else getString(R.string.error_offline, name), getString(R.string.error_offline_about),
             R.drawable.ic_broadcast, openChannel(), goBack())
     }
 
     /** How long the stream that just ended ran, e.g. "5h 12m". */
     internal fun streamedFor(): String? {
         if (streamStartMs <= 0) return null
-        val mins = ((System.currentTimeMillis() - streamStartMs) / 60_000).coerceAtLeast(1)
-        return if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
+        return Fmt.hoursMinutes(this, (System.currentTimeMillis() - streamStartMs).coerceAtLeast(60_000))
     }
 
-    private class ErrorAction(val label: String, val icon: Int, val run: () -> Unit)
+    private class ErrorAction(@androidx.annotation.StringRes val label: Int, val icon: Int, val run: () -> Unit)
 
-    private fun openChannel() = ErrorAction("Open channel", R.drawable.ic_account) {
+    private fun openChannel() = ErrorAction(R.string.error_open_channel, R.drawable.ic_account) {
         Nav.channel(this, slug)
         finish()
     }
 
-    private fun goBack() = ErrorAction("Go back", R.drawable.ic_close) { finish() }
+    private fun goBack() = ErrorAction(R.string.error_go_back, R.drawable.ic_close) { finish() }
+
+    private fun testConnectionAction() = ErrorAction(R.string.settings_test_connection, R.drawable.ic_speed) { testConnection() }
+
+    /**
+     * "Test my connection", from the menu or the error card. Playback stops meanwhile, so it
+     * doesn't compete with the speed test, and picks up again when the test is closed.
+     */
+    internal fun testConnection() {
+        val resume = errorView.visibility != View.VISIBLE && !endCard.showing &&
+            (vodLoad?.isActive == true || player.playWhenReady && player.playbackState != Player.STATE_ENDED)
+        if (resume) {
+            ui.removeCallbacks(retryRunnable)
+            liveLoad?.cancel()
+            vodLoad?.cancel()
+            dvrLoad?.cancel()
+            player.stop()
+            buffering.setVisible(false)
+        }
+        // Closed by leaving the player rather than by the viewer: coming back starts it again.
+        com.diriktv.sidekick.ui.ConnectionTestDialog.show(this, slug) { left -> if (resume && !left) retry() }
+    }
 
     /** The error card: an icon, what happened in plain words, and up to two things to do about it. */
     private fun showError(title: String, message: String, icon: Int, primary: ErrorAction, secondary: ErrorAction? = null) {
@@ -1169,12 +1290,12 @@ class PlayerActivity : FragmentActivity() {
         errorIcon.setImageResource(icon)
         errorTitle.text = title
         errorText.text = message
-        retryButton.text = primary.label
+        retryButton.setText(primary.label)
         retryButton.setCompoundDrawablesRelativeWithIntrinsicBounds(primary.icon, 0, 0, 0)
         retryButton.setOnClickListener { primary.run() }
         errorSecondary.setVisible(secondary != null)
         secondary?.let { a ->
-            errorSecondary.text = a.label
+            errorSecondary.setText(a.label)
             errorSecondary.setCompoundDrawablesRelativeWithIntrinsicBounds(a.icon, 0, 0, 0)
             errorSecondary.setOnClickListener { a.run() }
         }
@@ -1187,7 +1308,7 @@ class PlayerActivity : FragmentActivity() {
 
     private fun saveVodPosition(updateHomeScreen: Boolean = false) {
         val uuid = vodUuid ?: return
-        if (mode != Mode.VOD) return
+        if (mode != Mode.VOD || vodLoaded != uuid) return
         val dur = player.duration
         val pos = player.currentPosition
         val finished = dur > 0 && dur != C.TIME_UNSET && pos > dur - 60_000
@@ -1206,24 +1327,24 @@ class PlayerActivity : FragmentActivity() {
 
     /** A minute to go: offer more time (if nobody answers, it stops as planned). */
     private fun onSleepWarning() {
-        if (inPip) return controls.flashOsd("Sleep timer: stopping in 1 minute", R.drawable.ic_timer, 4000)
+        if (inPip) return controls.flashOsd(getString(R.string.sleep_warning), R.drawable.ic_timer, 4000)
         controls.cancelHide()
         sleepSheet = OptionSheet(this).apply {
-            show(OptionSheet.Page("Still watching?", eyebrow = "Sleep timer", subtitle = "Playback stops in 1 minute.") {
+            show(OptionSheet.Page(getString(R.string.sleep_still_watching), eyebrow = getString(R.string.sleep_timer), subtitle = getString(R.string.sleep_still_watching_about)) {
                 listOf(
-                    OptionSheet.Item("Keep watching 15 more minutes", icon = R.drawable.ic_timer) {
+                    OptionSheet.Item(getString(R.string.sleep_extend), icon = R.drawable.ic_timer) {
                         sleepTimer.extend(15)
                         controls.updateMeta()
-                        controls.flashOsd("Sleep timer: ${sleepTimer.label()}", R.drawable.ic_timer)
+                        controls.flashOsd(getString(R.string.sleep_set, sleepTimer.label().resolve(this@PlayerActivity)), R.drawable.ic_timer)
                         it.dismiss()
                     },
-                    OptionSheet.Item("Turn the sleep timer off", icon = R.drawable.ic_close) {
+                    OptionSheet.Item(getString(R.string.sleep_turn_off), icon = R.drawable.ic_close) {
                         sleepTimer.cancel()
                         controls.updateMeta()
-                        controls.flashOsd("Sleep timer off", R.drawable.ic_timer)
+                        controls.flashOsd(getString(R.string.sleep_turned_off), R.drawable.ic_timer)
                         it.dismiss()
                     },
-                    OptionSheet.Item("Stop in a minute", icon = R.drawable.ic_pause) { it.dismiss() },
+                    OptionSheet.Item(getString(R.string.sleep_let_stop), icon = R.drawable.ic_pause) { it.dismiss() },
                 )
             })
         }
@@ -1239,8 +1360,8 @@ class PlayerActivity : FragmentActivity() {
         watchTracker.stop()
         menu.dismiss()
         root.keepScreenOn = false
-        showError("Still watching?", "The sleep timer stopped playback.", R.drawable.ic_timer,
-            ErrorAction("Keep watching", R.drawable.ic_play) {
+        showError(getString(R.string.sleep_still_watching), getString(R.string.sleep_stopped), R.drawable.ic_timer,
+            ErrorAction(R.string.sleep_keep_watching, R.drawable.ic_play) {
                 root.keepScreenOn = true
                 errorView.setVisible(false)
                 if (mode == Mode.LIVE) startLive() else player.play()
@@ -1270,6 +1391,7 @@ class PlayerActivity : FragmentActivity() {
         if (stats.visibility == View.VISIBLE) updateStats()
         val now = System.currentTimeMillis()
         checkStall(now)
+        steady.tick(busy = errorView.visibility == View.VISIBLE || endCard.showing || liveLoad?.isActive == true || isFinishing)
         checkLiveDrift(now)
         checkDrops(now)
         if (mode != Mode.VOD && now - lastChannelRefresh > 60_000 && !isFinishing) {
@@ -1298,12 +1420,12 @@ class PlayerActivity : FragmentActivity() {
             val res = com.diriktv.sidekick.data.Drops.checkAndAutoClaim(this@PlayerActivity)
             when {
                 res.claimed.isNotEmpty() -> {
-                    val label = if (res.claimed.size == 1) "Drop claimed: ${res.claimed.first().name}"
-                    else "${res.claimed.size} drops claimed"
+                    val label = if (res.claimed.size == 1) getString(R.string.drop_claimed, res.claimed.first().title.resolve(this@PlayerActivity))
+                    else resources.getQuantityString(R.plurals.drops_claimed_count, res.claimed.size, res.claimed.size)
                     controls.flashOsd(label, R.drawable.ic_gift, 3500)
                 }
                 res.newlyReady.isNotEmpty() -> {
-                    controls.flashOsd("Drop ready: ${res.newlyReady.first().name} • ☰ → Drops", R.drawable.ic_gift, 3500)
+                    controls.flashOsd(getString(R.string.drop_ready, res.newlyReady.first().title.resolve(this@PlayerActivity)), R.drawable.ic_gift, 3500)
                 }
             }
         }
@@ -1323,7 +1445,8 @@ class PlayerActivity : FragmentActivity() {
         if (stalledSince == 0L) stalledSince = now
         if (now - stalledSince < STALL_MS) return
         stalledSince = 0
-        controls.flashOsd("The stream stalled, reconnecting…", R.drawable.ic_refresh, 2500)
+        com.diriktv.sidekick.data.ProblemReports.stalled(this, mode.name, lowLatencyNow, player)
+        controls.flashOsd(getString(R.string.stream_stalled), R.drawable.ic_refresh, 2500)
         // Reloads the channel too, so a stream that quietly ended shows its end card.
         startLive()
     }
@@ -1348,7 +1471,7 @@ class PlayerActivity : FragmentActivity() {
         val off = player.currentLiveOffset
         if (off != C.TIME_UNSET && off < 8_000L) userRewoundLive = false
         if (now - lastDriftCatchUpAt < DRIFT_CATCHUP_COOLDOWN_MS) return
-        when (PlayerFactory.driftAction(off, currentSourceTargetOffsetMs(), prefs.lowLatency, userRewoundLive)) {
+        when (PlayerFactory.driftAction(off, currentSourceTargetOffsetMs(), lowLatencyNow, userRewoundLive)) {
             PlayerFactory.DriftAction.NONE -> Unit
             PlayerFactory.DriftAction.SEEK_LIVE -> {
                 lastDriftCatchUpAt = now
@@ -1383,7 +1506,7 @@ class PlayerActivity : FragmentActivity() {
         )
         if (mode == Mode.LIVE && player.currentLiveOffset != C.TIME_UNSET) {
             lines.add(5, "Latency    ${String.format(Locale.US, "%.1f s", player.currentLiveOffset / 1000f)}" +
-                if (prefs.lowLatency) " (low)" else "")
+                if (lowLatencyNow) " (low)" else "")
         }
         stats.text = lines.joinToString("\n")
     }
@@ -1419,10 +1542,10 @@ class PlayerActivity : FragmentActivity() {
         zapJob?.cancel()
         zapJob = lifecycleScope.launch {
             val live = runCatching { Follows.liveNow(this@PlayerActivity) }.getOrNull()
-            if (live == null) return@launch controls.flashOsd("Couldn't check who's live", R.drawable.ic_info)
+            if (live == null) return@launch controls.flashOsd(getString(R.string.zap_error), R.drawable.ic_info)
             val i = live.indexOfFirst { it.slug.equals(slug, true) }
             val others = live.filterNot { it.slug.equals(slug, true) }
-            if (others.isEmpty()) return@launch controls.flashOsd("Nobody else you follow is live", R.drawable.ic_info, 2500)
+            if (others.isEmpty()) return@launch controls.flashOsd(getString(R.string.zap_none), R.drawable.ic_info, 2500)
             val target = if (i < 0) (if (step > 0) live.first() else live.last()) else live[(i + step).mod(live.size)]
             controls.flashOsd(target.username, if (step > 0) R.drawable.ic_forward else R.drawable.ic_replay)
             Nav.watchLive(this@PlayerActivity, target.slug)

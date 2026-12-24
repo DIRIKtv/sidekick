@@ -115,6 +115,7 @@ class MultiViewActivity : FragmentActivity() {
         fun recap() {
             player?.let { p ->
                 p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, cap()).build()
+                PlayerFactory.resizePreview(p, cap())
             }
         }
 
@@ -128,6 +129,7 @@ class MultiViewActivity : FragmentActivity() {
             val p = PlayerFactory.create(this@MultiViewActivity, maxHeight = cap(),
                 leveler = LoudnessLeveler(Prefs(this@MultiViewActivity).loudnessEq), audioFocus = false)
             PlayerFactory.setLowLatency(p, lowLatency)
+            PlayerFactory.steadyPreview(p, cap(), lowLatency)
             player = p
             video.player = p
             p.volume = if (frame.hasFocus()) 1f else 0f
@@ -139,7 +141,7 @@ class MultiViewActivity : FragmentActivity() {
                         state = State.PLAYING
                         status.text = ""
                     }
-                    if (playbackState == Player.STATE_ENDED) showStatus(State.ENDED, "Stream ended")
+                    if (playbackState == Player.STATE_ENDED) showStatus(State.ENDED, getString(R.string.stream_ended))
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
@@ -152,11 +154,10 @@ class MultiViewActivity : FragmentActivity() {
                         val playing = tiles.count { it.state == State.PLAYING }
                         decoderLimitSeen = playing
                         return showStatus(State.DECODER,
-                            "Your TV can only play $playing ${if (playing == 1) "stream" else "streams"} at once\n" +
-                                "☰ to remove one, or OK to watch this one full screen")
+                            resources.getQuantityString(R.plurals.multiview_decoder_limit, playing, playing))
                     }
                     if (++retries <= 3) frame.postDelayed({ if (player === p) start() }, 2000L * retries)
-                    else showStatus(State.FAILED, "Playback problem\nTrying again in a minute")
+                    else showStatus(State.FAILED, getString(R.string.multiview_problem))
                 }
             })
             lifecycleScope.launch {
@@ -166,8 +167,8 @@ class MultiViewActivity : FragmentActivity() {
                 name = c?.username ?: slug
                 updateLabel()
                 val url = c?.playbackUrl
-                if (c == null) return@launch showStatus(State.FAILED, "Couldn't load $slug\nTrying again in a minute")
-                if (!c.isLive || url == null) return@launch showStatus(State.OFFLINE, "${c.username} is offline\nStarts by itself when they go live")
+                if (c == null) return@launch showStatus(State.FAILED, getString(R.string.multiview_load_error, slug))
+                if (!c.isLive || url == null) return@launch showStatus(State.OFFLINE, getString(R.string.multiview_offline, c.username))
                 p.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), lowLatency = lowLatency))
                 p.prepare()
                 p.play()
@@ -233,7 +234,7 @@ class MultiViewActivity : FragmentActivity() {
 
     private fun hint() {
         val t = TextView(this).apply {
-            text = "OK  full screen     ☰  add, swap or remove     The focused stream plays sound"
+            setText(R.string.multiview_hint)
             setTextColor(0xCCFFFFFF.toInt())
             textSize = 13f
             font(AppFonts.Weight.REGULAR)
@@ -358,8 +359,8 @@ class MultiViewActivity : FragmentActivity() {
     private fun addWarning(): String? {
         val limit = decoderLimitSeen.takeIf { it > 0 } ?: decoderLimit().takeIf { it in 1..3 }
         return when {
-            limit != null && tiles.size >= limit -> "Your TV may only play $limit at once"
-            tiles.size >= 2 -> "More streams means lower quality for each"
+            limit != null && tiles.size >= limit -> resources.getQuantityString(R.plurals.multiview_limit_warning, limit, limit)
+            tiles.size >= 2 -> getString(R.string.multiview_quality_warning)
             else -> null
         }
     }
@@ -373,27 +374,27 @@ class MultiViewActivity : FragmentActivity() {
 
     private fun showMenu() {
         val tile = focusedTile() ?: return
-        sheet.show(OptionSheet.Page("Multi-view", eyebrow = "${tiles.size} streams", subtitle = tile.name) {
+        sheet.show(OptionSheet.Page(getString(R.string.multiview), eyebrow = resources.getQuantityString(R.plurals.multiview_streams, tiles.size, tiles.size), subtitle = tile.name) {
             buildList {
                 if (tiles.size < MAX_STREAMS) {
-                    add(OptionSheet.Item("Add a stream", sub = addWarning(),
+                    add(OptionSheet.Item(getString(R.string.multiview_add), sub = addWarning(),
                         icon = R.drawable.ic_multiview, submenu = true) {
-                        it.push(StreamPicker.page(this@MultiViewActivity, it, "Add a stream", exclude = tiles.map { t -> t.slug }.toSet()) { s ->
+                        it.push(StreamPicker.page(this@MultiViewActivity, it, getString(R.string.multiview_add), exclude = tiles.map { t -> t.slug }.toSet()) { s ->
                             addTile(s.slug, focus = true)
                         })
                     })
                 }
-                add(OptionSheet.Item("Swap ${tile.name}", sub = "Replace it with another live channel", icon = R.drawable.ic_refresh, submenu = true) {
-                    it.push(StreamPicker.page(this@MultiViewActivity, it, "Swap ${tile.name} for…", exclude = tiles.map { t -> t.slug }.toSet()) { s ->
+                add(OptionSheet.Item(getString(R.string.multiview_swap, tile.name), sub = getString(R.string.multiview_swap_about), icon = R.drawable.ic_refresh, submenu = true) {
+                    it.push(StreamPicker.page(this@MultiViewActivity, it, getString(R.string.multiview_swap_title, tile.name), exclude = tiles.map { t -> t.slug }.toSet()) { s ->
                         tile.slug = s.slug
                         tile.name = s.slug
                         tile.retries = 0
                         tile.start()
                     })
                 })
-                add(OptionSheet.Item("Watch ${tile.name} full screen", icon = R.drawable.ic_play) { it.dismiss(); openFull(tile) })
+                add(OptionSheet.Item(getString(R.string.multiview_full_screen, tile.name), icon = R.drawable.ic_play) { it.dismiss(); openFull(tile) })
                 if (bigLayout && tiles.firstOrNull() !== tile) {
-                    add(OptionSheet.Item("Make ${tile.name} the big one", icon = R.drawable.ic_layout) {
+                    add(OptionSheet.Item(getString(R.string.multiview_make_big, tile.name), icon = R.drawable.ic_layout) {
                         it.dismiss()
                         tiles.remove(tile)
                         tiles.add(0, tile)
@@ -401,14 +402,14 @@ class MultiViewActivity : FragmentActivity() {
                         tile.frame.requestFocus()
                     })
                 }
-                add(OptionSheet.Item("Layout", sub = if (bigLayout) "One big stream, the others beside it" else "All the same size",
-                    value = if (bigLayout) "One big" else "Grid", icon = R.drawable.ic_layout) {
+                add(OptionSheet.Item(getString(R.string.multiview_layout), sub = getString(if (bigLayout) R.string.multiview_layout_big_about else R.string.multiview_layout_grid_about),
+                    value = getString(if (bigLayout) R.string.multiview_layout_big else R.string.multiview_layout_grid), icon = R.drawable.ic_layout) {
                     // The focused stream becomes the big one.
                     if (!bigLayout && tiles.firstOrNull() !== tile) { tiles.remove(tile); tiles.add(0, tile) }
                     setBigLayout(!bigLayout)
                     it.refresh()
                 })
-                add(OptionSheet.Item(if (tiles.size > 2) "Remove ${tile.name}" else "Remove ${tile.name} (back to one stream)",
+                add(OptionSheet.Item(getString(if (tiles.size > 2) R.string.multiview_remove else R.string.multiview_remove_last, tile.name),
                     icon = R.drawable.ic_close) {
                     it.dismiss()
                     removeTile(tile)

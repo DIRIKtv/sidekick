@@ -56,7 +56,9 @@ internal class PlayerControls(private val act: PlayerActivity) {
     private val btnPhone: ImageButton = act.findViewById(R.id.btnPhone)
     private val btnProfile: ImageButton = act.findViewById(R.id.btnProfile)
     private val btnQuality: TextView = act.findViewById(R.id.btnQuality)
-    private var qualityLabel = "Auto"
+    private var qualityLabel = ""
+    /** [qualityLabel] without "Auto". */
+    private var qualityShort = ""
     private val mini: android.widget.ProgressBar = act.findViewById(R.id.miniProgress)
     private val btnSettings: ImageButton = act.findViewById(R.id.btnSettings)
     private val followedHeart: View = act.findViewById(R.id.followedHeart)
@@ -112,17 +114,17 @@ internal class PlayerControls(private val act: PlayerActivity) {
         }
 
         tooltipLabels = mapOf(
-            btnRewind to { "Back ${prefs.seekStepSeconds}s" },
-            btnPlay to { if (player.playWhenReady) "Pause" else "Play" },
-            btnForward to { "Forward ${prefs.seekStepSeconds}s" },
-            btnLive to { if (act.isAtLive()) "You're live" else "Jump to live" },
-            btnCaptions to { "Captions • ${act.menu.currentCaptionLabel()}" },
-            btnChat to { if (act.chat.wanted) "Hide chat" else "Show chat" },
-            btnFollow to { if (Follows.isFollowing(act, act.slug)) "Unfollow" else "Follow" },
-            btnPhone to { "Chat from your phone" },
-            btnQuality to { "Quality • $qualityLabel" },
-            btnProfile to { "Go to ${act.channel?.username ?: "channel"}" },
-            btnSettings to { "Settings" },
+            btnRewind to { act.getString(R.string.tooltip_back, prefs.seekStepSeconds) },
+            btnPlay to { act.getString(if (player.playWhenReady) R.string.pause else R.string.play) },
+            btnForward to { act.getString(R.string.tooltip_forward, prefs.seekStepSeconds) },
+            btnLive to { act.getString(if (act.isAtLive()) R.string.tooltip_at_live else R.string.tooltip_jump_to_live) },
+            btnCaptions to { "${act.getString(R.string.captions)} • ${act.menu.currentCaptionLabel()}" },
+            btnChat to { act.getString(if (act.chat.wanted) R.string.tooltip_hide_chat else R.string.settings_show_chat) },
+            btnFollow to { act.getString(if (Follows.isFollowing(act, act.slug)) R.string.unfollow else R.string.follow) },
+            btnPhone to { act.getString(R.string.phone_chat_title) },
+            btnQuality to { "${act.getString(R.string.quality)} • $qualityLabel" },
+            btnProfile to { act.channel?.let { act.getString(R.string.tooltip_go_to, it.username) } ?: act.getString(R.string.go_to_channel) },
+            btnSettings to { act.getString(R.string.nav_settings) },
         )
         tooltipLabels.keys.forEach { v ->
             v.setOnFocusChangeListener { view, has -> if (has) updateTooltip(view) }
@@ -276,16 +278,17 @@ internal class PlayerControls(private val act: PlayerActivity) {
 
     /** The quality button reads like the menu: "Auto • 720p", or the quality picked. */
     fun updateQuality() {
-        val label = if (player.videoFormat == null) "Auto" else act.menu.currentQualityLabel()
-        qualityLabel = label
-        val shown = if (compact == true) "" else fitQuality(label)
+        val playing = player.videoFormat != null
+        qualityLabel = if (playing) act.menu.currentQualityLabel() else act.getString(R.string.quality_auto)
+        qualityShort = if (playing) act.menu.playingQuality() else qualityLabel
+        val shown = if (compact == true) "" else fitQuality()
         if (btnQuality.text.toString() != shown || shapedCompact != compact) shapeQuality(shown)
         btnQuality.setVisible(act.menu.videoTracks().size > 1 || player.videoFormat != null)
     }
 
     private fun fitQualityNeeded(): Boolean {
         if (compact == true || btnQuality.visibility != View.VISIBLE) return false
-        return btnQuality.text.toString() != fitQuality(qualityLabel)
+        return btnQuality.text.toString() != fitQuality()
     }
 
     private val qualityIcon = btnQuality.compoundDrawablesRelative[0]
@@ -322,15 +325,15 @@ internal class PlayerControls(private val act: PlayerActivity) {
     }
 
     /**
-     * The longest form of [label] whose pill leaves a gap before the play buttons in the middle:
+     * The longest form of the quality whose pill leaves a gap before the play buttons in the middle:
      * "Auto • 1080p60", then "1080p60", then just the icon. The right-hand buttons grow towards
      * the centre, so a long label with captions showing would otherwise run into them.
      */
-    private fun fitQuality(label: String): String {
+    private fun fitQuality(): String {
         val actions = btnQuality.parent as ViewGroup
         val transport = act.findViewById<View>(R.id.transport)
         val row = transport.parent as View
-        if (row.width == 0) return label
+        if (row.width == 0) return qualityLabel
         var others = 0
         for (i in 0 until actions.childCount) {
             val c = actions.getChildAt(i)
@@ -340,8 +343,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
         val lp = btnQuality.layoutParams as ViewGroup.MarginLayoutParams
         val room = row.width / 2 - transport.width / 2 - act.dp(24) - others - lp.marginStart
         fun width(t: String) = act.dp(14) + act.dp(24) + act.dp(8) + btnQuality.paint.measureText(t).toInt() + act.dp(18)
-        val short = label.substringAfter("• ")
-        return listOf(label, short).firstOrNull { width(it) <= room } ?: ""
+        return listOf(qualityLabel, qualityShort).firstOrNull { width(it) <= room } ?: ""
     }
 
     /**
@@ -520,7 +522,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
     fun bindHeader() {
         val c = act.channel
         act.findViewById<ImageView>(R.id.avatar).loadAvatar(c?.avatar, c?.username)
-        act.findViewById<TextView>(R.id.channelName).text = (c?.username ?: act.slug) + if (c?.verified == true) " ✓" else ""
+        act.findViewById<TextView>(R.id.channelName).text = listOfNotNull(c?.username ?: act.slug, if (c?.verified == true) "✓" else null).joinToString(" ")
         act.findViewById<TextView>(R.id.streamTitle).text =
             if (act.mode == PlayerActivity.Mode.VOD) act.vodTitle.orEmpty() else c?.liveTitle.orEmpty()
         updateMeta()
@@ -534,12 +536,15 @@ internal class PlayerControls(private val act: PlayerActivity) {
         liveSep.setVisible(live && squeeze < 1)
         if (c != null && live) viewerCount.setValue(c.liveViewers)
         val meta = if (act.mode == PlayerActivity.Mode.VOD) {
-            listOfNotNull(if (act.isClip) "Clip" else "Past broadcast", c?.let { "${Fmt.count(it.followers)} followers" })
+            listOfNotNull(act.getString(if (act.isClip) R.string.clip else R.string.past_broadcast), c?.let { Fmt.followers(act, it.followers) })
         } else {
             listOfNotNull(c?.liveCategory)
-        } + listOfNotNull(if (act.sleepTimer.active) "sleep ${act.sleepTimer.label()}" else null)
-        act.findViewById<TextView>(R.id.streamMeta).text = meta.joinToString("  •  ")
+        } + listOfNotNull(if (act.sleepTimer.active) act.getString(R.string.player_sleep, act.sleepTimer.label().resolve(act)) else null)
+        act.findViewById<TextView>(R.id.streamMeta).text = Fmt.join(act, meta, "  •  ")
     }
+
+    /** What the live button says now: at live, or a way back to it. */
+    private var liveShown: Boolean? = null
 
     fun updateProgress() {
         val max = act.timelineMax()
@@ -558,9 +563,9 @@ internal class PlayerControls(private val act: PlayerActivity) {
         } else {
             val atLive = act.isAtLive()
             durationText.text = if (atLive) Fmt.time(max) else "−${Fmt.time(max - pos)}"
-            val label = if (atLive) "LIVE" else "GO LIVE"
-            if (liveLabel.text != label) {
-                liveLabel.text = label
+            if (atLive != liveShown) {
+                liveShown = atLive
+                liveLabel.setText(if (atLive) R.string.live_badge else R.string.go_live)
                 val dot = act.getDrawable(R.drawable.dot)!!.mutate().apply {
                     setBounds(0, 0, act.dp(8), act.dp(8))
                     setTint(act.getColor(if (atLive) R.color.live_red else R.color.text_secondary))
@@ -585,10 +590,10 @@ internal class PlayerControls(private val act: PlayerActivity) {
         val max = act.timelineMax()
         seekTime.text = when {
             act.mode == PlayerActivity.Mode.VOD -> Fmt.time(pos)
-            max - pos < PlayerActivity.LIVE_EDGE_MS -> "Live"
+            max - pos < PlayerActivity.LIVE_EDGE_MS -> act.getString(R.string.live)
             else -> "−${Fmt.time(max - pos)}"
         }
-        val source = act.vodUrl
+        val source = act.vodUrl?.ifEmpty { null }
         if (pending != null && source != null && act.mode == PlayerActivity.Mode.VOD && prefs.seekPreviews) {
             seekPreview.at(source, pending)
         } else {

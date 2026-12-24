@@ -7,12 +7,16 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.style.MetricAffectingSpan
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.data.Prefs
+import com.diriktv.sidekick.data.UiText
+import com.diriktv.sidekick.data.uiText
 
 /**
  * The app's typeface, chosen in Settings. Layouts keep asking for the system families
@@ -22,14 +26,17 @@ import com.diriktv.sidekick.data.Prefs
 object AppFonts {
     enum class Weight { REGULAR, MEDIUM, BOLD, BLACK }
 
-    enum class Font(val key: String, val label: String, val sub: String, val files: IntArray) {
-        FIGTREE("figtree", "Figtree", "Friendly and rounded (default)",
+    /** [brand] is a font's own name, the same in every language; the TV's font has none. */
+    enum class Font(val key: String, private val brand: String?, @StringRes val sub: Int, val files: IntArray) {
+        FIGTREE("figtree", "Figtree", R.string.font_figtree_about,
             intArrayOf(R.font.figtree_regular, R.font.figtree_medium, R.font.figtree_bold, R.font.figtree_black)),
-        INTER("inter", "Inter", "Clean and compact",
+        INTER("inter", "Inter", R.string.font_inter_about,
             intArrayOf(R.font.inter_regular, R.font.inter_medium, R.font.inter_bold, R.font.inter_black)),
-        MANROPE("manrope", "Manrope", "Modern and geometric",
+        MANROPE("manrope", "Manrope", R.string.font_manrope_about,
             intArrayOf(R.font.manrope_regular, R.font.manrope_medium, R.font.manrope_bold, R.font.manrope_black)),
-        SYSTEM("system", "System", "Your TV's built-in font", IntArray(0));
+        SYSTEM("system", null, R.string.font_system_about, IntArray(0));
+
+        val label: UiText get() = brand?.let { UiText.Plain(it) } ?: uiText(R.string.font_system)
 
         companion object {
             fun of(key: String?) = entries.firstOrNull { it.key == key } ?: FIGTREE
@@ -105,6 +112,7 @@ object AppFonts {
                     .newInstance(context, attrs) as TextView
             }.getOrNull() ?: return null
             weightOf(context, attrs)?.let { view.typeface = get(activity, it) }
+            view.keepSides()
             return view
         }
 
@@ -115,6 +123,20 @@ object AppFonts {
 
 fun TextView.font(weight: AppFonts.Weight) {
     typeface = AppFonts.get(context, weight)
+    keepSides()
+}
+
+/**
+ * The layout is left to right in every language, but a line of Arabic starts at the right of its
+ * view, away from the icon or card it belongs to. This pins text to the side the layout means.
+ */
+private fun TextView.keepSides() {
+    if (!Fmt.rtl(context)) return
+    val sides = Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+    when (gravity and sides) {
+        Gravity.START -> gravity = gravity and sides.inv() or Gravity.LEFT
+        Gravity.END -> gravity = gravity and sides.inv() or Gravity.RIGHT
+    }
 }
 
 /** Bold text inside a span (chat usernames) in the app font's real bold, not a smeared regular. */

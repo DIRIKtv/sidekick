@@ -81,7 +81,8 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
     }
 
     private companion object {
-        val SORTS = listOf("viewers" to "Most viewers", "recent" to "Recently live", "name" to "A–Z")
+        val SORTS = listOf("viewers" to R.string.sort_viewers, "recent" to R.string.sort_recent, "name" to R.string.sort_name)
+        const val CHIP_SORT = "sort"
     }
 
     init {
@@ -111,11 +112,12 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
     private fun build(): List<GridItem> {
         val items = mutableListOf<GridItem>()
         // Only this TV's favorites are showing: say why the account's are missing.
-        if (Follows.sessionExpired) items += GridItem.Header("Kick sign-in expired • sign in again under Settings → Account to see all your follows")
+        if (Follows.sessionExpired) items += GridItem.Header(act.getString(R.string.following_expired), id = "expired")
         val sort = prefs.followingSort
-        items += GridItem.Query("Sort: ${SORTS.firstOrNull { it.first == sort }?.second ?: "Most viewers"}")
+        items += GridItem.Query(
+            act.getString(R.string.following_sort, act.getString(SORTS.firstOrNull { it.first == sort }?.second ?: R.string.sort_viewers)), CHIP_SORT, R.drawable.ic_tune)
         if (live.isNotEmpty()) {
-            items += GridItem.Header("Live now")
+            items += GridItem.Header(act.getString(R.string.live_now), id = "live")
             items += when (sort) {
                 "name" -> live.sortedBy { it.username.lowercase() }
                 "recent" -> live.sortedByDescending { Fmt.parseUtc(it.startTime) ?: 0L }
@@ -123,16 +125,16 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
             }.map { GridItem.Stream(it) }
         }
         if (offline.isNotEmpty()) {
-            items += GridItem.Header("Offline")
+            items += GridItem.Header(act.getString(R.string.offline), id = "offline")
             items += when (sort) {
                 "recent" -> offline.sortedByDescending { lastLive[it.slug.lowercase()] ?: 0L }
                 else -> offline.sortedBy { it.username.lowercase() }
             }.map { fav ->
                 val key = fav.slug.lowercase()
                 val subtitle = when {
-                    key !in lastLive -> "Offline"
-                    lastLive[key] == null -> "No past broadcasts"
-                    else -> "Live ${Fmt.ago(lastLive[key]!!)}"
+                    key !in lastLive -> act.getString(R.string.offline)
+                    lastLive[key] == null -> act.getString(R.string.following_no_broadcasts)
+                    else -> act.getString(R.string.following_last_live, Fmt.ago(act, lastLive[key]!!))
                 }
                 GridItem.Channel(fav.slug, fav.username, fav.avatar, false, subtitle)
             }
@@ -142,9 +144,9 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
 
     override fun onItemClick(item: GridItem) {
         if (item !is GridItem.Query) return super.onItemClick(item)
-        OptionSheet(act).show(OptionSheet.Page("Sort Following") {
+        OptionSheet(act).show(OptionSheet.Page(act.getString(R.string.following_sort_title)) {
             SORTS.map { (key, label) ->
-                OptionSheet.Item(label, checked = prefs.followingSort == key) { sheet ->
+                OptionSheet.Item(act.getString(label), checked = prefs.followingSort == key) { sheet ->
                     sheet.dismiss()
                     prefs.followingSort = key
                     if (key == "recent") offline.forEach { fetchLastLive(it.slug) }
@@ -162,12 +164,10 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
         progress.setVisible(adapter.itemCount == 0)
         job = act.lifecycleScope.launch {
             val favs = Follows.all(act)
-            val expiredNote = "Your Kick sign-in has expired, so your account's follows can't load.\nSign in again under Settings → Account."
             if (favs.isEmpty()) {
                 progress.setVisible(false)
                 adapter.submit(emptyList())
-                status.text = if (Follows.sessionExpired) expiredNote
-                else "Nothing followed yet.\n\nSign in under Settings to bring your Kick follows,\nor press ♥ in the player or on a channel page."
+                status.setText(if (Follows.sessionExpired) R.string.following_empty_expired else R.string.following_empty)
                 return@launch
             }
             live = Follows.liveNow(act)
@@ -179,7 +179,8 @@ class FollowingPage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 4
             val hadFocus = list.hasFocus()
             adapter.submit(build())
             progress.setVisible(false)
-            if (hadFocus) list.post { focusContent() }
+            // The card that had focus keeps it; only if there's nothing left to hold it does it start over.
+            if (hadFocus) list.post { if (!list.hasFocus()) focusContent() }
         }
     }
 }
@@ -221,7 +222,7 @@ class BrowsePage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 7, c
         act.lifecycleScope.launch {
             try {
                 val res = KickApi.categories(page, 36)
-                if (page == 1) adapter.append(listOf(GridItem.Header("Browse categories")))
+                if (page == 1) adapter.append(listOf(GridItem.Header(act.getString(R.string.browse_categories))))
                 adapter.append(res.items.filterNot { prefs.isHiddenCategory(it.name) }.map { GridItem.Cat(it) })
                 prefetch(res.items.mapNotNull { it.banner })
                 page++
@@ -232,7 +233,7 @@ class BrowsePage(act: FragmentActivity) : GridPage(act, R.layout.page_grid, 7, c
                 throw e
             } catch (e: Exception) {
                 // Not marked done: showing the page again (or the connection coming back) retries.
-                if (adapter.itemCount == 0) errorRetry.show("Couldn't load categories", e) { onNearEnd() }
+                if (adapter.itemCount == 0) errorRetry.show(act.getString(R.string.browse_error), e) { onNearEnd() }
             } finally {
                 busy = false
                 progress.setVisible(false)
@@ -280,7 +281,7 @@ class SearchPage(private val act: FragmentActivity) : MainPage {
 
     private val voiceIntent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Search Kick")
+        .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, act.getString(R.string.search_hint))
     private val voiceAvailable = voiceIntent.resolveActivity(act.packageManager) != null
     private val voice by lazy {
         // Registered on first use: the page is built after the activity has started.
@@ -343,12 +344,12 @@ class SearchPage(private val act: FragmentActivity) : MainPage {
             letters.forEach { c -> place(r, textKey(c.toString()) { type(c.toString()) }) }
         }
         val r = row()
-        place(r, textKey("Space") { type(" ") }, 2f)
+        place(r, textKey(act.getString(R.string.key_space)) { type(" ") }, 2f)
         // Many Kick names have one; it's on no other key.
         place(r, textKey("_") { type("_") })
-        place(r, iconKey(R.drawable.ic_backspace, "Delete") { backspace() })
-        place(r, iconKey(R.drawable.ic_close, "Clear") { setQuery("", 0) })
-        if (voiceAvailable) place(r, iconKey(R.drawable.ic_mic, "Voice search") { runCatching { voice.launch(voiceIntent) } })
+        place(r, iconKey(R.drawable.ic_backspace, act.getString(R.string.key_delete)) { backspace() })
+        place(r, iconKey(R.drawable.ic_close, act.getString(R.string.key_clear)) { setQuery("", 0) })
+        if (voiceAvailable) place(r, iconKey(R.drawable.ic_mic, act.getString(R.string.key_voice)) { runCatching { voice.launch(voiceIntent) } })
     }
 
     /** A remote or keyboard with letters types straight in. */
@@ -410,16 +411,16 @@ class SearchPage(private val act: FragmentActivity) : MainPage {
         val typed = query.text.toString().trim()
         val recent = prefs.searchHistory.filter { it.startsWith(typed, ignoreCase = true) }
         if (recent.isNotEmpty()) {
-            items += GridItem.Header("Recent searches")
+            items += GridItem.Header(act.getString(R.string.search_recent), id = "recent")
             items += recent.take(6).map { GridItem.Query(it) }
         }
         val shown = popular.filterNot { prefs.isHiddenCategory(it.category) }
         if (shown.isNotEmpty()) {
-            items += GridItem.Header("Popular right now")
+            items += GridItem.Header(act.getString(R.string.search_popular), id = "popular")
             items += shown.take(8).map { GridItem.Stream(it) }
         }
         adapter.submit(items)
-        status.text = if (items.isEmpty() && popularJob?.isActive != true) "Type a channel, game or category" else ""
+        status.text = if (items.isEmpty() && popularJob?.isActive != true) act.getString(R.string.search_empty) else ""
         if (System.currentTimeMillis() - popularAt > POPULAR_MAX_AGE_MS && popularJob?.isActive != true) {
             popularJob = act.lifecycleScope.launch {
                 val lang = prefs.language.ifEmpty { null }
@@ -448,7 +449,8 @@ class SearchPage(private val act: FragmentActivity) : MainPage {
                 val found = KickApi.search(q.trim())
                 // Live channels as stream cards, with what they're streaming and how many are watching.
                 // Plus the biggest streams in the best-matching category ("gta" → GTA V streams).
-                val topCategory = found.categories.firstOrNull { !prefs.isHiddenCategory(it.name) }
+                val categories = com.diriktv.sidekick.data.KickParse.bestFirst(found.categories.filterNot { prefs.isHiddenCategory(it.name) }, q)
+                val topCategory = categories.firstOrNull()
                 val inCategory = async {
                     topCategory?.let { runCatching { KickApi.livestreams(categoryId = it.id, limit = 4).items }.getOrNull() }.orEmpty()
                 }
@@ -459,34 +461,33 @@ class SearchPage(private val act: FragmentActivity) : MainPage {
                     .filterNot { prefs.isHiddenCategory(it.category) }
                     .sortedByDescending { it.viewers }
                 val streamSlugs = streams.map { it.slug.lowercase() }.toSet()
-                val categories = found.categories.filterNot { prefs.isHiddenCategory(it.name) }
                 val channels = found.channels.filter { it.slug.lowercase() !in streamSlugs }
                     .sortedWith(compareByDescending<com.diriktv.sidekick.data.SearchChannel> { it.isLive }.thenByDescending { it.followers })
 
                 val items = mutableListOf<GridItem>()
                 if (streams.isNotEmpty()) {
-                    items += GridItem.Header("Live now")
+                    items += GridItem.Header(act.getString(R.string.live_now), id = "live")
                     items += streams.map { GridItem.Stream(it) }
                 }
                 if (categories.isNotEmpty()) {
-                    items += GridItem.Header("Categories")
+                    items += GridItem.Header(act.getString(R.string.search_categories), id = "categories")
                     items += categories.map { GridItem.Cat(it) }
                 }
                 if (channels.isNotEmpty()) {
-                    items += GridItem.Header("Channels")
+                    items += GridItem.Header(act.getString(R.string.search_channels), id = "channels")
                     items += channels.map {
-                        val followers = "${Fmt.count(it.followers)} followers"
-                        GridItem.Channel(it.slug, it.username, it.avatar, it.isLive, if (it.isLive) "Live • $followers" else followers)
+                        val followers = Fmt.followers(act, it.followers)
+                        GridItem.Channel(it.slug, it.username, it.avatar, it.isLive, if (it.isLive) Fmt.join(act, listOf(act.getString(R.string.live), followers)) else followers)
                     }
                 }
                 adapter.submit(items)
-                status.text = if (items.isEmpty()) "Nothing on Kick matches “${q.trim()}”" else ""
+                status.text = if (items.isEmpty()) act.getString(R.string.search_nothing, q.trim()) else ""
                 if (errorRetry.hide()) list.post { if (!focusResults()) focusContent() }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 adapter.submit(emptyList())
-                errorRetry.show("Couldn't search Kick", e) { search(q, 0) }
+                errorRetry.show(act.getString(R.string.search_error), e) { search(q, 0) }
             } finally {
                 progress.setVisible(false)
             }
@@ -504,11 +505,10 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     companion object {
         /** The section shown last, so returning to Settings (or a font change restarting it) lands there again. */
         private var lastSection = 0
-        private val START_PAGES = listOf("Home", "Following", "Browse", "Search", "Drops")
-        private val CARD_SIZES = listOf("Small", "Medium", "Large")
-        private val RAID_MODES = listOf("ask" to "Ask", "auto" to "Go automatically", "off" to "Ignore")
+        private val START_PAGES = listOf(R.string.nav_home, R.string.following, R.string.nav_browse, R.string.nav_search, R.string.nav_drops)
+        private val CARD_SIZES = listOf(R.string.size_small, R.string.size_medium, R.string.size_large)
+        private val RAID_MODES = listOf("ask" to R.string.raids_ask, "auto" to R.string.raids_go, "off" to R.string.raids_ignore)
         private val PREVIEW_DELAYS = listOf(0, 1, 2, 3)
-        private fun previewLabel(s: Int) = if (s == 0) "Off" else "After ${s}s"
     }
 
     private val prefs = Prefs(act)
@@ -530,7 +530,7 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         addView(TextView(act).apply {
             setTextAppearance(R.style.PageTitle)
             font(AppFonts.Weight.BLACK)
-            text = "Settings"
+            setText(R.string.nav_settings)
             setPadding(act.dp(36), act.dp(28), 0, act.dp(16))
         })
         addView(LinearLayout(act).apply {
@@ -552,7 +552,9 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         }
     }
 
-    private class Section(val title: String, val icon: Int, val rows: () -> List<Setting>)
+    private enum class SectionId { ACCOUNT, PLAYBACK, CHAT, BROWSING, APPEARANCE, APP, FEEDBACK }
+
+    private class Section(val id: SectionId, val title: Int, val icon: Int, val rows: () -> List<Setting>)
 
     private class Setting(
         val title: () -> String,
@@ -566,326 +568,356 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         val onClick: () -> Unit,
     ) {
         constructor(
-            title: String, summary: () -> String, icon: Int, value: () -> String?,
+            context: android.content.Context, title: Int, summary: Int, icon: Int, value: () -> String?,
             toggle: (() -> Boolean)? = null, onClick: () -> Unit,
-        ) : this({ title }, summary, icon, value, toggle, null, onClick)
+        ) : this({ context.getString(title) }, { context.getString(summary) }, icon, value, toggle, null, onClick)
     }
 
     private val qualities = listOf(0, 1080, 720, 480, 360, 160)
     private val pipSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
         act.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
-    private fun qualityLabel(h: Int) = if (h == 0) "Auto" else "${h}p"
-    private fun onOff(b: Boolean) = if (b) "On" else "Off"
+    private fun qualityLabel(h: Int) = if (h == 0) act.getString(R.string.quality_auto) else "${h}p"
+    private fun onOff(b: Boolean) = act.getString(if (b) R.string.on else R.string.off)
+    private fun previewLabel(s: Int) = if (s == 0) act.getString(R.string.off) else act.getString(R.string.settings_previews_after, s)
+    /** How many there are, in words from [some], or [none]. */
+    private fun counted(n: Int, some: Int, none: Int) = if (n == 0) act.getString(none) else act.resources.getQuantityString(some, n, n)
     private val version = "v${com.diriktv.sidekick.BuildConfig.VERSION_NAME}"
 
     private val sections: List<Section> = listOf(
-        Section("Account", R.drawable.ic_account) {
+        Section(SectionId.ACCOUNT, R.string.settings_account, R.drawable.ic_account) {
             listOf(
                 Setting(
-                    title = { if (Follows.signedIn) prefs.accountName ?: "Signed in" else "Sign in to Kick" },
+                    title = { if (Follows.signedIn) prefs.accountName ?: act.getString(R.string.settings_signed_in) else act.getString(R.string.sign_in_to_kick) },
                     summary = {
-                        when {
-                            Follows.sessionExpired -> "Your Kick sign-in has expired • select to sign in again"
-                            Follows.signedIn -> "Signed in to Kick • follows, chat and Kick Drops are linked to your account"
-                            else -> "Bring your followed channels and earn Kick Drops watch time on the TV"
-                        }
+                        act.getString(when {
+                            Follows.sessionExpired -> R.string.settings_account_expired
+                            Follows.signedIn -> R.string.settings_account_signed_in
+                            else -> R.string.settings_account_signed_out
+                        })
                     },
                     icon = R.drawable.ic_account,
                     value = { null },
                     avatar = { if (Follows.signedIn) prefs.accountAvatar else null },
                 ) { accountMenu() },
-                Setting("Track drops watch time", { "Automatically count live watch minutes and hours toward Kick Drops & Rewards" }, R.drawable.ic_gift,
+                Setting(act, R.string.settings_drops_track, R.string.settings_drops_track_about, R.drawable.ic_gift,
                     { onOff(prefs.dropsAutoTrack) }, toggle = { prefs.dropsAutoTrack }) {
                     prefs.dropsAutoTrack = !prefs.dropsAutoTrack
                 },
-                Setting("Auto-claim drops", { "Claim completed Kick Drops automatically while watching" }, R.drawable.ic_check,
+                Setting(act, R.string.settings_drops_auto_claim, R.string.settings_drops_auto_claim_about, R.drawable.ic_check,
                     { onOff(prefs.dropsAutoClaim) }, toggle = { prefs.dropsAutoClaim }) {
                     prefs.dropsAutoClaim = !prefs.dropsAutoClaim
                 },
             )
         },
-        Section("Playback", R.drawable.ic_playback) {
+        Section(SectionId.PLAYBACK, R.string.settings_playback, R.drawable.ic_playback) {
             listOf(
-                Setting("Default quality", { "Used when a stream starts. Auto adapts to your connection." }, R.drawable.ic_hd,
+                Setting(act, R.string.settings_quality, R.string.settings_quality_about, R.drawable.ic_hd,
                     { qualityLabel(prefs.preferredQuality) }) {
-                    choose("Default quality", "Pick the quality new streams start at.", qualities.map { qualityLabel(it) },
-                        subs = listOf("Recommended", "Source on most channels", null, null, null, "Data saver"),
+                    choose(R.string.settings_quality, R.string.settings_quality_ask, qualities.map { qualityLabel(it) },
+                        subs = listOf(act.getString(R.string.recommended), act.getString(R.string.settings_quality_source), null, null, null, act.getString(R.string.settings_quality_saver)),
                         selected = qualities.indexOf(prefs.preferredQuality)) { prefs.preferredQuality = qualities[it] }
                 },
-                Setting("Low latency", { "Closer to live, but more likely to buffer on slower connections" }, R.drawable.ic_bolt,
+                Setting(act, R.string.settings_low_latency, R.string.settings_low_latency_about, R.drawable.ic_bolt,
                     { onOff(prefs.lowLatency) }, toggle = { prefs.lowLatency }) {
                     prefs.lowLatency = !prefs.lowLatency
                 },
-                Setting("Seek step", { "How far ◀ ▶ jump in the player" }, R.drawable.ic_seek,
-                    { "${prefs.seekStepSeconds}s" }) {
+                Setting(act, R.string.settings_dns, R.string.settings_dns_about, R.drawable.ic_language,
+                    { prefs.dnsServer.label.resolve(act) }) {
+                    val options = com.diriktv.sidekick.data.DnsProvider.entries
+                    choose(R.string.settings_dns, R.string.settings_dns_ask,
+                        options.map { it.label.resolve(act) }, subs = options.map { it.sub.resolve(act) }, selected = options.indexOf(prefs.dnsServer)) {
+                        prefs.dnsServer = options[it]
+                        com.diriktv.sidekick.data.AppDns.switchTo(options[it])
+                    }
+                },
+                Setting(act, R.string.settings_seek_step, R.string.settings_seek_step_about, R.drawable.ic_seek,
+                    { act.getString(R.string.duration_seconds, prefs.seekStepSeconds) }) {
                     val steps = listOf(5, 10, 15, 30)
-                    choose("Seek step", null, steps.map { "$it seconds" }, selected = steps.indexOf(prefs.seekStepSeconds)) {
+                    choose(R.string.settings_seek_step, null, steps.map { act.resources.getQuantityString(R.plurals.seconds, it, it) }, selected = steps.indexOf(prefs.seekStepSeconds)) {
                         prefs.seekStepSeconds = steps[it]
                     }
                 },
-                Setting("Progress line", { "A thin line on past broadcasts showing where you are while the controls are hidden" }, R.drawable.ic_timer,
+                Setting(act, R.string.settings_progress_line, R.string.settings_progress_line_about, R.drawable.ic_timer,
                     { onOff(prefs.miniProgress) }, toggle = { prefs.miniProgress }) {
                     prefs.miniProgress = !prefs.miniProgress
                 },
-                Setting("Ask to resume", { "When you reopen a past broadcast, ask whether to pick up where you left off" }, R.drawable.ic_history,
+                Setting(act, R.string.settings_ask_to_resume, R.string.settings_ask_to_resume_about, R.drawable.ic_history,
                     { onOff(prefs.askToResume) }, toggle = { prefs.askToResume }) {
                     prefs.askToResume = !prefs.askToResume
                 },
-                Setting("Raids", { "When the channel you're watching sends its viewers to another" }, R.drawable.ic_raid,
-                    { RAID_MODES.firstOrNull { it.first == prefs.raidMode }?.second ?: "Ask" }) {
-                    choose("Raids", "When the channel you're watching raids another one.", RAID_MODES.map { it.second },
-                        subs = listOf("Offer to go with them", "Go with them straight away", "Stay on the channel"),
+                Setting(act, R.string.settings_raids, R.string.settings_raids_about, R.drawable.ic_raid,
+                    { act.getString(RAID_MODES.firstOrNull { it.first == prefs.raidMode }?.second ?: R.string.raids_ask) }) {
+                    choose(R.string.settings_raids, R.string.settings_raids_ask, RAID_MODES.map { act.getString(it.second) },
+                        subs = listOf(R.string.raids_ask_about, R.string.raids_go_about, R.string.raids_ignore_about).map { act.getString(it) },
                         selected = RAID_MODES.indexOfFirst { it.first == prefs.raidMode }) { prefs.raidMode = RAID_MODES[it].first }
                 },
-                Setting("Seek previews", { "A picture of where you'd land while scrubbing a past broadcast" }, R.drawable.ic_preview,
+                Setting(act, R.string.settings_seek_previews, R.string.settings_seek_previews_about, R.drawable.ic_preview,
                     { onOff(prefs.seekPreviews) }, toggle = { prefs.seekPreviews }) {
                     prefs.seekPreviews = !prefs.seekPreviews
                 },
-                Setting("Up next when a stream ends", { "Start the next live channel by itself after 10 seconds" }, R.drawable.ic_play,
+                Setting(act, R.string.settings_up_next, R.string.settings_up_next_about, R.drawable.ic_play,
                     { onOff(prefs.upNextAutoplay) }, toggle = { prefs.upNextAutoplay }) {
                     prefs.upNextAutoplay = !prefs.upNextAutoplay
                 },
-                Setting("Unfollow from the player", { "Show the heart button for channels you already follow" }, R.drawable.ic_heart_outline,
+                Setting(act, R.string.settings_player_unfollow, R.string.settings_player_unfollow_about, R.drawable.ic_heart_outline,
                     { onOff(prefs.playerUnfollow) }, toggle = { prefs.playerUnfollow }) {
                     prefs.playerUnfollow = !prefs.playerUnfollow
                 },
-                Setting("Loudness equalization", { "Turns quiet talking up and sudden loud moments down" }, R.drawable.ic_volume,
+                Setting(act, R.string.settings_loudness, R.string.settings_loudness_about, R.drawable.ic_volume,
                     { onOff(prefs.loudnessEq) }, toggle = { prefs.loudnessEq }) {
                     prefs.loudnessEq = !prefs.loudnessEq
                 },
             ) + (if (pipSupported) listOf(
-                Setting("Picture-in-picture", { "Home shrinks the stream into a corner instead of stopping it" }, R.drawable.ic_pip,
+                Setting(act, R.string.settings_pip, R.string.settings_pip_about, R.drawable.ic_pip,
                     { onOff(prefs.autoPip) }, toggle = { prefs.autoPip }) {
                     prefs.autoPip = !prefs.autoPip
                 },
             ) else emptyList())
         },
-        Section("Chat", R.drawable.ic_chat) {
+        Section(SectionId.CHAT, R.string.settings_chat, R.drawable.ic_chat) {
             listOf(
-                Setting("Show chat", { "Open chat automatically on live streams" }, R.drawable.ic_chat,
+                Setting(act, R.string.settings_show_chat, R.string.settings_show_chat_about, R.drawable.ic_chat,
                     { onOff(prefs.chatEnabled) }, toggle = { prefs.chatEnabled }) {
                     prefs.chatEnabled = !prefs.chatEnabled
                 },
-                Setting("Chat side", { "Which side of the screen chat sits on" }, R.drawable.ic_layout,
-                    { if (prefs.chatSide == "left") "Left" else "Right" }) {
+                Setting(act, R.string.settings_chat_side, R.string.settings_chat_side_about, R.drawable.ic_layout,
+                    { act.getString(if (prefs.chatSide == "left") R.string.side_left else R.string.side_right) }) {
                     val sides = listOf("right", "left")
-                    choose("Chat side", "Used for channels without their own layout.", listOf("Right", "Left"),
+                    choose(R.string.settings_chat_side, R.string.settings_chat_side_ask, listOf(R.string.side_right, R.string.side_left).map { act.getString(it) },
                         selected = sides.indexOf(prefs.chatSide)) { prefs.chatSide = sides[it] }
                 },
-                Setting("Chat position", { "Where chat sits next to the stream" }, R.drawable.ic_layout,
-                    { if (prefs.chatMode == "side") "Beside video" else "Over video" }) {
+                Setting(act, R.string.settings_chat_position, R.string.settings_chat_position_about, R.drawable.ic_layout,
+                    { act.getString(if (prefs.chatMode == "side") R.string.chat_beside_short else R.string.chat_over_short) }) {
                     val modes = listOf("side", "overlay")
-                    choose("Chat position", null, listOf("Beside the video", "Over the video"),
-                        subs = listOf("Video shrinks to make room", "See-through panel on top"),
+                    choose(R.string.settings_chat_position, null, listOf(R.string.chat_beside, R.string.chat_over).map { act.getString(it) },
+                        subs = listOf(R.string.chat_beside_about, R.string.chat_over_about).map { act.getString(it) },
                         selected = modes.indexOf(prefs.chatMode)) { prefs.chatMode = modes[it] }
                 },
-                Setting("Chat width", { "How much room chat takes beside the video" }, R.drawable.ic_width,
-                    { Prefs.chatWidthLabel(prefs.chatWidth) }) {
+                Setting(act, R.string.settings_chat_width, R.string.settings_chat_width_about, R.drawable.ic_width,
+                    { Prefs.chatWidthLabel(prefs.chatWidth).resolve(act) }) {
                     val widths = Prefs.CHAT_WIDTHS
-                    choose("Chat width", "How much room chat takes beside the video.", widths.map { it.second },
-                        values = widths.map { "${it.first}dp" }, selected = widths.indexOfFirst { it.first == prefs.chatWidth }) {
+                    choose(R.string.settings_chat_width, R.string.settings_chat_width_ask, widths.map { act.getString(it.second) },
+                        values = widths.map { act.getString(R.string.unit_dp, it.first) }, selected = widths.indexOfFirst { it.first == prefs.chatWidth }) {
                         prefs.chatWidth = widths[it].first
                     }
                 },
-                Setting("Channel layouts", { "Layouts you saved for particular channels in the player (Chat → Customize layout)" }, R.drawable.ic_layout,
-                    { prefs.channelChatLayouts.let { if (it == 0) "None" else "$it saved" } }) {
+                Setting(act, R.string.settings_channel_layouts, R.string.settings_channel_layouts_about, R.drawable.ic_layout,
+                    { counted(prefs.channelChatLayouts, R.plurals.settings_layouts_saved, R.string.settings_none) }) {
                     if (prefs.channelChatLayouts == 0) return@Setting
-                    OptionSheet.confirm(act, "Forget channel layouts?", "Every channel goes back to the default chat layout.",
-                        "Forget layouts", R.drawable.ic_delete) {
+                    OptionSheet.confirm(act, act.getString(R.string.settings_channel_layouts_confirm), act.getString(R.string.settings_channel_layouts_confirm_about),
+                        act.getString(R.string.settings_channel_layouts_forget), R.drawable.ic_delete) {
                         prefs.clearChannelChatLayouts()
                         render()
                     }
                 },
-                Setting("Chat text size", { "How big chat messages are" }, R.drawable.ic_text, { "${prefs.chatTextSize}sp" }) {
+                Setting(act, R.string.settings_chat_text_size, R.string.settings_chat_text_size_about, R.drawable.ic_text, { act.getString(R.string.unit_sp, prefs.chatTextSize) }) {
                     val sizes = Prefs.CHAT_TEXT_SIZES
-                    choose("Chat text size", null, sizes.map { it.second },
-                        subs = sizes.map { "viewer: hi chat!" }, subSizes = sizes.map { it.first.toFloat() },
-                        values = sizes.map { "${it.first}sp" }, selected = sizes.indexOfFirst { it.first == prefs.chatTextSize }) {
+                    choose(R.string.settings_chat_text_size, null, sizes.map { act.getString(it.second) },
+                        subs = sizes.map { act.getString(R.string.chat_text_sample) }, subSizes = sizes.map { it.first.toFloat() },
+                        values = sizes.map { act.getString(R.string.unit_sp, it.first) }, selected = sizes.indexOfFirst { it.first == prefs.chatTextSize }) {
                         prefs.chatTextSize = sizes[it].first
                     }
                 },
-                Setting("Message spacing", { "Room between chat messages" }, R.drawable.ic_text,
-                    { Prefs.CHAT_SPACINGS[prefs.chatSpacing].second }) {
-                    choose("Message spacing", null, Prefs.CHAT_SPACINGS.map { it.second }, selected = prefs.chatSpacing) { prefs.chatSpacing = it }
+                Setting(act, R.string.settings_message_spacing, R.string.settings_message_spacing_about, R.drawable.ic_text,
+                    { act.getString(Prefs.CHAT_SPACINGS[prefs.chatSpacing].second) }) {
+                    choose(R.string.settings_message_spacing, null, Prefs.CHAT_SPACINGS.map { act.getString(it.second) }, selected = prefs.chatSpacing) { prefs.chatSpacing = it }
                 },
-                Setting("Emote size", { "How big emotes are next to the text" }, R.drawable.ic_emote,
-                    { Prefs.emoteSizeLabel(prefs.chatEmoteScale) }) {
-                    choose("Emote size", null, Prefs.EMOTE_SIZES.map { it.second },
+                Setting(act, R.string.settings_emote_size, R.string.settings_emote_size_about, R.drawable.ic_emote,
+                    { act.getString(Prefs.emoteSizeLabel(prefs.chatEmoteScale)) }) {
+                    choose(R.string.settings_emote_size, null, Prefs.EMOTE_SIZES.map { act.getString(it.second) },
                         selected = Prefs.EMOTE_SIZES.indexOfFirst { it.first == prefs.chatEmoteScale }) {
                         prefs.chatEmoteScale = Prefs.EMOTE_SIZES[it].first
                     }
                 },
-                Setting("Pinned message", { "Show the channel's pinned message above chat" }, R.drawable.ic_pin,
+                Setting(act, R.string.settings_pinned_message, R.string.settings_pinned_message_about, R.drawable.ic_pin,
                     { onOff(prefs.chatPinned) }, toggle = { prefs.chatPinned }) {
                     prefs.chatPinned = !prefs.chatPinned
                 },
-                Setting("Polls & predictions", { "Live results above chat" }, R.drawable.ic_poll,
+                Setting(act, R.string.settings_polls, R.string.settings_polls_about, R.drawable.ic_poll,
                     { onOff(prefs.chatPolls) }, toggle = { prefs.chatPolls }) {
                     prefs.chatPolls = !prefs.chatPolls
                 },
-                Setting("Timestamps", { "Show when each message arrived" }, R.drawable.ic_clock,
+                Setting(act, R.string.settings_timestamps, R.string.settings_timestamps_about, R.drawable.ic_clock,
                     { onOff(prefs.chatTimestamps) }, toggle = { prefs.chatTimestamps }) {
                     prefs.chatTimestamps = !prefs.chatTimestamps
                 },
-                Setting("Animated emotes", { "Play moving emotes in chat. Uses more memory; off by default on smaller TVs." }, R.drawable.ic_emote,
+                Setting(act, R.string.settings_show_deleted, R.string.settings_show_deleted_about, R.drawable.ic_delete,
+                    { onOff(prefs.chatShowDeleted) }, toggle = { prefs.chatShowDeleted }) {
+                    prefs.chatShowDeleted = !prefs.chatShowDeleted
+                },
+                Setting(act, R.string.settings_animated_emotes, R.string.settings_animated_emotes_about, R.drawable.ic_emote,
                     { onOff(prefs.chatAnimatedEmotes) }, toggle = { prefs.chatAnimatedEmotes }) {
                     prefs.chatAnimatedEmotes = !prefs.chatAnimatedEmotes
                 },
-                Setting("7TV emotes", { "Show channels' 7TV emotes as images" }, R.drawable.ic_emote,
+                Setting(act, R.string.settings_seventv, R.string.settings_seventv_about, R.drawable.ic_emote,
                     { onOff(prefs.sevenTvEmotes) }, toggle = { prefs.sevenTvEmotes }) {
                     prefs.sevenTvEmotes = !prefs.sevenTvEmotes
                 },
-                Setting("Hide bot messages", { "Botrix, Kickbot and anyone with a bot badge" }, R.drawable.ic_bot,
+                Setting(act, R.string.settings_hide_bots, R.string.settings_hide_bots_about, R.drawable.ic_bot,
                     { onOff(prefs.chatHideBots) }, toggle = { prefs.chatHideBots }) {
                     prefs.chatHideBots = !prefs.chatHideBots
                 },
-                Setting("Muted words", { "Hide messages containing these words or phrases" }, R.drawable.ic_hide,
-                    { prefs.chatMutedWords.size.takeIf { it > 0 }?.toString() ?: "None" }) {
+                Setting(act, R.string.settings_muted_words, R.string.settings_muted_words_about, R.drawable.ic_hide,
+                    { prefs.chatMutedWords.size.takeIf { it > 0 }?.let { Fmt.number(it.toLong()) } ?: act.getString(R.string.settings_none) }) {
                     ChatFilterLists.mutedWords(act) { render() }
                 },
-                Setting("Blocked users", { "Never show these people's messages" }, R.drawable.ic_hide,
-                    { prefs.chatBlockedUsers.size.takeIf { it > 0 }?.toString() ?: "None" }) {
+                Setting(act, R.string.settings_blocked_users, R.string.settings_blocked_users_about, R.drawable.ic_hide,
+                    { prefs.chatBlockedUsers.size.takeIf { it > 0 }?.let { Fmt.number(it.toLong()) } ?: act.getString(R.string.settings_none) }) {
                     ChatFilterLists.blockedUsers(act) { render() }
                 },
-                Setting("Hide !commands", { "Messages that start with !" }, R.drawable.ic_command,
+                Setting(act, R.string.settings_hide_commands, R.string.settings_hide_commands_about, R.drawable.ic_command,
                     { onOff(prefs.chatHideCommands) }, toggle = { prefs.chatHideCommands }) {
                     prefs.chatHideCommands = !prefs.chatHideCommands
                 },
-                Setting("Chat replay", { "Play a past broadcast's chat alongside it" }, R.drawable.ic_history,
+                Setting(act, R.string.settings_chat_replay, R.string.settings_chat_replay_about, R.drawable.ic_history,
                     { onOff(prefs.chatReplay) }, toggle = { prefs.chatReplay }) {
                     prefs.chatReplay = !prefs.chatReplay
                 },
-                Setting("Calm busy chats", { "Steady pace that stays readable; skips some messages when chat floods" }, R.drawable.ic_calm,
+                Setting(act, R.string.settings_calm_chat, R.string.settings_calm_chat_about, R.drawable.ic_calm,
                     { onOff(prefs.chatCalm) }, toggle = { prefs.chatCalm }) {
                     prefs.chatCalm = !prefs.chatCalm
                 },
             )
         },
-        Section("Browsing", R.drawable.ic_compass) {
+        Section(SectionId.BROWSING, R.string.settings_browsing, R.drawable.ic_compass) {
             listOf(
-                Setting("Previews", { "Play a muted preview when a live stream stays in focus" }, R.drawable.ic_preview,
+                Setting(act, R.string.settings_previews, R.string.settings_previews_about, R.drawable.ic_preview,
                     { previewLabel(prefs.previewDelay) }) {
-                    choose("Previews", "A live card plays a muted preview once it's been in focus this long.",
+                    choose(R.string.settings_previews, R.string.settings_previews_ask,
                         PREVIEW_DELAYS.map { previewLabel(it) }, selected = PREVIEW_DELAYS.indexOf(prefs.previewDelay).coerceAtLeast(0)) {
                         prefs.previewDelay = PREVIEW_DELAYS[it]
                     }
                 },
-                Setting("Card size", { "How big the cards on Home are" }, R.drawable.ic_grid,
-                    { CARD_SIZES[prefs.cardSize.coerceIn(0, 2)] }) {
-                    choose("Card size", "Smaller cards fit more on each row of Home.", CARD_SIZES, selected = prefs.cardSize) {
+                Setting(act, R.string.settings_card_size, R.string.settings_card_size_about, R.drawable.ic_grid,
+                    { act.getString(CARD_SIZES[prefs.cardSize.coerceIn(0, 2)]) }) {
+                    choose(R.string.settings_card_size, R.string.settings_card_size_ask, CARD_SIZES.map { act.getString(it) }, selected = prefs.cardSize) {
                         if (it != prefs.cardSize) {
                             prefs.cardSize = it
                             view.postDelayed({ act.recreate() }, 200)
                         }
                     }
                 },
-                Setting("Start-up page", { "Where the app opens" }, R.drawable.ic_startup,
-                    { START_PAGES.getOrElse(prefs.startPage) { "Home" } }) {
-                    choose("Start-up page", "The page Sidekick opens on.", START_PAGES, selected = prefs.startPage) {
+                Setting(act, R.string.settings_start_page, R.string.settings_start_page_about, R.drawable.ic_startup,
+                    { act.getString(START_PAGES.getOrElse(prefs.startPage) { R.string.nav_home }) }) {
+                    choose(R.string.settings_start_page, R.string.settings_start_page_ask, START_PAGES.map { act.getString(it) }, selected = prefs.startPage) {
                         prefs.startPage = it
                     }
                 },
-                Setting("Stream language", { "Filters the rows on Home" }, R.drawable.ic_language,
-                    { Languages.label(prefs.language) }) {
-                    choose("Stream language", "Home shows streams in this language.", Languages.all.map { it.second },
+                Setting(act, R.string.settings_stream_language, R.string.settings_stream_language_about, R.drawable.ic_language,
+                    { Languages.label(act, prefs.language) }) {
+                    choose(R.string.settings_stream_language, R.string.settings_stream_language_ask, Languages.all.map { act.getString(it.second) },
                         selected = Languages.all.indexOfFirst { it.first == prefs.language }) {
                         prefs.language = Languages.all[it].first
                         onChanged()
                     }
                 },
-                Setting("Hide categories", { "Keep categories you don't want off Home, Browse and Search" }, R.drawable.ic_hide,
-                    { prefs.hiddenCategories.size.let { if (it == 0) "None" else "$it hidden" } }) { hideCategoriesMenu() },
-                Setting("Go-live alerts", { "A notice when someone you follow goes live while the app is open" }, R.drawable.ic_broadcast,
+                Setting(act, R.string.settings_hide_categories, R.string.settings_hide_categories_about, R.drawable.ic_hide,
+                    { counted(prefs.hiddenCategories.size, R.plurals.settings_categories_hidden, R.string.settings_none) }) { hideCategoriesMenu() },
+                Setting(act, R.string.settings_live_alerts, R.string.settings_live_alerts_about, R.drawable.ic_broadcast,
                     { onOff(prefs.liveAlerts) }, toggle = { prefs.liveAlerts }) {
                     prefs.liveAlerts = !prefs.liveAlerts
                 },
-                Setting("Clear search history", { "Forgets your recent searches" }, R.drawable.ic_search_clear,
-                    { prefs.searchHistory.size.let { if (it == 0) "Empty" else "$it saved" } }) {
+                Setting(act, R.string.settings_clear_searches, R.string.settings_clear_searches_about, R.drawable.ic_search_clear,
+                    { counted(prefs.searchHistory.size, R.plurals.settings_searches_saved, R.string.settings_empty) }) {
                     if (prefs.searchHistory.isEmpty()) return@Setting
-                    OptionSheet.confirm(act, "Clear search history?", "Recent searches on the Search page are removed.",
-                        "Clear searches", R.drawable.ic_search_clear) {
+                    OptionSheet.confirm(act, act.getString(R.string.settings_clear_searches_confirm), act.getString(R.string.settings_clear_searches_confirm_about),
+                        act.getString(R.string.settings_clear_searches_confirm_button), R.drawable.ic_search_clear) {
                         prefs.searchHistory = emptyList()
                         render()
-                        android.widget.Toast.makeText(act, "Search history cleared", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(act, R.string.settings_clear_searches_done, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
-                Setting("Clear watch history", { "Empties Continue watching and Recently watched" }, R.drawable.ic_history,
+                Setting(act, R.string.settings_clear_history, R.string.settings_clear_history_about, R.drawable.ic_history,
                     { null }) {
-                    OptionSheet.confirm(act, "Clear watch history?", "Resume points for past broadcasts are cleared too.",
-                        "Clear history", R.drawable.ic_delete) {
+                    OptionSheet.confirm(act, act.getString(R.string.settings_clear_history_confirm), act.getString(R.string.settings_clear_history_confirm_about),
+                        act.getString(R.string.settings_clear_history_confirm_button), R.drawable.ic_delete) {
                         prefs.clearHistory()
                         com.diriktv.sidekick.tv.TvHome.clearWatchNext(act)
                         onChanged()
-                        android.widget.Toast.makeText(act, "Watch history cleared", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(act, R.string.settings_clear_history_done, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
             )
         },
-        Section("Appearance", R.drawable.ic_appearance) {
+        Section(SectionId.APPEARANCE, R.string.settings_appearance, R.drawable.ic_appearance) {
             listOf(
-                Setting("Font", { "The typeface used across the app" }, R.drawable.ic_font,
-                    { AppFonts.current(act).label }) { fontMenu() },
-                Setting("Reduce motion", { "Turns off slides, drifting pictures, pulsing glows and the opening animation" }, R.drawable.ic_calm,
+                Setting(act, R.string.settings_font, R.string.settings_font_about, R.drawable.ic_font,
+                    { AppFonts.current(act).label.resolve(act) }) { fontMenu() },
+                Setting(act, R.string.settings_reduce_motion, R.string.settings_reduce_motion_about, R.drawable.ic_calm,
                     { onOff(prefs.reduceMotion) }, toggle = { prefs.reduceMotion }) {
                     prefs.reduceMotion = !prefs.reduceMotion
                     Motion.reduced = prefs.reduceMotion
                 },
-                Setting("Larger text", { "Bigger titles and names on cards, easier to read from the sofa" }, R.drawable.ic_text,
+                Setting(act, R.string.settings_larger_text, R.string.settings_larger_text_about, R.drawable.ic_text,
                     { onOff(prefs.largerText) }, toggle = { prefs.largerText }) {
                     prefs.largerText = !prefs.largerText
                     view.postDelayed({ act.recreate() }, 200)
                 },
-                Setting("Page transitions", { "Pages slide in from the direction you move in the side menu" }, R.drawable.ic_layout,
+                Setting(act, R.string.settings_page_transitions, R.string.settings_page_transitions_about, R.drawable.ic_layout,
                     { onOff(prefs.pageTransitions) }, toggle = { prefs.pageTransitions }) {
                     prefs.pageTransitions = !prefs.pageTransitions
                 },
             )
         },
-        Section("App", R.drawable.ic_tv) {
-            listOf(
-                Setting("About Sidekick", { "Unofficial app • not affiliated with Kick • privacy & license" }, R.drawable.ic_info,
+        Section(SectionId.APP, R.string.settings_app, R.drawable.ic_tv) {
+            listOfNotNull(
+                Setting(act, R.string.settings_about, R.string.settings_about_about, R.drawable.ic_info,
                     { version }) { aboutMenu() },
-                Setting("Check for updates", { "Updates come from github.com/${com.diriktv.sidekick.data.Updater.REPO}" }, R.drawable.ic_refresh,
-                    { null }) { checkForUpdates() },
-                Setting("Automatic updates", { "When to look for a new version and offer it" }, R.drawable.ic_download,
-                    { prefs.updateSchedule.label }) {
+                Setting(
+                    title = { act.getString(R.string.settings_check_updates) },
+                    summary = { act.getString(R.string.settings_check_updates_about, "github.com/${com.diriktv.sidekick.data.Updater.REPO}") },
+                    icon = R.drawable.ic_refresh,
+                    value = { null },
+                ) { checkForUpdates() },
+                Setting(act, R.string.settings_auto_updates, R.string.settings_auto_updates_about, R.drawable.ic_download,
+                    { act.getString(prefs.updateSchedule.label) }) {
                     val options = com.diriktv.sidekick.data.Updater.Schedule.entries
-                    choose("Automatic updates", "New versions are offered when you open the app.", options.map { it.label },
-                        subs = options.map { it.sub }, selected = options.indexOf(prefs.updateSchedule)) {
+                    choose(R.string.settings_auto_updates, R.string.settings_auto_updates_ask, options.map { act.getString(it.label) },
+                        subs = options.map { o -> o.sub?.let { act.getString(it) } }, selected = options.indexOf(prefs.updateSchedule)) {
                         prefs.updateSchedule = options[it]
                     }
                 },
-                Setting("Clear cache", { "Saved pictures and lookups, to free up space. They come back as you browse." },
-                    R.drawable.ic_delete, { cacheSize?.let { Fmt.bytes(it) } ?: "…" }) {
-                    OptionSheet.confirm(act, "Clear the cache?", "Uses ${cacheSize?.let { Fmt.bytes(it) } ?: "a little"} now. " +
-                        "Your settings, follows and history stay.", "Clear cache", R.drawable.ic_delete) {
+                Setting(act, R.string.settings_clear_cache, R.string.settings_clear_cache_about,
+                    R.drawable.ic_delete, { cacheSize?.let { Fmt.bytes(act, it) } ?: "…" }) {
+                    OptionSheet.confirm(act, act.getString(R.string.settings_clear_cache_confirm),
+                        cacheSize?.let { act.getString(R.string.settings_clear_cache_confirm_about, Fmt.bytes(act, it)) }
+                            ?: act.getString(R.string.settings_clear_cache_confirm_about_unknown),
+                        act.getString(R.string.settings_clear_cache_confirm_button), R.drawable.ic_delete) {
                         act.lifecycleScope.launch {
                             com.diriktv.sidekick.data.CacheCleaner.clear(act)
                             cacheSize = null
                             measureCache()
-                            android.widget.Toast.makeText(act, "Cache cleared", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(act, R.string.settings_clear_cache_done, android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }
                 },
-                Setting("Report a problem", { "Opens a bug report on your phone, with this TV's details (and the last crash, if there was one) filled in" },
-                    R.drawable.ic_info, { null }) {
-                    val crash = com.diriktv.sidekick.data.CrashReports.pending(act)
-                    QrDialog.show(act, "Report a problem",
-                        "Scan with your phone to open a bug report on GitHub. Sidekick's version and this TV's model" +
-                            (if (crash != null) ", plus the details of the last crash," else "") +
-                            " are filled in for you. Nothing is sent until you submit it.",
-                        com.diriktv.sidekick.data.CrashReports.issueUrl(crash), "github.com/${com.diriktv.sidekick.data.Updater.REPO}/issues")
-                },
-                Setting("Back up & restore", { "Save your settings, favourites and history to your phone, or put them back on this TV" },
+                Setting(act, R.string.settings_test_connection, R.string.settings_test_connection_about,
+                    R.drawable.ic_speed, { null }) { ConnectionTestDialog.show(act) },
+                Setting(act, R.string.settings_backup, R.string.settings_backup_about,
                     R.drawable.ic_download, { null }) { backupDialog() },
-                Setting("Unpair phones", { "Phones that scanned the chat code can no longer read or send chat; the next scan gets a new code" },
+                Setting(act, R.string.settings_unpair, R.string.settings_unpair_about,
                     R.drawable.ic_phone, { null }) {
-                    OptionSheet.confirm(act, "Unpair phones?", "Every phone that scanned the chat code stops working until it scans the new one.",
-                        "Unpair phones", R.drawable.ic_phone) {
+                    OptionSheet.confirm(act, act.getString(R.string.settings_unpair_confirm), act.getString(R.string.settings_unpair_confirm_about),
+                        act.getString(R.string.settings_unpair_confirm_button), R.drawable.ic_phone) {
                         com.diriktv.sidekick.data.PhoneChat.unpairAll(act)
-                        android.widget.Toast.makeText(act, "Phones unpaired", android.widget.Toast.LENGTH_SHORT).show()
+                        android.widget.Toast.makeText(act, R.string.settings_unpair_done, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
+            )
+        },
+        Section(SectionId.FEEDBACK, R.string.feedback_section, R.drawable.ic_feedback) {
+            listOfNotNull(
+                Setting(act, R.string.feedback_bug,
+                    if (com.diriktv.sidekick.data.Feedback.available) R.string.feedback_bug_summary else R.string.feedback_bug_summary_github,
+                    R.drawable.ic_bug, { null }) { FeedbackDialog.show(act, com.diriktv.sidekick.data.Feedback.Kind.BUG) },
+                Setting(act, R.string.feedback_suggest, R.string.feedback_suggest_summary,
+                    R.drawable.ic_idea, { null }) { FeedbackDialog.show(act, com.diriktv.sidekick.data.Feedback.Kind.SUGGESTION) },
+                if (com.diriktv.sidekick.data.ProblemReports.available) Setting(act, R.string.feedback_reports,
+                    R.string.feedback_reports_summary,
+                    R.drawable.ic_info, { onOff(com.diriktv.sidekick.data.ProblemReports.enabled) },
+                    toggle = { com.diriktv.sidekick.data.ProblemReports.enabled }) {
+                    com.diriktv.sidekick.data.ProblemReports.setEnabled(act, !com.diriktv.sidekick.data.ProblemReports.enabled)
+                } else null,
             )
         },
     )
@@ -897,23 +929,29 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     private fun backupDialog() {
         val url = com.diriktv.sidekick.data.Backup.start(act)
         if (url == null) {
-            android.widget.Toast.makeText(act, "Connect the TV to your home network first", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(act, R.string.backup_no_network, android.widget.Toast.LENGTH_LONG).show()
             return
         }
         var dialog: android.app.Dialog? = null
         com.diriktv.sidekick.data.Backup.onRestoreOffered = { backup ->
             dialog?.dismiss()
-            OptionSheet.confirm(act, "Restore this backup?",
-                "It has ${com.diriktv.sidekick.data.Backup.describe(backup)}. Your settings, favourites and history on this TV are replaced; your Kick sign-in stays.",
-                "Restore", R.drawable.ic_refresh) {
+            OptionSheet.confirm(act, act.getString(R.string.restore_confirm), restoreQuestion(backup), act.getString(R.string.restore_confirm_button), R.drawable.ic_refresh) {
                 com.diriktv.sidekick.data.Backup.restore(act, backup)
-                android.widget.Toast.makeText(act, "Backup restored", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(act, R.string.restore_done, android.widget.Toast.LENGTH_SHORT).show()
                 act.recreate()
             }
         }
-        dialog = QrDialog.show(act, "Back up & restore",
-            "Scan with your phone (on the same Wi-Fi) to save a backup there, or to restore one. Your Kick sign-in isn't included.",
+        dialog = QrDialog.show(act, act.getString(R.string.settings_backup), act.getString(R.string.backup_qr_body),
             url) { if (com.diriktv.sidekick.data.Backup.onRestoreOffered != null) com.diriktv.sidekick.data.Backup.stop() }
+    }
+
+    private fun restoreQuestion(backup: org.json.JSONObject): String {
+        val (favourites, watched, settings) = com.diriktv.sidekick.data.Backup.counts(backup)
+        val res = act.resources
+        return act.getString(R.string.restore_confirm_about,
+            res.getQuantityString(R.plurals.restore_favourites, favourites, favourites),
+            res.getQuantityString(R.plurals.restore_watched, watched, watched),
+            res.getQuantityString(R.plurals.restore_settings, settings, settings))
     }
 
     /** How much the cache takes, measured off the main thread when Settings opens. */
@@ -929,7 +967,7 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     private var current: Int = lastSection.coerceIn(0, sections.size - 1)
     private val sectionViews: List<TextView> = sections.mapIndexed { i, sec ->
         TextView(act, null, 0, R.style.NavItem).apply {
-            text = sec.title
+            setText(sec.title)
             font(AppFonts.Weight.MEDIUM)
             setCompoundDrawablesRelativeWithIntrinsicBounds(sec.icon, 0, 0, 0)
             compoundDrawablePadding = act.dp(12)
@@ -971,10 +1009,8 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         rows = sections[i].rows()
         container.removeAllViews()
         rows.forEach { container.addView(container.inflate(R.layout.item_setting)) }
-        if (sections[i].title == "App") container.addView(TextView(act).apply {
-            text = "Sidekick ${com.diriktv.sidekick.BuildConfig.VERSION_NAME} • an unofficial app for Kick, not affiliated with Kick\n" +
-                "Tips: hold OK (or press ☰) on a stream to open its channel.\n" +
-                "In the player: ◀ ▶ seek (hold to speed up), ▲ ▼ show controls, ☰ opens settings (multi-view, sleep timer)."
+        if (sections[i].id == SectionId.APP) container.addView(TextView(act).apply {
+            text = act.getString(R.string.settings_app_tips, com.diriktv.sidekick.BuildConfig.VERSION_NAME)
             setTextColor(act.getColor(R.color.text_secondary))
             textSize = 12f
             font(AppFonts.Weight.REGULAR)
@@ -1055,8 +1091,8 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     }
 
     private fun choose(
-        title: String,
-        subtitle: String?,
+        title: Int,
+        subtitle: Int?,
         options: List<String>,
         subs: List<String?> = emptyList(),
         values: List<String?> = emptyList(),
@@ -1064,7 +1100,7 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         selected: Int,
         onPick: (Int) -> Unit,
     ) {
-        sheet.show(OptionSheet.Page(title, eyebrow = "Settings", subtitle = subtitle) {
+        sheet.show(OptionSheet.Page(act.getString(title), eyebrow = act.getString(R.string.nav_settings), subtitle = subtitle?.let { act.getString(it) }) {
             options.mapIndexed { i, label ->
                 OptionSheet.Item(label, sub = subs.getOrNull(i), value = values.getOrNull(i), checked = i == selected,
                     subSizeSp = subSizes.getOrNull(i)) {
@@ -1078,9 +1114,9 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
 
     private fun fontMenu() {
         val fonts = AppFonts.Font.entries
-        sheet.show(OptionSheet.Page("Font", eyebrow = "Settings", subtitle = "Each name is shown in its own font.") {
+        sheet.show(OptionSheet.Page(act.getString(R.string.settings_font), eyebrow = act.getString(R.string.nav_settings), subtitle = act.getString(R.string.settings_font_ask)) {
             fonts.map { f ->
-                OptionSheet.Item(f.label, sub = f.sub, checked = f == AppFonts.current(act),
+                OptionSheet.Item(f.label.resolve(act), sub = act.getString(f.sub), checked = f == AppFonts.current(act),
                     labelFont = AppFonts.preview(act, f)) {
                     it.dismiss()
                     if (f != AppFonts.current(act)) {
@@ -1095,15 +1131,15 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
 
     private fun hideCategoriesMenu() {
         var loaded: List<com.diriktv.sidekick.data.Category> = emptyList()
-        sheet.show(OptionSheet.Page("Hide categories", eyebrow = "Settings",
-            subtitle = "Streams and clips in these won't show on Home, Browse or Search.") {
+        sheet.show(OptionSheet.Page(act.getString(R.string.settings_hide_categories), eyebrow = act.getString(R.string.nav_settings),
+            subtitle = act.getString(R.string.settings_hide_categories_ask)) {
             val hidden = prefs.hiddenCategories
             // Most-watched first, plus anything hidden earlier that isn't in that list.
             val names = (loaded.map { it.name } + hidden).distinctBy { it.lowercase() }
-            if (loaded.isEmpty() && hidden.isEmpty()) listOf(OptionSheet.Item("Loading categories…", shimmer = true) {})
+            if (loaded.isEmpty() && hidden.isEmpty()) listOf(OptionSheet.Item(act.getString(R.string.settings_categories_loading), shimmer = true) {})
             else names.map { name ->
                 val isHidden = name.lowercase() in hidden
-                OptionSheet.Item(name, value = if (isHidden) "Hidden" else null, checked = isHidden) {
+                OptionSheet.Item(name, value = if (isHidden) act.getString(R.string.settings_category_hidden) else null, checked = isHidden) {
                     prefs.hiddenCategories = if (isHidden) hidden - name.lowercase() else hidden + name.lowercase()
                     categoriesChanged = true
                     it.refresh()
@@ -1120,32 +1156,30 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     }
 
     private fun checkForUpdates() {
-        android.widget.Toast.makeText(act, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(act, R.string.update_checking, android.widget.Toast.LENGTH_SHORT).show()
         act.lifecycleScope.launch {
             try {
                 // Debug builds always offer the latest release, so the update screens can be tried.
                 val release = com.diriktv.sidekick.data.Updater.checkNow(force = com.diriktv.sidekick.BuildConfig.DEBUG)
                 if (release != null) UpdateFlow(act, release).show()
-                else android.widget.Toast.makeText(act, "You're on the latest version.", android.widget.Toast.LENGTH_SHORT).show()
+                else android.widget.Toast.makeText(act, R.string.update_latest, android.widget.Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                val why = if (com.diriktv.sidekick.data.KickErrors.isOffline(e)) "Check your internet connection, then try again."
-                else "GitHub didn't answer. Try again in a few minutes."
-                android.widget.Toast.makeText(act, "Couldn't check for updates. $why", android.widget.Toast.LENGTH_LONG).show()
+                val why = if (com.diriktv.sidekick.data.KickErrors.isOffline(e)) R.string.update_check_offline else R.string.update_check_failed
+                android.widget.Toast.makeText(act, why, android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
 
     private fun aboutMenu() {
-        sheet.show(OptionSheet.Page("Sidekick ${com.diriktv.sidekick.BuildConfig.VERSION_NAME}", eyebrow = "About",
-            subtitle = "A free, open-source TV app for watching Kick.") {
+        sheet.show(OptionSheet.Page("Sidekick ${com.diriktv.sidekick.BuildConfig.VERSION_NAME}", eyebrow = act.getString(R.string.about),
+            subtitle = act.getString(R.string.about_subtitle)) {
             listOf(
-                OptionSheet.Item("Not affiliated with Kick", icon = R.drawable.ic_info,
-                    sub = "Sidekick is an unofficial app. It isn't made, endorsed or supported by Kick. " +
-                        "\"Kick\" is a trademark of its owner. It uses Kick's public website, which can change at any time.") {},
-                OptionSheet.Item("Privacy", icon = R.drawable.ic_account,
-                    sub = "No accounts, ads or tracking. Your Kick sign-in stays on this TV, encrypted, and is only sent to Kick. " +
-                        "Settings and watch history never leave the device.") {},
-                OptionSheet.Item("Open source • MIT license", icon = R.drawable.ic_text,
+                OptionSheet.Item(act.getString(R.string.about_unofficial), icon = R.drawable.ic_info,
+                    sub = act.getString(R.string.about_unofficial_about)) {},
+                OptionSheet.Item(act.getString(R.string.about_privacy), icon = R.drawable.ic_account,
+                    sub = act.getString(if (com.diriktv.sidekick.data.ProblemReports.available) R.string.about_privacy_about_reports
+                        else R.string.about_privacy_about)) {},
+                OptionSheet.Item(act.getString(R.string.about_open_source), icon = R.drawable.ic_text,
                     sub = "github.com/${com.diriktv.sidekick.data.Updater.REPO}") {},
             )
         })
@@ -1159,17 +1193,17 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
             act.startActivity(android.content.Intent(act, LoginActivity::class.java))
             return
         }
-        sheet.show(OptionSheet.Page(prefs.accountName ?: "Account", eyebrow = "Kick account",
-            subtitle = if (Follows.sessionExpired) "Kick no longer accepts this TV's sign-in. Sign in again to bring back your follows." else null) {
+        sheet.show(OptionSheet.Page(prefs.accountName ?: act.getString(R.string.settings_account), eyebrow = act.getString(R.string.account_eyebrow),
+            subtitle = if (Follows.sessionExpired) act.getString(R.string.account_expired) else null) {
             listOfNotNull(
-                if (Follows.sessionExpired) OptionSheet.Item("Sign in again", icon = R.drawable.ic_account) {
+                if (Follows.sessionExpired) OptionSheet.Item(act.getString(R.string.account_sign_in_again), icon = R.drawable.ic_account) {
                     it.dismiss()
                     act.startActivity(android.content.Intent(act, LoginActivity::class.java))
                 } else null,
-                OptionSheet.Item("Refresh followed channels", icon = R.drawable.ic_refresh) {
+                OptionSheet.Item(act.getString(R.string.account_refresh_follows), icon = R.drawable.ic_refresh) {
                     Follows.invalidate(); onChanged(); it.dismiss()
                 },
-                OptionSheet.Item("Sign out", sub = "Favorites saved on this TV are kept", icon = R.drawable.ic_logout) {
+                OptionSheet.Item(act.getString(R.string.account_sign_out), sub = act.getString(R.string.account_sign_out_about), icon = R.drawable.ic_logout) {
                     Follows.signOut(act); it.dismiss(); render(); onChanged()
                     (act as? MainActivity)?.showAccount()
                 },

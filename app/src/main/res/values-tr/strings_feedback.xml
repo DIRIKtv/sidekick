@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Turkish. Address: "sen". Notes for translators are at the top of values/strings.xml. -->
+    <string name="feedback_section">Geri bildirim</string>
+
+    <!-- Rows in Settings → Feedback; also the titles of the screens they open. -->
+    <string name="feedback_bug">Hata bildir</string>
+    <string name="feedback_bug_summary">Çalışmayan bir şey mi var? Telefonundan veya buradan Sidekick\'in geliştiricisine anlat</string>
+    <string name="feedback_bug_summary_github">Telefonunda, bu TV\'nin bilgileri doldurulmuş bir GitHub hata bildirimi açar</string>
+    <string name="feedback_suggest">Özellik öner</string>
+    <string name="feedback_suggest_summary">Sidekick\'in yapmasını veya daha iyi yapmasını istediğin bir şey</string>
+    <string name="feedback_reports">Sorun raporları gönder</string>
+    <string name="feedback_reports_summary">Sidekick çökünce veya bir yayın oynatılamayınca teknik ayrıntıları Sentry üzerinden geliştiricisine gönderir. Hesabın, izlediğin kanallar, aramaların ve sohbet asla dahil edilmez.</string>
+    <string name="feedback_included">Birlikte gönderilir: Sidekick %1$s, %2$s, Android %3$s.</string>
+    <string name="feedback_never">Kick hesabın ve izlediklerin asla dahil edilmez.</string>
+
+    <!-- The menu that opens first. -->
+    <string name="feedback_on_phone">Telefonunda yaz</string>
+    <string name="feedback_on_phone_sub">Kodu tara ve orada yaz</string>
+    <string name="feedback_on_tv">Bu TV\'de yaz</string>
+    <string name="feedback_on_tv_sub">TV\'nin klavyesiyle</string>
+    <string name="feedback_crash_include">Son çökmeyi ekle</string>
+    <string name="feedback_crash_include_sub">Hangi hata olduğu ve Sidekick\'in kodunda nerede olduğu. Göndermeden önce okuyabilirsin.</string>
+    <string name="feedback_crash_on">Evet</string>
+    <string name="feedback_crash_off">Hayır</string>
+    <string name="feedback_test_connection">Önce bağlantımı test et</string>
+    <string name="feedback_test_connection_sub">Yayınlar takılıyor veya yüklenmiyorsa nedenini gösterebilir</string>
+    <string name="feedback_on_github">Bunun yerine GitHub\'ı kullan</string>
+    <string name="feedback_on_github_sub">GitHub hesabı olanlar için. Oradaki gönderiler herkese açıktır.</string>
+
+    <!-- The QR code for writing on a phone. -->
+    <string name="feedback_phone_body">Telefonunun kamerasıyla tara ve orada yaz. Telefonunun aynı Wi-Fi ağında olması ve sen gönderene kadar bu ekranın açık kalması gerekir.</string>
+    <string name="feedback_no_network">Telefon sayfası için TV\'nin Wi-Fi veya Ethernet ağına bağlı olması gerekir. Bunun yerine burada yazabilirsin.</string>
+
+    <!-- Writing on the TV, or on the phone page. -->
+    <string name="feedback_bug_hint">Ne oldu ve o sırada ne yapıyordun?</string>
+    <string name="feedback_suggest_hint">Ne isterdin ve nasıl kullanırdın?</string>
+    <string name="feedback_email">E-posta (yalnızca yanıt istersen)</string>
+    <string name="feedback_bad_email">Bu e-posta adresi doğru görünmüyor. Düzelt veya boş bırak.</string>
+    <string name="feedback_write_first">Önce bir şey yaz</string>
+    <string name="feedback_send">Gönder</string>
+    <string name="feedback_close">Kapat</string>
+    <string name="feedback_try_again">Tekrar dene</string>
+    <string name="feedback_edit">Değiştir</string>
+
+    <!-- While sending, and how it went. -->
+    <string name="feedback_sending">Gönderiliyor…</string>
+    <string name="feedback_sent">Gönderildi. Teşekkürler!</string>
+    <string name="feedback_sent_about">Mesajın artık Sidekick\'in geliştiricisinde. E-posta adresi bıraktıysan oradan yanıt alabilirsin.</string>
+    <string name="feedback_failed">Gönderilemedi</string>
+    <string name="feedback_failed_offline">Mesaj ulaşmadı. TV\'nin internet bağlantısını kontrol et ve birazdan tekrar dene. Yazdıkların, Sidekick\'i kapatana kadar saklanır.</string>
+    <plurals name="feedback_failed_wait">
+        <item quantity="one">Şu an çok fazla mesaj var. %1$d dakika sonra tekrar dene. Yazdıkların, Sidekick\'i kapatana kadar saklanır.</item>
+        <item quantity="other">Şu an çok fazla mesaj var. %1$d dakika sonra tekrar dene. Yazdıkların, Sidekick\'i kapatana kadar saklanır.</item>
+    </plurals>
+    <string name="feedback_failed_refused">Sidekick şu an buradan mesaj alamıyor. Bunun yerine GitHub\'da paylaşmak için telefonunla tara; yazdıkların doldurulmuş olur. Oradaki gönderiler herkese açıktır.</string>
+
+    <!-- The QR code for GitHub. -->
+    <string name="feedback_github_bug_body">GitHub\'da hata bildirimi açmak için telefonunla tara. Sidekick\'in sürümü ve bu TV\'nin modeli senin için doldurulur. Sen onaylayıp gönderene kadar hiçbir şey gönderilmez; gönderdiğin herkese açıktır.\n\nYayınlar mı takılıyor? Önce Ayarlar → Uygulama bölümündeki Bağlantımı test et seçeneğini dene.</string>
+    <string name="feedback_github_crash_body">GitHub\'da hata bildirimi açmak için telefonunla tara. Sidekick\'in sürümü, bu TV\'nin modeli ve son çökmenin ayrıntıları senin için doldurulur. Sen onaylayıp gönderene kadar hiçbir şey gönderilmez; gönderdiğin herkese açıktır.</string>
+    <string name="feedback_github_suggest_body">Fikrini GitHub\'da paylaşmak için telefonunla tara. Sen onaylayıp gönderene kadar hiçbir şey gönderilmez; gönderdiğin herkese açıktır.</string>
+
+    <!-- The sheet that opens after a crash. -->
+    <string name="feedback_after_crash">Rapor, sorunun düzeltilmesine yardımcı olur. Önce içinde ne olduğunu görebilirsin; sen onaylamadan hiçbir şey gönderilmez.</string>
+    <string name="feedback_after_crash_report">Bildir</string>
+
+    <!-- The page on the phone. -->
+    <string name="feedback_page_title">Sidekick geri bildirim</string>
+    <string name="feedback_page_tip">Yayınlar mı takılıyor? TV\'de Sidekick\'i açıp Ayarlar → Uygulama → Bağlantımı test et ile nedenini görebilirsin.</string>
+    <string name="feedback_page_crash_show">İçinde ne olduğunu gör</string>
+    <string name="feedback_page_empty">Önce bir şey yaz.</string>
+    <string name="feedback_page_refused">Gönderilemedi. TV\'de, bunun yerine GitHub\'da paylaşman için bir kod var.</string>
+    <string name="feedback_page_busy">TV hâlâ bir öncekini gönderiyor.</string>
+    <string name="feedback_page_too_many">Çok fazla deneme yapıldı. Bir dakika bekle.</string>
+    <string name="feedback_page_expired">Bu sayfanın süresi doldu. TV\'de Ayarlar → Geri bildirim bölümünü aç ve yeni kodu tara.</string>
+    <string name="feedback_page_unreachable">TV\'ye ulaşılamadı. Kod hâlâ TV ekranında mı, telefonun da aynı Wi-Fi ağında mı?</string>
+</resources>

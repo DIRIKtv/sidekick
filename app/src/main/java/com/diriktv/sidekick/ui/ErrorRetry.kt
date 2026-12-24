@@ -15,9 +15,9 @@ class ErrorRetry(private val status: TextView) {
     private var button: TextView? = null
 
     fun show(title: String, error: Throwable?, onRetry: () -> Unit) {
-        status.text = "$title\n\n${KickErrors.describe(error)}"
+        status.text = listOf(title, KickErrors.describe(error).resolve(status.context)).joinToString("\n\n")
         val b = button ?: TextView(status.context, null, 0, R.style.Pill).apply {
-            text = "Try again"
+            setText(R.string.try_again)
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_refresh, 0, 0, 0)
             font(AppFonts.Weight.MEDIUM)
             focusZoom(1.05f)
@@ -25,7 +25,7 @@ class ErrorRetry(private val status: TextView) {
                 FrameLayout.LayoutParams.WRAP_CONTENT, context.dp(40), Gravity.CENTER))
         }.also { button = it }
         // The button stays put (and keeps focus) while it tries; hiding it would throw focus elsewhere.
-        b.setOnClickListener { status.text = "$title\n\nTrying again…"; onRetry() }
+        b.setOnClickListener { status.text = listOf(title, status.context.getString(R.string.trying_again)).joinToString("\n\n"); onRetry() }
         b.visibility = View.VISIBLE
         // Just under the message, which is centred on the same spot.
         status.post { b.translationY = status.height / 2f + status.context.dp(34) }

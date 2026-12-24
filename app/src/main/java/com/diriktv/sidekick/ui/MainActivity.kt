@@ -128,7 +128,7 @@ class MainActivity : FragmentActivity() {
         override fun run() {
             val now = java.util.Date()
             findViewById<TextView>(R.id.navClock).text = android.text.format.DateFormat.getTimeFormat(this@MainActivity).format(now)
-            findViewById<TextView>(R.id.navDate).text = java.text.SimpleDateFormat("EEE, MMM d", java.util.Locale.getDefault()).format(now)
+            findViewById<TextView>(R.id.navDate).text = Fmt.date(now.time, "EEEMMMd")
             content.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000 + 200)
         }
     }
@@ -138,11 +138,11 @@ class MainActivity : FragmentActivity() {
         val prefs = com.diriktv.sidekick.data.Prefs(this)
         val name = prefs.accountName?.takeIf { com.diriktv.sidekick.data.Follows.signedIn }
         val expired = com.diriktv.sidekick.data.Follows.sessionExpired
-        findViewById<TextView>(R.id.navName).text = if (expired) "Sign in again" else name ?: "Sign in"
+        findViewById<TextView>(R.id.navName).text = if (expired) getString(R.string.nav_sign_in_again) else name ?: getString(R.string.sign_in)
         findViewById<View>(R.id.navAccount).contentDescription = when {
-            expired -> "Your Kick sign-in has expired. Sign in again"
-            name != null -> "Signed in as $name"
-            else -> "Sign in to Kick"
+            expired -> getString(R.string.nav_account_expired)
+            name != null -> getString(R.string.signed_in_as, name)
+            else -> getString(R.string.sign_in_to_kick)
         }
         findViewById<android.widget.ImageView>(R.id.navAvatar).apply {
             if (name != null) { imageTintList = null; loadAvatar(prefs.accountAvatar, name) }
@@ -155,12 +155,14 @@ class MainActivity : FragmentActivity() {
         val n = com.diriktv.sidekick.data.Drops.readyCount
         val gift = getDrawable(R.drawable.ic_gift)!!.mutate()
         val icon = if (n > 0) BadgedIcon(
-            gift, if (n > 99) "99+" else n.toString(), getColor(R.color.kick_green),
+            gift, badgeCount(n), getColor(R.color.kick_green),
             AppFonts.get(this, AppFonts.Weight.BOLD), textColor = 0xFF0B0E0F.toInt(),
         ) else gift
         navItems[4].setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-        navItems[4].contentDescription = if (n > 0) "Drops, $n ready to claim" else "Drops"
+        navItems[4].contentDescription = if (n > 0) resources.getQuantityString(R.plurals.nav_drops_ready, n, n) else getString(R.string.nav_drops)
     }
+
+    private fun badgeCount(n: Int) = if (n > 99) getString(R.string.nav_badge_many) else Fmt.number(n.toLong())
 
     /** A dot on Settings while a new version is waiting. */
     private fun showUpdateDot() {
@@ -230,8 +232,9 @@ class MainActivity : FragmentActivity() {
     private fun checkForUpdateOnOpen() {
         if (!com.diriktv.sidekick.data.Updater.openedPending) return
         com.diriktv.sidekick.data.Updater.openedPending = false
-        // The app crashed last time: offer to report it (nothing leaves the TV unless they do).
-        if (com.diriktv.sidekick.data.CrashReports.pending(this) != null) {
+        // The app crashed last time: offer to report it (nothing leaves the TV unless they do). With
+        // problem reports on, it has been sent already.
+        if (!com.diriktv.sidekick.data.ProblemReports.enabled && com.diriktv.sidekick.data.CrashReports.pending(this) != null) {
             content.postDelayed({ if (!isFinishing && hasWindowFocus()) offerCrashReport() }, 2500)
             return
         }
@@ -264,31 +267,39 @@ class MainActivity : FragmentActivity() {
         val changes = com.diriktv.sidekick.data.ReleaseNotes.whatsNew(notes)
         prefs.whatsNewSeen = version
         if (changes.isEmpty() || isFinishing || !hasWindowFocus()) return false
-        OptionSheet(this).show(OptionSheet.Page("What's new", eyebrow = "Sidekick $version") {
+        OptionSheet(this).show(OptionSheet.Page(getString(R.string.whats_new), eyebrow = "Sidekick $version") {
             changes.take(30).map { c -> OptionSheet.Item(c.title, sub = c.detail) { it.dismiss() } }
         })
         return true
     }
 
     private fun offerCrashReport() {
-        val crash = com.diriktv.sidekick.data.CrashReports.pending(this) ?: return
+        if (com.diriktv.sidekick.data.CrashReports.pending(this) == null) return
         var reporting = false
+        // Sending them automatically is offered here once, and otherwise only in Settings.
+        val prefs = com.diriktv.sidekick.data.Prefs(this)
+        val offerAuto = com.diriktv.sidekick.data.ProblemReports.available && !prefs.problemReportsOffered
+        if (offerAuto) prefs.problemReportsOffered = true
         val sheet = OptionSheet(this)
         // Asked once: closing it with Back counts as "no".
         sheet.onDismiss = { if (!reporting) com.diriktv.sidekick.data.CrashReports.clear(this) }
-        sheet.show(OptionSheet.Page("Sidekick closed unexpectedly", eyebrow = "Last time",
-            subtitle = "A report helps get it fixed. It opens on your phone with the details filled in, and nothing is sent until you submit it.") {
-            listOf(
-                OptionSheet.Item("Report it from my phone", icon = R.drawable.ic_phone) { sheet ->
+        sheet.show(OptionSheet.Page(getString(R.string.crash_title), eyebrow = getString(R.string.crash_eyebrow),
+            subtitle = getString(R.string.feedback_after_crash)) {
+            listOfNotNull(
+                OptionSheet.Item(getString(R.string.feedback_after_crash_report), icon = R.drawable.ic_bug) { sheet ->
                     reporting = true
                     sheet.dismiss()
-                    QrDialog.show(this, "Report the crash",
-                        "Scan with your phone to open a bug report on GitHub with the crash details, Sidekick's version and this TV's model filled in. Add what you were doing, then submit it.",
-                        com.diriktv.sidekick.data.CrashReports.issueUrl(crash), "github.com/${com.diriktv.sidekick.data.Updater.REPO}/issues") {
-                        com.diriktv.sidekick.data.CrashReports.clear(this)
+                    FeedbackDialog.show(this, com.diriktv.sidekick.data.Feedback.Kind.BUG, withCrash = true) { failed ->
+                        if (!failed) com.diriktv.sidekick.data.CrashReports.clear(this)
                     }
                 },
-                OptionSheet.Item("Don't report", icon = R.drawable.ic_close) { sheet ->
+                if (offerAuto && !com.diriktv.sidekick.data.ProblemReports.enabled) OptionSheet.Item(getString(R.string.crash_send_automatically), icon = R.drawable.ic_check,
+                    sub = getString(R.string.crash_send_automatically_about)) { sheet ->
+                    com.diriktv.sidekick.data.ProblemReports.setEnabled(this, true)
+                    android.widget.Toast.makeText(this, R.string.crash_automatic_on, android.widget.Toast.LENGTH_LONG).show()
+                    sheet.refresh()
+                } else null,
+                OptionSheet.Item(getString(R.string.crash_dont_report), icon = R.drawable.ic_close) { sheet ->
                     com.diriktv.sidekick.data.CrashReports.clear(this)
                     sheet.dismiss()
                 },
@@ -300,10 +311,10 @@ class MainActivity : FragmentActivity() {
     private fun showLiveCount() {
         val n = com.diriktv.sidekick.data.Follows.liveCount
         val heart = getDrawable(R.drawable.ic_heart)!!.mutate()
-        val icon = if (n > 0) BadgedIcon(heart, if (n > 99) "99+" else n.toString(), getColor(R.color.live_red),
+        val icon = if (n > 0) BadgedIcon(heart, badgeCount(n), getColor(R.color.live_red),
             AppFonts.get(this, AppFonts.Weight.BOLD)) else heart
         navItems[1].setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
-        navItems[1].contentDescription = if (n > 0) "Following, $n live" else "Following"
+        navItems[1].contentDescription = if (n > 0) resources.getQuantityString(R.plurals.nav_following_live, n, n) else getString(R.string.following)
     }
 
     private val sessionListener: () -> Unit = {
@@ -374,7 +385,7 @@ class MainActivity : FragmentActivity() {
             finish()
         } else {
             lastBack = now
-            android.widget.Toast.makeText(this, "Press back again to exit", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, R.string.press_back_again, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

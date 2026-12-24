@@ -33,7 +33,7 @@
             android:paddingTop="3dp"
             android:paddingEnd="6dp"
             android:paddingBottom="3dp"
-            android:text="LIVE"
+            android:text="@string/live_badge"
             android:textColor="#FFFFFF"
             android:textSize="11sp" />
 

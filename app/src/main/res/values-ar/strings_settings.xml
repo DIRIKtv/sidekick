@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The Settings pages, in Arabic. Notes on each text: values/strings_settings.xml. -->
+
+    <!-- ======== Choices used by several settings ======== -->
+    <string name="width_narrow">ضيّق</string>
+    <string name="width_normal">عادي</string>
+    <string name="width_wide">عريض</string>
+    <string name="spacing_compact">متقارب</string>
+    <string name="spacing_comfortable">مريح</string>
+    <string name="spacing_roomy">متباعد</string>
+    <string name="dns_system">إعداد النظام</string>
+    <string name="dns_system_about">ما يستخدمه تلفزيونك أو الراوتر</string>
+
+    <!-- ======== Settings ======== -->
+    <string name="settings_account">الحساب</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_chat">الدردشة</string>
+    <string name="settings_browsing">التصفّح</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_app">التطبيق</string>
+
+    <string name="settings_none">لا شيء</string>
+    <string name="settings_empty">فارغ</string>
+    <string name="unit_sp">%1$dsp</string>
+
+    <!-- ======== Settings: Account ======== -->
+    <string name="settings_signed_in">تم تسجيل الدخول</string>
+    <string name="settings_account_expired">انتهت صلاحية تسجيل دخولك إلى Kick • باختيار هذا الصف يمكنك تسجيل الدخول مجددًا</string>
+    <string name="settings_account_signed_in">تم تسجيل الدخول إلى Kick • المتابعات والدردشة وKick Drops مرتبطة بحسابك</string>
+    <string name="settings_account_signed_out">لإحضار قنواتك المتابَعة وكسب وقت مشاهدة Kick Drops على التلفزيون</string>
+    <string name="account_eyebrow">حساب Kick</string>
+    <string name="account_expired">لم يعد Kick يقبل تسجيل دخول هذا التلفزيون. لاستعادة متابعاتك، يلزم تسجيل الدخول مجددًا.</string>
+    <string name="account_sign_in_again">تسجيل الدخول مجددًا</string>
+    <string name="account_refresh_follows">تحديث القنوات المتابَعة</string>
+    <string name="account_sign_out">تسجيل الخروج</string>
+    <string name="account_sign_out_about">تبقى المفضلة المحفوظة على هذا التلفزيون</string>
+
+    <string name="settings_drops_track">احتساب وقت مشاهدة Drops</string>
+    <string name="settings_drops_track_about">احتساب دقائق وساعات مشاهدة البث المباشر تلقائيًا ضمن Kick Drops والمكافآت</string>
+    <string name="settings_drops_auto_claim">استلام Drops تلقائيًا</string>
+    <string name="settings_drops_auto_claim_about">استلام مكافآت Kick Drops المكتملة تلقائيًا أثناء المشاهدة</string>
+
+    <!-- ======== Settings: Playback ======== -->
+    <string name="settings_quality">الجودة الافتراضية</string>
+    <string name="settings_quality_about">تُستخدم عند بدء البث. خيار «تلقائي» يتكيّف مع اتصالك.</string>
+    <string name="settings_quality_ask">الجودة التي تبدأ بها البثوث الجديدة.</string>
+    <string name="settings_quality_source">جودة المصدر في معظم القنوات</string>
+    <string name="settings_quality_saver">توفير البيانات</string>
+    <string name="settings_low_latency">تأخير منخفض</string>
+    <string name="settings_low_latency_about">أقرب إلى اللحظة المباشرة، لكن التقطّع أكثر احتمالًا مع الاتصال البطيء</string>
+    <string name="settings_dns">خادم DNS</string>
+    <string name="settings_dns_about">كيف يعثر التطبيق على خوادم Kick. قد يفيد تغييره إن استمرت البثوث في التحميل أو التوقف.</string>
+    <string name="settings_dns_ask">يُستخدم لكل شيء ما عدا صفحة تسجيل الدخول إلى Kick وتقارير المشكلات. إن تعذّر الوصول إليه، يُستخدم إعداد النظام.</string>
+    <string name="settings_seek_step">مقدار التقديم والترجيع</string>
+    <string name="settings_seek_step_about">مقدار القفزة بزرَّي \u200E◀ ▶\u200E في المشغّل</string>
+    <plurals name="seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
+    <string name="settings_progress_line">خط التقدّم</string>
+    <string name="settings_progress_line_about">خط رفيع في البثوث السابقة يبيّن موضعك أثناء إخفاء أزرار التحكم</string>
+    <string name="settings_ask_to_resume">السؤال عن الاستئناف</string>
+    <string name="settings_ask_to_resume_about">عند إعادة فتح بث سابق، يسأل التطبيق عن المتابعة من حيث توقفت</string>
+    <string name="settings_raids">الرايد (Raid)</string>
+    <string name="settings_raids_about">عندما ترسل القناة المعروضة مشاهديها إلى قناة أخرى</string>
+    <string name="settings_raids_ask">عندما تقوم القناة المعروضة برايد على قناة أخرى.</string>
+    <string name="raids_ask">السؤال أولًا</string>
+    <string name="raids_ask_about">عرض الانتقال معهم</string>
+    <string name="raids_go">انتقال تلقائي</string>
+    <string name="raids_go_about">الانتقال معهم فورًا</string>
+    <string name="raids_ignore">تجاهل</string>
+    <string name="raids_ignore_about">البقاء في القناة</string>
+    <string name="settings_seek_previews">معاينة عند التقديم والترجيع</string>
+    <string name="settings_seek_previews_about">صورة للموضع المقصود أثناء التنقل في بث سابق</string>
+    <string name="settings_up_next">البث التالي عند انتهاء البث</string>
+    <string name="settings_up_next_about">بدء القناة المباشرة التالية تلقائيًا بعد 10 ثوانٍ</string>
+    <string name="settings_player_unfollow">إلغاء المتابعة من المشغّل</string>
+    <string name="settings_player_unfollow_about">إظهار زر القلب للقنوات المتابَعة أيضًا</string>
+    <string name="settings_loudness">موازنة مستوى الصوت</string>
+    <string name="settings_loudness_about">ترفع الكلام الخافت وتخفض الأصوات العالية المفاجئة</string>
+    <string name="settings_pip">نافذة ضمن النافذة</string>
+    <string name="settings_pip_about">زر الشاشة الرئيسية يصغّر البث في زاوية بدلًا من إيقافه</string>
+
+    <!-- ======== Settings: Chat ======== -->
+    <string name="settings_show_chat">إظهار الدردشة</string>
+    <string name="settings_show_chat_about">فتح الدردشة تلقائيًا في البثوث المباشرة</string>
+    <string name="settings_chat_side">جهة الدردشة</string>
+    <string name="settings_chat_side_about">جهة الشاشة التي تظهر فيها الدردشة</string>
+    <string name="settings_chat_side_ask">تُستخدم للقنوات التي ليس لها تخطيط خاص.</string>
+    <string name="side_left">اليسار</string>
+    <string name="side_right">اليمين</string>
+    <string name="settings_chat_position">موضع الدردشة</string>
+    <string name="settings_chat_position_about">مكان الدردشة بالنسبة إلى البث</string>
+    <string name="chat_beside">بجانب الفيديو</string>
+    <string name="chat_beside_about">يصغر الفيديو لإفساح المجال</string>
+    <string name="chat_beside_short">بجانب الفيديو</string>
+    <string name="chat_beside_left_short">يسار الفيديو</string>
+    <string name="chat_over">فوق الفيديو</string>
+    <string name="chat_over_about">لوحة شفافة فوق الصورة</string>
+    <string name="chat_over_short">فوق الفيديو</string>
+    <string name="settings_chat_width">عرض الدردشة</string>
+    <string name="settings_chat_width_about">المساحة التي تأخذها الدردشة بجانب الفيديو</string>
+    <string name="settings_chat_width_ask">المساحة التي تأخذها الدردشة بجانب الفيديو.</string>
+    <string name="settings_channel_layouts">تخطيطات القنوات</string>
+    <string name="settings_channel_layouts_about">التخطيطات المحفوظة لقنوات معيّنة من المشغّل (الدردشة ← تخصيص التخطيط)</string>
+    <plurals name="settings_layouts_saved">
+        <item quantity="zero">لا تخطيطات</item>
+        <item quantity="one">تخطيط واحد</item>
+        <item quantity="two">تخطيطان</item>
+        <item quantity="few">%1$d تخطيطات</item>
+        <item quantity="many">%1$d تخطيطًا</item>
+        <item quantity="other">%1$d تخطيط</item>
+    </plurals>
+    <string name="settings_channel_layouts_confirm">حذف تخطيطات القنوات؟</string>
+    <string name="settings_channel_layouts_confirm_about">تعود كل القنوات إلى تخطيط الدردشة الافتراضي.</string>
+    <string name="settings_channel_layouts_forget">حذف التخطيطات</string>
+    <string name="settings_chat_text_size">حجم نص الدردشة</string>
+    <string name="settings_chat_text_size_about">حجم رسائل الدردشة</string>
+    <string name="chat_text_sample">مشاهد: مرحبًا بالجميع!</string>
+    <string name="settings_message_spacing">تباعد الرسائل</string>
+    <string name="settings_message_spacing_about">المسافة بين رسائل الدردشة</string>
+    <string name="settings_emote_size">حجم الإيموتات</string>
+    <string name="settings_emote_size_about">حجم الإيموتات بجانب النص</string>
+    <string name="settings_pinned_message">الرسالة المثبّتة</string>
+    <string name="settings_pinned_message_about">إظهار رسالة القناة المثبّتة فوق الدردشة</string>
+    <string name="settings_polls">الاستطلاعات والتوقعات</string>
+    <string name="settings_polls_about">النتائج المباشرة فوق الدردشة</string>
+    <string name="settings_timestamps">وقت الرسائل</string>
+    <string name="settings_timestamps_about">إظهار وقت وصول كل رسالة</string>
+    <string name="settings_show_deleted">إظهار الرسائل المحذوفة</string>
+    <string name="settings_show_deleted_about">إبقاء الرسائل التي أزالها المشرفون مع وسمها بأنها محذوفة</string>
+    <string name="settings_animated_emotes">الإيموتات المتحركة</string>
+    <string name="settings_animated_emotes_about">تشغيل الإيموتات المتحركة في الدردشة. تستهلك ذاكرة أكثر؛ وهي متوقفة افتراضيًا على أجهزة التلفزيون الأصغر.</string>
+    <string name="settings_seventv">إيموتات 7TV</string>
+    <string name="settings_seventv_about">إظهار إيموتات 7TV الخاصة بالقنوات كصور</string>
+    <string name="settings_hide_bots">إخفاء رسائل البوتات</string>
+    <string name="settings_hide_bots_about">رسائل Botrix وKickbot وكل من لديه شارة بوت</string>
+    <string name="settings_muted_words">الكلمات المكتومة</string>
+    <string name="settings_muted_words_about">إخفاء الرسائل التي تحتوي على هذه الكلمات أو العبارات</string>
+    <string name="settings_blocked_users">المستخدمون المحظورون</string>
+    <string name="settings_blocked_users_about">عدم إظهار رسائل هؤلاء الأشخاص أبدًا</string>
+    <string name="settings_hide_commands">إخفاء الأوامر (!)</string>
+    <string name="settings_hide_commands_about">الرسائل التي تبدأ بعلامة !</string>
+    <string name="settings_chat_replay">إعادة عرض الدردشة</string>
+    <string name="settings_chat_replay_about">عرض دردشة البث السابق أثناء تشغيله</string>
+    <string name="settings_calm_chat">تهدئة الدردشة المزدحمة</string>
+    <string name="settings_calm_chat_about">وتيرة ثابتة تسهل قراءتها؛ مع تخطي بعض الرسائل عند ازدحام الدردشة</string>
+
+    <string name="chat_filters">فلاتر الدردشة</string>
+    <string name="muted_words_about">تُخفى الرسائل التي تحتوي على أي منها ككلمة أو عبارة كاملة. لإزالة إحداها، يكفي اختيارها.</string>
+    <string name="muted_words_add">إضافة كلمة أو عبارة</string>
+    <string name="muted_words_hint">كلمة أو عبارة</string>
+    <string name="blocked_users_about">لا تظهر رسائلهم أبدًا في الدردشة، لا على التلفزيون ولا على هاتفك. لإلغاء حظر أحدهم، يكفي اختياره.</string>
+    <string name="blocked_users_add">حظر مستخدم</string>
+    <string name="blocked_users_hint">اسم المستخدم على Kick</string>
+    <string name="chat_filters_remove">إزالة</string>
+    <string name="chat_filters_add_button">إضافة</string>
+
+    <!-- ======== Settings: Browsing ======== -->
+    <string name="settings_previews">المعاينات</string>
+    <string name="settings_previews_about">تشغيل معاينة بلا صوت عند الوقوف على بث مباشر</string>
+    <string name="settings_previews_ask">تشغّل بطاقة البث المباشر معاينة بلا صوت بعد الوقوف عليها هذه المدة.</string>
+    <string name="settings_previews_after">بعد %1$d ث</string>
+    <string name="settings_card_size">حجم البطاقات</string>
+    <string name="settings_card_size_about">حجم البطاقات في الرئيسية</string>
+    <string name="settings_card_size_ask">البطاقات الأصغر تتيح عرض عدد أكبر في كل صف من الرئيسية.</string>
+    <string name="settings_start_page">صفحة البداية</string>
+    <string name="settings_start_page_about">الصفحة التي يفتح عليها التطبيق</string>
+    <string name="settings_start_page_ask">الصفحة التي يفتح عليها Sidekick.</string>
+    <string name="settings_stream_language">لغة البث</string>
+    <string name="settings_stream_language_about">تصفية صفوف الرئيسية</string>
+    <string name="settings_stream_language_ask">تعرض الرئيسية البثوث بهذه اللغة.</string>
+    <string name="settings_hide_categories">إخفاء فئات</string>
+    <string name="settings_hide_categories_about">إبعاد الفئات غير المرغوبة عن الرئيسية والاستكشاف والبحث</string>
+    <string name="settings_hide_categories_ask">لن تظهر بثوث هذه الفئات ومقاطعها في الرئيسية أو الاستكشاف أو البحث.</string>
+    <plurals name="settings_categories_hidden">
+        <item quantity="zero">لا فئات</item>
+        <item quantity="one">فئة مخفية</item>
+        <item quantity="two">فئتان مخفيتان</item>
+        <item quantity="few">%1$d فئات مخفية</item>
+        <item quantity="many">%1$d فئة مخفية</item>
+        <item quantity="other">%1$d فئة مخفية</item>
+    </plurals>
+    <string name="settings_categories_loading">جارٍ تحميل الفئات…</string>
+    <string name="settings_category_hidden">مخفية</string>
+    <string name="settings_live_alerts">تنبيهات بدء البث</string>
+    <string name="settings_live_alerts_about">إشعار عندما تبدأ قناة متابَعة البث أثناء فتح التطبيق</string>
+    <string name="settings_clear_searches">مسح سجل البحث</string>
+    <string name="settings_clear_searches_about">حذف عمليات بحثك الأخيرة</string>
+    <plurals name="settings_searches_saved">
+        <item quantity="zero">لا عمليات بحث</item>
+        <item quantity="one">عملية بحث</item>
+        <item quantity="two">عمليتا بحث</item>
+        <item quantity="few">%1$d عمليات بحث</item>
+        <item quantity="many">%1$d عملية بحث</item>
+        <item quantity="other">%1$d عملية بحث</item>
+    </plurals>
+    <string name="settings_clear_searches_confirm">مسح سجل البحث؟</string>
+    <string name="settings_clear_searches_confirm_about">تُزال عمليات البحث الأخيرة من صفحة البحث.</string>
+    <string name="settings_clear_searches_confirm_button">مسح السجل</string>
+    <string name="settings_clear_searches_done">تم مسح سجل البحث</string>
+    <string name="settings_clear_history">مسح سجل المشاهدة</string>
+    <string name="settings_clear_history_about">إفراغ «متابعة المشاهدة» و«شوهدت مؤخرًا»</string>
+    <string name="settings_clear_history_confirm">مسح سجل المشاهدة؟</string>
+    <string name="settings_clear_history_confirm_about">تُمسح أيضًا مواضع الاستئناف في البثوث السابقة.</string>
+    <string name="settings_clear_history_confirm_button">مسح السجل</string>
+    <string name="settings_clear_history_done">تم مسح سجل المشاهدة</string>
+
+    <!-- ======== Settings: Appearance ======== -->
+    <string name="settings_font">الخط</string>
+    <string name="settings_font_about">الخط المستخدم في كل التطبيق</string>
+    <string name="settings_font_ask">كل اسم معروض بالخط الخاص به.</string>
+    <string name="font_figtree_about">ودود ومستدير (الافتراضي)</string>
+    <string name="font_inter_about">واضح ومتراص</string>
+    <string name="font_manrope_about">عصري وهندسي</string>
+    <string name="font_system">النظام</string>
+    <string name="font_system_about">الخط المدمج في تلفزيونك</string>
+    <string name="settings_reduce_motion">تقليل الحركة</string>
+    <string name="settings_reduce_motion_about">إيقاف الانزلاق والصور المتحركة والتوهّج النابض وحركة الافتتاح</string>
+    <string name="settings_larger_text">نص أكبر</string>
+    <string name="settings_larger_text_about">عناوين وأسماء أكبر على البطاقات، أسهل للقراءة من الأريكة</string>
+    <string name="settings_page_transitions">حركة الانتقال بين الصفحات</string>
+    <string name="settings_page_transitions_about">تنزلق الصفحات من جهة تنقّلك في القائمة الجانبية</string>
+
+    <!-- ======== Settings: App ======== -->
+    <string name="settings_about">حول Sidekick</string>
+    <string name="settings_about_about">تطبيق غير رسمي • لا يتبع Kick • الخصوصية والترخيص</string>
+    <string name="settings_check_updates">البحث عن تحديثات</string>
+    <string name="settings_check_updates_about">تأتي التحديثات من <xliff:g id="address" example="github.com/DIRIKtv/sidekick">%1$s</xliff:g></string>
+    <string name="settings_auto_updates">التحديثات التلقائية</string>
+    <string name="settings_auto_updates_about">متى يبحث عن إصدار جديد ويعرضه</string>
+    <string name="settings_auto_updates_ask">تُعرض الإصدارات الجديدة عند فتح التطبيق.</string>
+    <string name="settings_clear_cache">مسح ذاكرة التخزين المؤقت</string>
+    <string name="settings_clear_cache_about">صور وبيانات محفوظة، لتوفير مساحة. تعود أثناء التصفّح.</string>
+    <string name="settings_clear_cache_confirm">مسح ذاكرة التخزين المؤقت؟</string>
+    <string name="settings_clear_cache_confirm_about">تستهلك الآن <xliff:g id="size" example="12 MB">%1$s</xliff:g>. تبقى إعداداتك ومتابعاتك وسجلك.</string>
+    <string name="settings_clear_cache_confirm_about_unknown">تستهلك القليل الآن. تبقى إعداداتك ومتابعاتك وسجلك.</string>
+    <string name="settings_clear_cache_confirm_button">مسح الذاكرة</string>
+    <string name="settings_clear_cache_done">تم مسح ذاكرة التخزين المؤقت</string>
+    <string name="settings_test_connection">اختبار اتصالي</string>
+    <string name="settings_test_connection_about">يفحص الإنترنت لديك وخوادم Kick والدردشة، ويوضّح ما العمل عند وجود مشكلة</string>
+    <string name="settings_backup">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_about">حفظ إعداداتك ومفضلتك وسجلك على هاتفك، أو إعادتها إلى هذا التلفزيون</string>
+    <string name="backup_qr_body">يمكنك مسح الرمز بهاتفك (على شبكة Wi-Fi نفسها) لحفظ نسخة احتياطية عليه أو لاستعادة نسخة. لا تتضمن النسخة تسجيل دخولك إلى Kick.</string>
+    <string name="backup_no_network">يلزم أولًا توصيل التلفزيون بشبكة منزلك</string>
+    <string name="restore_confirm">استعادة هذه النسخة الاحتياطية؟</string>
+    <string name="restore_confirm_about">فيها <xliff:g id="favourites" example="3 favourites">%1$s</xliff:g> و<xliff:g id="watched" example="12 watched">%2$s</xliff:g> و<xliff:g id="settings" example="40 settings in all">%3$s</xliff:g>. ستُستبدل إعداداتك ومفضلتك وسجلك على هذا التلفزيون؛ ويبقى تسجيل دخولك إلى Kick.</string>
+    <plurals name="restore_favourites">
+        <item quantity="zero">%1$d قنوات مفضلة</item>
+        <item quantity="one">قناة مفضلة واحدة</item>
+        <item quantity="two">قناتان مفضلتان</item>
+        <item quantity="few">%1$d قنوات مفضلة</item>
+        <item quantity="many">%1$d قناة مفضلة</item>
+        <item quantity="other">%1$d قناة مفضلة</item>
+    </plurals>
+    <plurals name="restore_watched">
+        <item quantity="zero">%1$d عناصر في سجل المشاهدة</item>
+        <item quantity="one">عنصر واحد في سجل المشاهدة</item>
+        <item quantity="two">عنصران في سجل المشاهدة</item>
+        <item quantity="few">%1$d عناصر في سجل المشاهدة</item>
+        <item quantity="many">%1$d عنصرًا في سجل المشاهدة</item>
+        <item quantity="other">%1$d عنصر في سجل المشاهدة</item>
+    </plurals>
+    <plurals name="restore_settings">
+        <item quantity="zero">%1$d إعدادات إجمالًا</item>
+        <item quantity="one">إعداد واحد إجمالًا</item>
+        <item quantity="two">إعدادان إجمالًا</item>
+        <item quantity="few">%1$d إعدادات إجمالًا</item>
+        <item quantity="many">%1$d إعدادًا إجمالًا</item>
+        <item quantity="other">%1$d إعداد إجمالًا</item>
+    </plurals>
+    <string name="restore_confirm_button">استعادة</string>
+    <string name="restore_done">تمت استعادة النسخة الاحتياطية</string>
+    <string name="settings_unpair">إلغاء ربط الهواتف</string>
+    <string name="settings_unpair_about">الهواتف التي مسحت رمز الدردشة لن تتمكن بعدها من قراءة الدردشة أو الإرسال فيها؛ وعند المسح التالي يُستخدم رمز جديد</string>
+    <string name="settings_unpair_confirm">إلغاء ربط الهواتف؟</string>
+    <string name="settings_unpair_confirm_about">يتوقف كل هاتف مسح رمز الدردشة عن العمل معها حتى يمسح الرمز الجديد.</string>
+    <string name="settings_unpair_confirm_button">إلغاء الربط</string>
+    <string name="settings_unpair_done">تم إلغاء ربط الهواتف</string>
+
+    <string name="settings_app_tips">تطبيق Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • غير رسمي لمشاهدة Kick ولا يتبع Kick\nنصائح: الضغط المطوّل على OK (أو زر ☰) على أي بث يفتح قناته.\nفي المشغّل: \u200E◀ ▶\u200E للتقديم والترجيع (مع الاستمرار للتسريع)، ▲ ▼ لإظهار أزرار التحكم، ☰ لفتح الإعدادات (العرض المتعدد، مؤقت النوم).</string>
+
+    <string name="about_subtitle">تطبيق تلفزيون مجاني ومفتوح المصدر لمشاهدة Kick.</string>
+    <string name="about_unofficial">لا يتبع Kick</string>
+    <string name="about_unofficial_about">تطبيق Sidekick غير رسمي. لم يصنعه Kick ولا يعتمده ولا يدعمه. «Kick» علامة تجارية لمالكها. يستخدم التطبيق موقع Kick العام، الذي قد يتغيّر في أي وقت.</string>
+    <string name="about_privacy">الخصوصية</string>
+    <string name="about_privacy_about">لا حسابات ولا إعلانات ولا تتبّع. يبقى تسجيل دخولك إلى Kick على هذا التلفزيون مشفّرًا، ولا يُرسل إلا إلى Kick. لا تغادر الإعدادات ولا سجل المشاهدة الجهاز أبدًا.</string>
+    <string name="about_privacy_about_reports">لا حسابات ولا إعلانات ولا تتبّع. يبقى تسجيل دخولك إلى Kick على هذا التلفزيون مشفّرًا، ولا يُرسل إلا إلى Kick. لا تغادر الإعدادات ولا سجل المشاهدة الجهاز أبدًا. لا تُرسل تقارير المشكلات إلا إذا فعّلتها من الإعدادات ← الملاحظات، ولا يُرسل ما كتبته هناك إلا عند الضغط على «إرسال».</string>
+    <string name="about_open_source">مفتوح المصدر • رخصة MIT</string>
+</resources>

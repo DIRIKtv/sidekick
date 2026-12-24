@@ -25,7 +25,7 @@
                 android:layout_height="match_parent"
                 android:background="@null"
                 android:focusable="false"
-                android:hint="Search Kick"
+                android:hint="@string/search_hint"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:paddingStart="50dp"
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.2"
-            android:text="Channels, live streams and categories"
+            android:text="@string/search_about"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
