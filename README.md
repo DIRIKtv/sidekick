@@ -17,6 +17,10 @@
 > owner. See [Disclaimer](#disclaimer).
 
 <p align="center">
+  <img src="docs/screenshots/demo.webp" alt="Sidekick in use: live previews on Home, moving chat over the video, and four streams at once" width="100%">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home.png" alt="Home, with the featured stream playing in the banner" width="49%">
   <img src="docs/screenshots/player.png" alt="Live stream with chat beside the video" width="49%">
   <img src="docs/screenshots/multiview.png" alt="Multi-view with four live channels" width="49%">
