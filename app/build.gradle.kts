@@ -18,8 +18,8 @@ val sentryDsn: String = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }.getProperty("sentry.dsn")?.trim() ?: providers.environmentVariable("SIDEKICK_SENTRY_DSN").orNull?.trim() ?: ""
 
-val appVersionName = "1.12.0"
-val appVersionCode = 11200
+val appVersionName = "1.12.1"
+val appVersionCode = 11201
 
 android {
     namespace = "com.diriktv.sidekick"

@@ -3,6 +3,28 @@
 All notable changes to Sidekick. Each version's notes are also on its
 [GitHub release](https://github.com/DIRIKtv/sidekick/releases).
 
+## 1.12.1 · December 24, 2026
+
+### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
+- **Sidekick in your language:** Spanish, Brazilian Portuguese, Turkish and Arabic. It follows your TV's language. The translations are new, so if something reads oddly, tell us in Settings → Feedback
+- **Choose your DNS server:** if streams keep stopping or won't load, try Cloudflare, Google, Quad9, OpenDNS or AdGuard in **Settings → Playback → DNS server**, with no separate app needed. If the one you pick can't be reached, Sidekick goes back to your TV's own
+- **Show deleted messages:** keep messages that moderators remove in chat, greyed out and marked as deleted. Off by default; turn it on in **Settings → Chat** or in the player's chat menu
+- **Test my connection:** checks your internet, Kick's servers, video speed and chat, and tells you what to do if something's wrong (**Settings → App**)
+- **Send feedback from the TV:** report a bug or suggest a feature in **Settings → Feedback**, typing on your phone or the TV. No GitHub account needed
+- **Problem reports, only if you want:** Sidekick can send its developer the technical details when it crashes or a stream won't play. Off unless you turn it on, and never includes your account, what you watch, your searches or chat
+
+### <img src="docs/icons/improved.png" width="20" height="22" align="top"> Improved
+- **Steadier streams on slow connections:** when your connection can't keep up, Sidekick now lowers the quality early instead of freezing and reloading, and goes back up when it recovers
+- **Following** remembers which stream you were on when you come back to it
+
+### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
+- **Past broadcasts and rewinding live streams work again:** Kick changed how it hands out these videos, so past broadcasts had disappeared and rewinding had stopped working
+- **Auto quality with low latency** could slide down to 160p on a fast connection
+- **Search** for a game like "roblox" could show streams from a smaller category with a similar name
+- **Browse** could list the same category twice, and long buttons like "Sort: Most viewers" were cut off
+- **The heart button's label** could stay on screen after you'd moved to another button
+- **Clearing a chat** now also clears it on phones using Chat from your phone
+
 ## 1.12.0 · December 18, 2026
 
 ### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
