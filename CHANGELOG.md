@@ -3,6 +3,20 @@
 All notable changes to Sidekick. Each version's notes are also on its
 [GitHub release](https://github.com/DIRIKtv/sidekick/releases).
 
+## 1.13.0 · December 29, 2026
+
+### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
+- **Audio only:** just listen, with the screen black. Turn it on in **☰ → Audio only**. Live streams then download only their sound, which uses far less data. Kick has no sound-only version of past broadcasts and rewound streams, so those download their lowest quality
+- **Chat delay:** keep chat from giving away what's about to happen. **Automatic** keeps it in step with the picture, also after you pause or rewind, or choose from 3 seconds to 2 minutes. Off by default; it's in **Settings → Chat** and in the player's chat menu
+- **Clock:** the time in the corner while you watch, in your TV's format. Turn it off in **Settings → Playback** or **☰** in the player
+- **Reward reminders:** when a Kick Drop is ready and Sidekick doesn't claim it for you, a small card says so once, and OK takes you to it
+
+### <img src="docs/icons/improved.png" width="20" height="22" align="top"> Improved
+- **▼ shows or hides chat** while you watch. **Hold ▼** for the live channels you follow, which used to be on a single press
+
+### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
+- **Skipping forward to live** could jump to the very start of the stream if you kept pressing ▶ while it loaded
+
 ## 1.12.1 · December 24, 2026
 
 ### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
