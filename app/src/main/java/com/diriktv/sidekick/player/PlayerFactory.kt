@@ -128,19 +128,21 @@ object PlayerFactory {
 
     /**
      * Kick serves everything as HLS except the odd progressive clip. [lowLatency] live streams
-     * also read the playlist's prefetch segments (see [PrefetchPlaylists]).
+     * also read the playlist's prefetch segments (see [PrefetchPlaylists]). [audioOnly] is
+     * just the sound, or as little else as Kick has (see [PrefetchPlaylists.soundOnly]).
      */
     fun item(
         url: String,
         live: MediaItem.LiveConfiguration? = null,
         metadata: MediaMetadata? = null,
         lowLatency: Boolean = false,
+        audioOnly: Boolean = false,
     ): MediaItem =
-        MediaItem.Builder().setUri(url)
+        MediaItem.Builder().setUri(if (audioOnly && live != null) PrefetchPlaylists.withAudioOnly(url) else url)
             .apply { if (!url.substringBefore('?').endsWith(".mp4")) setMimeType(MimeTypes.APPLICATION_M3U8) }
             .apply { live?.let { setLiveConfiguration(it) } }
             .apply { metadata?.let { setMediaMetadata(it) } }
-            .apply { if (lowLatency && live != null) setTag(PrefetchPlaylists.LOW_LATENCY_TAG) }
+            .apply { if (live != null || audioOnly) setTag(PrefetchPlaylists.PlayTag(lowLatency, audioOnly)) }
             .build()
 
     /**

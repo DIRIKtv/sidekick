@@ -64,6 +64,8 @@
     </plurals>
     <string name="settings_progress_line">خط التقدّم</string>
     <string name="settings_progress_line_about">خط رفيع في البثوث السابقة يبيّن موضعك أثناء إخفاء أزرار التحكم</string>
+    <string name="settings_clock">الساعة</string>
+    <string name="settings_clock_about">إظهار الوقت في الزاوية أثناء المشاهدة</string>
     <string name="settings_ask_to_resume">السؤال عن الاستئناف</string>
     <string name="settings_ask_to_resume_about">عند إعادة فتح بث سابق، يسأل التطبيق عن المتابعة من حيث توقفت</string>
     <string name="settings_raids">الرايد (Raid)</string>
@@ -119,6 +121,11 @@
     <string name="settings_channel_layouts_confirm">حذف تخطيطات القنوات؟</string>
     <string name="settings_channel_layouts_confirm_about">تعود كل القنوات إلى تخطيط الدردشة الافتراضي.</string>
     <string name="settings_channel_layouts_forget">حذف التخطيطات</string>
+    <string name="settings_chat_delay">تأخير الدردشة</string>
+    <string name="settings_chat_delay_about">تأخير الدردشة المباشرة كي لا تكشف ما سيحدث</string>
+    <string name="settings_chat_delay_ask">الصورة متأخرة بضع ثوانٍ عن اللحظة المباشرة، أما الدردشة فلا.</string>
+    <string name="chat_delay_auto">تلقائي</string>
+    <string name="chat_delay_auto_about">متزامنة مع الصورة، حتى بعد الإيقاف المؤقت أو الترجيع</string>
     <string name="settings_chat_text_size">حجم نص الدردشة</string>
     <string name="settings_chat_text_size_about">حجم رسائل الدردشة</string>
     <string name="chat_text_sample">مشاهد: مرحبًا بالجميع!</string>
@@ -283,7 +290,7 @@
     <string name="settings_unpair_confirm_button">إلغاء الربط</string>
     <string name="settings_unpair_done">تم إلغاء ربط الهواتف</string>
 
-    <string name="settings_app_tips">تطبيق Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • غير رسمي لمشاهدة Kick ولا يتبع Kick\nنصائح: الضغط المطوّل على OK (أو زر ☰) على أي بث يفتح قناته.\nفي المشغّل: \u200E◀ ▶\u200E للتقديم والترجيع (مع الاستمرار للتسريع)، ▲ ▼ لإظهار أزرار التحكم، ☰ لفتح الإعدادات (العرض المتعدد، مؤقت النوم).</string>
+    <string name="settings_app_tips">تطبيق Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • غير رسمي لمشاهدة Kick ولا يتبع Kick\nنصائح: الضغط المطوّل على OK (أو زر ☰) على أي بث يفتح قناته.\nفي المشغّل: \u200E◀ ▶\u200E للتقديم والترجيع (مع الاستمرار للتسريع)، ▲ لإظهار أزرار التحكم، ▼ لإظهار الدردشة أو إخفائها (والضغط المطوّل للقنوات المباشرة)، ☰ لفتح الإعدادات (العرض المتعدد، مؤقت النوم).</string>
 
     <string name="about_subtitle">تطبيق تلفزيون مجاني ومفتوح المصدر لمشاهدة Kick.</string>
     <string name="about_unofficial">لا يتبع Kick</string>

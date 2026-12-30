@@ -50,6 +50,9 @@
     <string name="paused_other_sound">توقف مؤقتًا: تطبيق آخر يشغّل صوتًا</string>
     <string name="low_latency_turned_on">التأخير المنخفض مفعّل</string>
     <string name="low_latency_turned_off">التأخير المنخفض متوقف</string>
+    <string name="audio_only_turned_on">الصوت فقط. زر OK لإظهار أزرار التحكم</string>
+    <string name="audio_only_turned_off">تم إيقاف وضع الصوت فقط</string>
+    <string name="down_hint">الضغط المطوّل على ▼ يعرض القنوات المباشرة التي تتابعها</string>
     <string name="loudness_turned_on">موازنة مستوى الصوت مفعّلة</string>
     <string name="loudness_turned_off">موازنة مستوى الصوت متوقفة</string>
     <string name="picture_size_changed">حجم الصورة: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
@@ -78,7 +81,9 @@
         <item quantity="many">تم استلام %1$d مكافأة</item>
         <item quantity="other">تم استلام %1$d مكافأة</item>
     </plurals>
-    <string name="drop_ready">مكافأة جاهزة: <xliff:g id="reward">%1$s</xliff:g> • ☰ ← مكافآت Drops</string>
+    <string name="drop_ready">"●  مكافأة جاهزة"</string>
+    <string name="drop_ready_about">اكتمل وقت المشاهدة المطلوب لاستلامها</string>
+    <string name="drop_ready_ok">"زر OK  استلامها"</string>
 
     <!-- ======== Going on with a past broadcast ======== -->
     <string name="resume_title">المتابعة من حيث توقفت؟</string>
@@ -170,6 +175,8 @@
     <string name="menu_went_live">بدأ البث للتو</string>
     <string name="menu_low_latency_about">أقرب إلى اللحظة المباشرة؛ يعود إليها إن تأخر البث</string>
     <string name="menu_low_latency_paused_about">متوقف مؤقتًا لهذا البث بسبب استمرار التقطّع</string>
+    <string name="audio_only">الصوت فقط</string>
+    <string name="menu_audio_only_about">شاشة سوداء مع استمرار الصوت، واستهلاك أقل بكثير للبيانات.</string>
     <string name="menu_chat_hidden">مخفية</string>
     <string name="menu_loudness_about">ترفع الكلام الخافت وتخفض الأصوات العالية</string>
     <string name="menu_multiview_about">مشاهدة قناة مباشرة أخرى إلى جانب هذه</string>

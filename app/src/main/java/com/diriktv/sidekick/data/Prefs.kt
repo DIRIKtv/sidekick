@@ -30,6 +30,17 @@ class Prefs(context: Context) {
 
         fun chatWidthLabel(dp: Int) = CHAT_WIDTHS.firstOrNull { it.first == dp }?.let { uiText(it.second) } ?: uiText(R.string.unit_dp, dp)
 
+        /** Chat keeps pace with the picture, however far behind live that is. */
+        const val CHAT_DELAY_AUTO = -1
+        /** Off, automatic, or seconds. */
+        val CHAT_DELAYS = listOf(0, CHAT_DELAY_AUTO, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120)
+
+        fun chatDelayLabel(delay: Int) = when (delay) {
+            0 -> uiText(R.string.off)
+            CHAT_DELAY_AUTO -> uiText(R.string.chat_delay_auto)
+            else -> uiCount(R.plurals.seconds, delay)
+        }
+
         /** Channels with a chat layout of their own kept at most; the least recently watched go first. */
         const val MAX_CHAT_LAYOUTS = 40
         const val MAX_HISTORY = 60
@@ -101,6 +112,11 @@ class Prefs(context: Context) {
     var dropsAutoClaim: Boolean
         get() = sp.getBoolean("drops_auto_claim", true)
         set(v) = sp.edit().putBoolean("drops_auto_claim", v).apply()
+
+    /** Finished rewards the player has said are ready (their ids), so each is only announced once. */
+    var announcedDrops: Set<String>
+        get() = sp.getStringSet("account_drops_announced", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("account_drops_announced", v).apply()
 
     /** kick.com session token from signing in; sent as a Bearer token. */
     var sessionToken: String?
@@ -175,6 +191,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("chat_calm", false)
         set(v) = sp.edit().putBoolean("chat_calm", v).apply()
 
+    /** How long live chat waits before it shows: 0, [CHAT_DELAY_AUTO] or seconds. */
+    var chatDelay: Int
+        get() = sp.getInt("chat_delay", 0)
+        set(v) = sp.edit().putInt("chat_delay", v).apply()
+
     /** Play animated emotes in chat; off by default on TVs short of memory. */
     var chatAnimatedEmotes: Boolean
         get() = sp.getBoolean("chat_animated_emotes", !com.diriktv.sidekick.ui.Img.lowMemory)
@@ -241,6 +262,16 @@ class Prefs(context: Context) {
     var miniProgress: Boolean
         get() = sp.getBoolean("mini_progress", true)
         set(v) = sp.edit().putBoolean("mini_progress", v).apply()
+
+    /** The time in the corner of the player while its controls are hidden. */
+    var playerClock: Boolean
+        get() = sp.getBoolean("player_clock", true)
+        set(v) = sp.edit().putBoolean("player_clock", v).apply()
+
+    /** The player has said that the live channels are on a held ▼. */
+    var downHintSeen: Boolean
+        get() = sp.getBoolean("down_hint_seen", false)
+        set(v) = sp.edit().putBoolean("down_hint_seen", v).apply()
 
     /** Home card size: 0 small, 1 medium, 2 large. */
     var cardSize: Int

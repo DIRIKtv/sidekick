@@ -86,6 +86,9 @@
     <!-- A switch. -->
     <string name="settings_progress_line">Progress line</string>
     <string name="settings_progress_line_about">A thin line on past broadcasts showing where you are while the controls are hidden</string>
+    <!-- A switch: the time of day, in the corner of the picture. -->
+    <string name="settings_clock">Clock</string>
+    <string name="settings_clock_about">Show the time in the corner while you watch</string>
     <!-- A switch. Resume: go on from where you stopped. -->
     <string name="settings_ask_to_resume">Ask to resume</string>
     <string name="settings_ask_to_resume_about">When you reopen a past broadcast, ask whether to pick up where you left off</string>
@@ -154,6 +157,14 @@
     <string name="settings_channel_layouts_confirm">Forget channel layouts?</string>
     <string name="settings_channel_layouts_confirm_about">Every channel goes back to the default chat layout.</string>
     <string name="settings_channel_layouts_forget">Forget layouts</string>
+    <!-- How long chat messages wait before they show. -->
+    <string name="settings_chat_delay">Chat delay</string>
+    <string name="settings_chat_delay_about">Hold live chat back so it doesn\'t give away what\'s about to happen</string>
+    <!-- Above its choices. -->
+    <string name="settings_chat_delay_ask">The picture runs some seconds behind live, and chat doesn\'t.</string>
+    <!-- One of the choices; the others are "Off" and a number of seconds. About 14 letters. -->
+    <string name="chat_delay_auto">Automatic</string>
+    <string name="chat_delay_auto_about">In step with the picture, also after pausing or rewinding</string>
     <string name="settings_chat_text_size">Chat text size</string>
     <string name="settings_chat_text_size_about">How big chat messages are</string>
     <!-- An example of a chat message: a user called "viewer" says hello. -->
@@ -343,7 +354,7 @@
 
     <!-- At the bottom of the App page. %1$s is the app's version number. OK, ☰, ◀ ▶ and ▲ ▼ are buttons on the remote;
          keep the symbols and the line breaks (\n). -->
-    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • an unofficial app for Kick, not affiliated with Kick\nTips: hold OK (or press ☰) on a stream to open its channel.\nIn the player: ◀ ▶ seek (hold to speed up), ▲ ▼ show controls, ☰ opens settings (multi-view, sleep timer).</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • an unofficial app for Kick, not affiliated with Kick\nTips: hold OK (or press ☰) on a stream to open its channel.\nIn the player: ◀ ▶ seek (hold to speed up), ▲ shows the controls, ▼ shows or hides chat (hold it for live channels), ☰ opens settings (multi-view, sleep timer).</string>
 
     <!-- "About Sidekick" page. -->
     <string name="about_subtitle">A free, open-source TV app for watching Kick.</string>

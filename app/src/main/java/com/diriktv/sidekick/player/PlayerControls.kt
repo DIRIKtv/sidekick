@@ -40,6 +40,8 @@ internal class PlayerControls(private val act: PlayerActivity) {
     private val durationText: TextView = act.findViewById(R.id.durationText)
     private val tooltip: TextView = act.findViewById(R.id.tooltip)
     private val clock: TextView = act.findViewById(R.id.clock)
+    /** The clock while the controls are hidden, in the same spot (Settings → Playback → Clock). */
+    private val idleClock: TextView = act.findViewById(R.id.idleClock)
     private val btnLive: View = act.findViewById(R.id.btnLive)
     private val liveLabel: TextView = act.findViewById(R.id.liveLabel)
     private val liveSep: View = act.findViewById(R.id.liveSep)
@@ -89,9 +91,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
         btnSettings.setOnClickListener { act.menu.show() }
         btnCaptions.setOnClickListener { act.menu.show(act.menu.captionsPage()) }
         btnChat.setOnClickListener {
-            act.chat.wanted = !act.chat.wanted
-            if (act.mode != PlayerActivity.Mode.VOD) prefs.chatEnabled = act.chat.wanted
-            act.chat.applyLayout(animate = true)
+            toggleChat()
             updateTooltip(btnChat)
         }
         btnFollow.setOnClickListener { act.toggleFollow() }
@@ -142,6 +142,9 @@ internal class PlayerControls(private val act: PlayerActivity) {
         }
     }
 
+    /** Shows or hides chat, remembered for the next live stream. */
+    fun toggleChat() = act.chat.toggle(remember = act.mode != PlayerActivity.Mode.VOD)
+
     /** Show the label centered just above the focused control. */
     fun updateTooltip(v: View) {
         val label = tooltipLabels[v]?.invoke() ?: return
@@ -190,10 +193,9 @@ internal class PlayerControls(private val act: PlayerActivity) {
         updateMeta()
         updateQuality()
         mini.setVisible(false)
-        // The TV's 12/24-hour setting may have changed since last time.
-        clockFormat = android.text.format.DateFormat.getTimeFormat(act)
         clockMinute = -1
         updateClock()
+        updateIdleClock()
         if (!wasVisible) focus?.requestFocus()
         act.currentFocus?.let { updateTooltip(it) }
         scheduleHide()
@@ -215,6 +217,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
         moveOsd()
         tooltip.visibility = View.INVISIBLE
         act.chat.onControlsHidden()
+        updateIdleClock()
         act.ui.removeCallbacks(hideRunnable)
     }
 
@@ -283,7 +286,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
         qualityShort = if (playing) act.menu.playingQuality() else qualityLabel
         val shown = if (compact == true) "" else fitQuality()
         if (btnQuality.text.toString() != shown || shapedCompact != compact) shapeQuality(shown)
-        btnQuality.setVisible(act.menu.videoTracks().size > 1 || player.videoFormat != null)
+        btnQuality.setVisible(!act.audioOnly && act.menu.videoTracks().let { it.size > 1 || player.videoFormat != null })
     }
 
     private fun fitQualityNeeded(): Boolean {
@@ -418,7 +421,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
 
     /** The thin line along the bottom: past broadcasts and rewound live, controls hidden. */
     fun updateMini() {
-        val show = !up && !act.inPip && act.mode != PlayerActivity.Mode.LIVE && prefs.miniProgress
+        val show = !up && !act.inPip && !act.audioOnly && act.mode != PlayerActivity.Mode.LIVE && prefs.miniProgress
         if (show) {
             val max = act.timelineMax()
             mini.max = (max / 1000).toInt().coerceAtLeast(1)
@@ -428,7 +431,6 @@ internal class PlayerControls(private val act: PlayerActivity) {
     }
 
     /** In the TV's own 12/24-hour style, like the side menu's clock. */
-    private var clockFormat: java.text.DateFormat = android.text.format.DateFormat.getTimeFormat(act)
     private var clockMinute = -1L
 
     /** Only redrawn when the minute changes (it's asked twice a second). */
@@ -436,12 +438,31 @@ internal class PlayerControls(private val act: PlayerActivity) {
         val minute = System.currentTimeMillis() / 60_000
         if (minute == clockMinute && clock.text.isNotEmpty()) return
         clockMinute = minute
-        clock.text = clockFormat.format(Date())
+        // Asked each time: the TV's 12/24-hour setting may have changed.
+        val now = android.text.format.DateFormat.getTimeFormat(act).format(Date())
+        clock.text = now
+        idleClock.text = now
+    }
+
+    /**
+     * The time in the corner while nothing else is up: not in the corner window, or with the
+     * screen black for audio only. Chat over that corner moves it aside.
+     */
+    fun updateIdleClock() {
+        val show = prefs.playerClock && !up && !act.inPip && !act.goingToPip && !act.audioOnly
+        idleClock.setVisible(show)
+        if (!show) return
+        updateClock()
+        val taken = act.chat.cornerTaken
+        val lp = idleClock.layoutParams as ViewGroup.MarginLayoutParams
+        val end = if (taken > 0) taken + act.dp(16) else act.dp(40)
+        if (lp.marginEnd != end) { lp.marginEnd = end; idleClock.layoutParams = lp }
     }
 
     /** Called twice a second. */
     fun tick() {
         updateMini()
+        updateIdleClock()
         if (!up) return
         updateQuality()
         if (act.pendingSeek == null) updateProgress()
@@ -516,7 +537,7 @@ internal class PlayerControls(private val act: PlayerActivity) {
 
     fun updateCaptionButton() {
         btnCaptions.isActivated = !player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        btnCaptions.setVisible(compact != true && act.menu.textTracks().isNotEmpty())
+        btnCaptions.setVisible(compact != true && !act.audioOnly && act.menu.textTracks().isNotEmpty())
     }
 
     fun bindHeader() {

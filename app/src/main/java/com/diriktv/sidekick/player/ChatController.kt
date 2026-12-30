@@ -11,8 +11,10 @@ import com.diriktv.sidekick.data.ChannelInfo
 import com.diriktv.sidekick.data.ChatClient
 import com.diriktv.sidekick.data.ChatMessage
 import com.diriktv.sidekick.data.Deletions
+import com.diriktv.sidekick.data.HeldChat
 import com.diriktv.sidekick.data.KickApi
 import com.diriktv.sidekick.data.PhoneChat
+import com.diriktv.sidekick.data.Prefs
 import com.diriktv.sidekick.data.Removal
 import com.diriktv.sidekick.data.SevenTv
 import com.diriktv.sidekick.data.UiText
@@ -33,6 +35,12 @@ internal class ChatController(private val act: PlayerActivity) {
         private const val FLUSH_MS = 100L
         /** Polls arrive live over the socket; the API is only asked this often, and only while chat shows. */
         private const val POLL_CHECK_MS = 60_000L
+        /** How often messages waiting for the picture are looked at. */
+        private const val HELD_CHECK_MS = 150L
+        /** The picture going back further than this is a rewind, not the player settling. */
+        private const val REWIND_MS = 3_000L
+        /** Assumed distance from live until the player knows: more than usual, so nothing is given away. */
+        private const val ASSUMED_BEHIND_MS = 20_000L
     }
 
     private val prefs = act.prefs
@@ -102,6 +110,13 @@ internal class ChatController(private val act: PlayerActivity) {
     /** Chat is on screen: live, or replaying a past broadcast's chat, and not in picture-in-picture. */
     val shown get() = wanted && (act.mode != PlayerActivity.Mode.VOD || canReplay) && !act.inPip && !covered
 
+    /** Shows or hides chat; [remember]ed for the next stream, unless it's only for this spell of listening. */
+    fun toggle(remember: Boolean) {
+        wanted = !wanted
+        if (remember && !act.audioOnly) prefs.chatEnabled = wanted
+        applyLayout(animate = true)
+    }
+
     /** Something (the ▼ live rail) has the screen for a moment: chat steps aside, then comes back. */
     var covered = false
         set(value) {
@@ -109,6 +124,92 @@ internal class ChatController(private val act: PlayerActivity) {
             field = value
             applyLayout(animate = true)
         }
+
+    // region delay: live chat waits for the picture (Settings → Chat → Chat delay)
+
+    private val held = HeldChat()
+    private var heldPosted = false
+    private val heldTick = Runnable { heldPosted = false; if (!replayingLive) showHeld() }
+    /** How far behind live the picture was when the player last knew. */
+    private var behindMs = ASSUMED_BEHIND_MS
+    /** Chat has shown what was said up to here (this TV's clock). */
+    private var shownUpTo = 0L
+
+    private val delayed get() = prefs.chatDelay != 0
+
+    /** Rewound into the recording with the delay on automatic: chat is played back from there too. */
+    private var replayingLive = false
+    private val wantsLiveReplay get() = act.mode == PlayerActivity.Mode.DVR && prefs.chatDelay == Prefs.CHAT_DELAY_AUTO &&
+        act.streamStartMs > 0 && act.channel != null
+
+    /** Called a couple of times a second, and when the delay is changed. */
+    fun tick() {
+        if (act.mode != PlayerActivity.Mode.VOD && wantsLiveReplay != replayingLive) {
+            replayingLive = !replayingLive
+            if (replayingLive) {
+                act.channel?.let { startReplay(it, act.streamStartMs) }
+            } else {
+                // Back to live: what came in meanwhile takes over from the recording's chat.
+                stopReplay()
+                forgetShown()
+            }
+        }
+        if (act.mode == PlayerActivity.Mode.VOD || replayingLive) tickReplay(act.player.currentPosition) else showHeld()
+    }
+
+    private fun forgetShown() {
+        adapter.clear()
+        incoming.clear()
+        backlog.clear()
+        shownUpTo = 0
+    }
+
+    /** What was said until when (this TV's clock) can show now. */
+    private fun dueUpTo(): Long {
+        val now = System.currentTimeMillis()
+        return when (val delay = prefs.chatDelay) {
+            0 -> Long.MAX_VALUE
+            Prefs.CHAT_DELAY_AUTO -> {
+                // Grows while paused, so chat stands still with the picture.
+                act.player.currentLiveOffset.takeIf { it != androidx.media3.common.C.TIME_UNSET }?.let { behindMs = it }
+                now - behindMs
+            }
+            else -> now - delay * 1_000L
+        }
+    }
+
+    private fun hold(m: ChatMessage) {
+        held.add(m)
+        waitForHeld()
+    }
+
+    private fun waitForHeld() {
+        if (heldPosted || held.isEmpty || replayingLive) return
+        heldPosted = true
+        act.ui.postDelayed(heldTick, HELD_CHECK_MS)
+    }
+
+    /** Shows the messages the picture has caught up with; after a rewind, takes back the ones it hasn't got to yet. */
+    private fun showHeld() {
+        val upTo = dueUpTo()
+        if (upTo < shownUpTo - REWIND_MS) {
+            val later = { m: ChatMessage -> !m.isSystem && m.receivedAt > upTo }
+            (adapter.take(later) + backlog.filter(later) + incoming.filter(later)).forEach { held.add(it) }
+            backlog.removeAll(later)
+            incoming.removeAll(later)
+        }
+        shownUpTo = upTo
+        val due = held.release(upTo).takeLast(ChatAdapter.MAX_MESSAGES)
+        // The first ones are from before joining: they go in at once, above the connection's own lines.
+        if (due.size > 1 && !adapter.hasMessages && incoming.all { it.isSystem }) showEarlier(due) else due.forEach { show(it) }
+        waitForHeld()
+    }
+
+    /** [m] from Kick's list of recent messages, with its time on this TV's clock like the ones heard live. */
+    private fun onThisClock(m: ChatMessage) =
+        if (KickApi.serverClockSkewMs == 0L) m else m.copy(receivedAt = m.receivedAt + KickApi.serverClockSkewMs)
+
+    // endregion
 
     // region replay: a past broadcast's chat, played back in step with the video
 
@@ -123,8 +224,8 @@ internal class ChatController(private val act: PlayerActivity) {
     private var replayGen = 0
     private val replayQueue = ArrayDeque<Pair<Long, ChatMessage>>()
 
-    /** This is a past broadcast (not a clip) whose chat Kick kept. */
-    val canReplay get() = act.mode == PlayerActivity.Mode.VOD && !act.isClip && replayStart > 0 && prefs.chatReplay
+    /** This is a past broadcast (not a clip) whose chat Kick kept, or a live one's recording (see [tick]). */
+    val canReplay get() = replayStart > 0 && (replayingLive || act.mode == PlayerActivity.Mode.VOD && !act.isClip && prefs.chatReplay)
 
     fun startReplay(c: ChannelInfo, startUtcMs: Long) {
         if (replayStart == startUtcMs && replayChannelId == c.id) return
@@ -136,7 +237,7 @@ internal class ChatController(private val act: PlayerActivity) {
     }
 
     /** Called a couple of times a second with the video position. */
-    fun tickReplay(pos: Long) {
+    private fun tickReplay(pos: Long) {
         if (!canReplay || !shown) return
         // First run, or a jump (seek, or chat reopened after a while): start over a little before here.
         if (replayLastPos < 0 || pos < replayLastPos - 3_000 || pos > replayLastPos + 20_000) {
@@ -168,7 +269,7 @@ internal class ChatController(private val act: PlayerActivity) {
                 replayRetryAt = System.currentTimeMillis() + 5_000
                 return@launch
             }
-            replayQueue.addAll(msgs.map { (it.receivedAt - replayStart) to it }.sortedBy { it.first })
+            replayQueue.addAll(deletions.applyTo(msgs, prefs.chatShowDeleted).map { (it.receivedAt - replayStart) to it }.sortedBy { it.first })
             replayNext = from + 5_000
         }
     }
@@ -202,10 +303,8 @@ internal class ChatController(private val act: PlayerActivity) {
                 pinned = recent.pinned
                 showPinned()
                 if (!adapter.hasMessages) {
-                    val earlier = deletions.applyTo(recent.messages.filter { filter.allows(it) && !has(it.id) }, prefs.chatShowDeleted)
-                    adapter.prepend(earlier)
-                    if (act.mode != PlayerActivity.Mode.VOD) earlier.forEach { PhoneChat.record(it) }
-                    if (panel.visibility == View.VISIBLE) list.scrollToPosition((adapter.itemCount - 1).coerceAtLeast(0))
+                    val earlier = deletions.applyTo(recent.messages.map { onThisClock(it) }.filter { filter.allows(it) && !has(it.id) }, prefs.chatShowDeleted)
+                    if (delayed) earlier.forEach { hold(it) } else showEarlier(earlier)
                 }
             }
             lastPollCheck = 0
@@ -249,7 +348,8 @@ internal class ChatController(private val act: PlayerActivity) {
                     if (!prefs.chatShowDeleted) adapter.clear()
                     system(uiText(R.string.chat_cleared))
                 },
-                onEvent = { system(it.text) },
+                // Subs and hosts are part of what happens on the stream, so they wait for it too.
+                onEvent = { if (delayed) hold(systemLine(it.text)) else system(it.text) },
                 onModes = { modes = it; showModes() },
                 onStreamEnded = { act.onStreamEnded() },
                 onPrediction = {
@@ -263,7 +363,16 @@ internal class ChatController(private val act: PlayerActivity) {
         }
     }
 
-    private fun system(text: UiText) = add(ChatMessage("sys-${System.nanoTime()}", "", null, text.resolve(act), emptyList(), isSystem = true))
+    private fun systemLine(text: UiText) = ChatMessage("sys-${System.nanoTime()}", "", null, text.resolve(act), emptyList(), isSystem = true)
+
+    private fun system(text: UiText) = add(systemLine(text))
+
+    /** Messages from before joining, above anything already in chat. */
+    private fun showEarlier(earlier: List<ChatMessage>) {
+        adapter.prepend(earlier)
+        if (act.mode != PlayerActivity.Mode.VOD) earlier.forEach { PhoneChat.record(it) }
+        if (panel.visibility == View.VISIBLE) list.scrollToPosition((adapter.itemCount - 1).coerceAtLeast(0))
+    }
 
     /** Back after an outage: adds the messages Kick has from while chat was down. */
     private fun catchUp(c: ChannelInfo, gen: Int) {
@@ -271,13 +380,13 @@ internal class ChatController(private val act: PlayerActivity) {
         act.lifecycleScope.launch {
             val recent = runCatching { KickApi.recentChat(c.id) }.getOrNull() ?: return@launch
             if (gen != generation) return@launch
-            val missed = recent.messages.filter { it.receivedAt > since && filter.allows(it) && !has(it.id) }
-            deletions.applyTo(missed, prefs.chatShowDeleted).forEach { add(it) }
+            val missed = recent.messages.map { onThisClock(it) }.filter { it.receivedAt > since && filter.allows(it) && !has(it.id) }
+            deletions.applyTo(missed, prefs.chatShowDeleted).forEach { if (delayed) hold(it) else add(it) }
         }
     }
 
     /** Message [id] is in chat already, or on its way in. */
-    private fun has(id: String) = adapter.contains(id) || incoming.any { it.id == id } || backlog.any { it.id == id }
+    private fun has(id: String) = adapter.contains(id) || held.contains(id) || incoming.any { it.id == id } || backlog.any { it.id == id }
 
     /**
      * A moderator removed the messages [which] picks, wherever they've got to: marked as removed
@@ -286,6 +395,9 @@ internal class ChatController(private val act: PlayerActivity) {
     private fun moderate(by: Removal = Removal.MODERATOR, which: (ChatMessage) -> Boolean) {
         val keep = prefs.chatShowDeleted
         PhoneChat.keepDeleted = keep
+        held.moderate(keep, by, which)
+        if (!keep) replayQueue.removeAll { which(it.second) }
+        else for (i in replayQueue.indices) replayQueue[i].let { (at, m) -> if (!m.deleted && which(m)) replayQueue[i] = at to m.copy(removal = by) }
         backlog.moderate(keep, by, which)
         incoming.moderate(keep, by, which)
         if (keep) adapter.markDeleted(by, which) else adapter.remove(which)
@@ -295,6 +407,8 @@ internal class ChatController(private val act: PlayerActivity) {
     fun refreshDeleted() {
         PhoneChat.keepDeleted = prefs.chatShowDeleted
         if (prefs.chatShowDeleted) return
+        held.removeAll { it.deleted }
+        replayQueue.removeAll { it.second.deleted }
         backlog.removeAll { it.deleted }
         incoming.removeAll { it.deleted }
         adapter.remove { it.deleted }
@@ -526,6 +640,9 @@ internal class ChatController(private val act: PlayerActivity) {
         emotesFor = -1
         prefetchedFor = null
         stopReplay()
+        replayingLive = false
+        behindMs = ASSUMED_BEHIND_MS
+        shownUpTo = 0
         act.ui.removeCallbacks(pollTick)
         liveChannel = null
         pinned = null
@@ -547,6 +664,9 @@ internal class ChatController(private val act: PlayerActivity) {
         act.ui.removeCallbacks(drainNext)
         act.ui.removeCallbacks(flushRunnable)
         act.ui.removeCallbacks(predictionCheck)
+        act.ui.removeCallbacks(heldTick)
+        heldPosted = false
+        held.clear()
         flushPosted = false
         // Messages already in hand still go in; only the live connection stops.
         if (incoming.isNotEmpty()) flush()
@@ -560,7 +680,11 @@ internal class ChatController(private val act: PlayerActivity) {
     private fun receive(m: ChatMessage) {
         lastLiveAt = System.currentTimeMillis()
         if (!filter.allows(m)) return
-        if (!prefs.chatCalm) {
+        if (delayed) hold(m) else show(m)
+    }
+
+    private fun show(m: ChatMessage) {
+        if (!prefs.chatCalm || m.isSystem) {
             add(m)
             return
         }
@@ -691,6 +815,16 @@ internal class ChatController(private val act: PlayerActivity) {
 
     /** Where chat sits for this channel (its own saved layout, or the default). */
     var layout = com.diriktv.sidekick.data.ChatLayout()
+
+    /** How far in from the edge chat reaches when it's over the video in the clock's corner, or 0. */
+    val cornerTaken: Int
+        get() {
+            if (!shown || layout.beside) return 0
+            val lp = panel.layoutParams as FrameLayout.LayoutParams
+            val across = (panel.parent as View).width
+            val besideIt = across - lp.marginStart - lp.width
+            return if (lp.topMargin < act.dp(80) && besideIt < act.dp(140)) across - lp.marginStart else 0
+        }
 
     /** With overlay chat, the panel steps aside while the controls are up. */
     fun onControlsShown() {

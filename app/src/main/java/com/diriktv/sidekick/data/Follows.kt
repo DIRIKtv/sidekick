@@ -89,6 +89,7 @@ object Follows {
         Prefs(context).apply {
             sessionToken = null; accountName = null; accountAvatar = null
             sessionExpired = false; accountFollows = emptySet(); pendingFollows = emptyMap()
+            announcedDrops = emptySet()
         }
         loadingSession = false
         KickApi.authToken = null

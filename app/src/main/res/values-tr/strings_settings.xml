@@ -58,6 +58,8 @@
     </plurals>
     <string name="settings_progress_line">İlerleme çizgisi</string>
     <string name="settings_progress_line_about">Geçmiş yayınlarda kontroller gizliyken nerede olduğunu gösteren ince çizgi</string>
+    <string name="settings_clock">Saat</string>
+    <string name="settings_clock_about">İzlerken köşede saati gösterir</string>
     <string name="settings_ask_to_resume">Devam etmeden önce sor</string>
     <string name="settings_ask_to_resume_about">Geçmiş bir yayını tekrar açınca kaldığın yerden devam edilsin mi diye sorar</string>
     <string name="settings_raids">Raidler</string>
@@ -109,6 +111,11 @@
     <string name="settings_channel_layouts_confirm">Kanal düzenleri silinsin mi?</string>
     <string name="settings_channel_layouts_confirm_about">Tüm kanallar varsayılan sohbet düzenine döner.</string>
     <string name="settings_channel_layouts_forget">Düzenleri sil</string>
+    <string name="settings_chat_delay">Sohbet gecikmesi</string>
+    <string name="settings_chat_delay_about">Olacakları önceden ele vermesin diye canlı sohbeti bekletir</string>
+    <string name="settings_chat_delay_ask">Görüntü canlıdan birkaç saniye geriden gelir, sohbet gelmez.</string>
+    <string name="chat_delay_auto">Otomatik</string>
+    <string name="chat_delay_auto_about">Görüntüyle aynı anda, duraklatınca veya geri sarınca da</string>
     <string name="settings_chat_text_size">Sohbet yazı boyutu</string>
     <string name="settings_chat_text_size_about">Sohbet mesajlarının büyüklüğü</string>
     <string name="chat_text_sample">izleyici: selam chat!</string>
@@ -251,7 +258,7 @@
     <string name="settings_unpair_confirm_about">Sohbet kodunu taramış tüm telefonlar, yeni kodu tarayana kadar çalışmaz.</string>
     <string name="settings_unpair_confirm_button">Eşleşmeleri kaldır</string>
     <string name="settings_unpair_done">Telefon eşleşmeleri kaldırıldı</string>
-    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • Kick için resmi olmayan bir uygulama, Kick ile bağlantılı değildir\nİpuçları: Kanalını açmak için yayının üzerinde OK tuşunu basılı tut (veya ☰ tuşuna bas).\nOynatıcıda: ◀ ▶ sarar (hızlanmak için basılı tut), ▲ ▼ kontrolleri gösterir, ☰ ayarları açar (çoklu izleme, uyku zamanlayıcısı).</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • Kick için resmi olmayan bir uygulama, Kick ile bağlantılı değildir\nİpuçları: Kanalını açmak için yayının üzerinde OK tuşunu basılı tut (veya ☰ tuşuna bas).\nOynatıcıda: ◀ ▶ sarar (hızlanmak için basılı tut), ▲ kontrolleri gösterir, ▼ sohbeti gösterir veya gizler (canlı kanallar için basılı tut), ☰ ayarları açar (çoklu izleme, uyku zamanlayıcısı).</string>
     <string name="about_subtitle">Kick izlemek için ücretsiz, açık kaynaklı TV uygulaması.</string>
     <string name="about_unofficial">Kick ile bağlantılı değil</string>
     <string name="about_unofficial_about">Sidekick resmi olmayan bir uygulamadır. Kick tarafından yapılmamıştır, onaylanmaz ve desteklenmez. \"Kick\", sahibinin ticari markasıdır. Uygulama, Kick\'in herkese açık web sitesini kullanır; bu site her an değişebilir.</string>

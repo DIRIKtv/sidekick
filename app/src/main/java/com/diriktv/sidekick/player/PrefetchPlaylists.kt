@@ -29,8 +29,43 @@ import java.io.InputStream
  * becomes a finished one in the next playlist, so nothing is fetched twice.
  */
 internal object PrefetchPlaylists {
-    /** Tag on a media item that should play with the prefetch segments (see [PlayerFactory.item]). */
-    const val LOW_LATENCY_TAG = "sidekick-low-latency"
+    /** How a media item should play, as its tag (see [PlayerFactory.item]). */
+    data class PlayTag(
+        /** Live, with the prefetch segments. */
+        val lowLatency: Boolean,
+        /** Just the sound, see [soundOnly]. */
+        val audioOnly: Boolean,
+    )
+
+    /** What Kick's video service calls a live stream's sound without the picture. */
+    private const val AUDIO_ONLY = "audio_only"
+    private const val STREAM_INF = "#EXT-X-STREAM-INF:"
+    private val BANDWIDTH = Regex("[:,]BANDWIDTH=(\\d+)")
+
+    /** [url], a live stream's address, asking for its sound-only version to be listed too. */
+    fun withAudioOnly(url: String) = "$url${if ('?' in url) '&' else '?'}allow_$AUDIO_ONLY=true"
+
+    /**
+     * A list of qualities with one left, for playing only the sound: Kick's sound-only version of a
+     * live stream, which ExoPlayer would never pick next to ones with a picture. Recordings don't
+     * have that, so there it's the smallest one, and the player leaves out its picture. Anything
+     * but a list of qualities comes back as it was.
+     */
+    fun soundOnly(playlist: String): String {
+        val lines = playlist.lines()
+        val keep = lines.filter { it.startsWith(STREAM_INF) }
+            .minByOrNull { if (it.contains("VIDEO=\"$AUDIO_ONLY\"")) 0L else BANDWIDTH.find(it)?.groupValues?.get(1)?.toLongOrNull() ?: Long.MAX_VALUE }
+            ?: return playlist
+        val out = ArrayList<String>()
+        var skipping = false
+        for (line in lines) {
+            // A quality is its description followed by its address.
+            if (line.startsWith(STREAM_INF)) skipping = line != keep
+            if (!skipping) out += line
+            else if (line.isNotBlank() && !line.startsWith("#")) skipping = false
+        }
+        return out.joinToString("\n")
+    }
 
     private const val PREFETCH = "#EXT-X-PREFETCH:"
     private const val TARGET_DURATION = "#EXT-X-TARGETDURATION:"
@@ -132,7 +167,7 @@ internal object PrefetchPlaylists {
     }
 
     /** Parses playlists as usual, after [rewrite] with a session-pinned [clockSkewMs]. */
-    private class Factory(private val lowLatency: Boolean, private val clockSkewMs: Long) : HlsPlaylistParserFactory {
+    private class Factory(private val lowLatency: Boolean, private val clockSkewMs: Long, private val audioOnly: Boolean) : HlsPlaylistParserFactory {
         private val default = DefaultHlsPlaylistParserFactory()
 
         override fun createPlaylistParser(): ParsingLoadable.Parser<HlsPlaylist> = wrap(default.createPlaylistParser())
@@ -143,15 +178,16 @@ internal object PrefetchPlaylists {
         ): ParsingLoadable.Parser<HlsPlaylist> = wrap(default.createPlaylistParser(multivariantPlaylist, previousMediaPlaylist))
 
         private fun wrap(inner: ParsingLoadable.Parser<HlsPlaylist>) = ParsingLoadable.Parser { uri: Uri, input: InputStream ->
-            val text = input.readBytes().toString(Charsets.UTF_8)
+            val text = input.readBytes().toString(Charsets.UTF_8).let { if (audioOnly) soundOnly(it) else it }
             inner.parse(uri, ByteArrayInputStream(rewrite(text, clockSkewMs = clockSkewMs, lowLatency = lowLatency).toByteArray(Charsets.UTF_8)))
         }
     }
 
     /**
      * Builds media sources the usual way, except:
-     * - Items tagged [LOW_LATENCY_TAG] get an HLS source that reads prefetch segments, trims
+     * - Items tagged [PlayTag.lowLatency] get an HLS source that reads prefetch segments, trims
      *   oversized target durations, and compensates for TV clock skew.
+     * - Items tagged [PlayTag.audioOnly] get just the sound (see [soundOnly]).
      * - Other live streams compensate for TV clock skew too, and can change quality at any time.
      */
     class SourceFactory(private val dataSource: DataSource.Factory) : MediaSource.Factory {
@@ -176,13 +212,15 @@ internal object PrefetchPlaylists {
         override fun createMediaSource(mediaItem: MediaItem): MediaSource {
             val local = mediaItem.localConfiguration
             val isHls = local != null && local.mimeType == MimeTypes.APPLICATION_M3U8
-            val lowLatency = isHls && local.tag == LOW_LATENCY_TAG
+            val tag = local?.tag as? PlayTag
+            val lowLatency = isHls && tag?.lowLatency == true
             // Pin the clock skew once per MediaSource so playlist timestamps never jitter mid-stream.
             val skew = com.diriktv.sidekick.data.KickApi.serverClockSkewMs
             val live = mediaItem.liveConfiguration.targetOffsetMs != androidx.media3.common.C.TIME_UNSET
-            if (!isHls || (!live && skew == 0L)) return default.createMediaSource(mediaItem)
+            val audioOnly = tag?.audioOnly == true
+            if (!isHls || (!live && !audioOnly && skew == 0L)) return default.createMediaSource(mediaItem)
             return HlsMediaSource.Factory(dataSource)
-                .setPlaylistParserFactory(Factory(lowLatency = lowLatency, clockSkewMs = skew))
+                .setPlaylistParserFactory(Factory(lowLatency = lowLatency, clockSkewMs = skew, audioOnly = audioOnly))
                 .apply {
                     drmProvider?.let { setDrmSessionManagerProvider(it) }
                     errorPolicy?.let { setLoadErrorHandlingPolicy(it) }

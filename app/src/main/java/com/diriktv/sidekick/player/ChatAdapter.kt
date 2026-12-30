@@ -209,6 +209,9 @@ class ChatAdapter(private val context: Context, var textSizeSp: Int) : RecyclerV
         }
     }
 
+    /** Takes out every message [which] picks, and returns them, oldest first. */
+    fun take(which: (ChatMessage) -> Boolean): List<ChatMessage> = messages.filter(which).also { if (it.isNotEmpty()) remove(which) }
+
     /** Leaves every message [which] picks where it is, marked as removed [by] them. */
     fun markDeleted(by: Removal, which: (ChatMessage) -> Boolean) {
         for (i in messages.indices) {

@@ -63,6 +63,8 @@
     </plurals>
     <string name="settings_progress_line">Linha de progresso</string>
     <string name="settings_progress_line_about">Uma linha fina nas lives anteriores mostra em que ponto você está quando os controles somem</string>
+    <string name="settings_clock">Relógio</string>
+    <string name="settings_clock_about">Mostra a hora no canto enquanto você assiste</string>
     <string name="settings_ask_to_resume">Perguntar se quer continuar</string>
     <string name="settings_ask_to_resume_about">Ao reabrir uma live anterior, pergunta se você quer continuar de onde parou</string>
     <string name="settings_raids">Raids</string>
@@ -116,6 +118,11 @@
     <string name="settings_channel_layouts_confirm">Esquecer os layouts por canal?</string>
     <string name="settings_channel_layouts_confirm_about">Todos os canais voltam ao layout de chat padrão.</string>
     <string name="settings_channel_layouts_forget">Esquecer layouts</string>
+    <string name="settings_chat_delay">Atraso do chat</string>
+    <string name="settings_chat_delay_about">Segura o chat ao vivo para não entregar o que está para acontecer</string>
+    <string name="settings_chat_delay_ask">A imagem fica alguns segundos atrás do ao vivo, e o chat não.</string>
+    <string name="chat_delay_auto">Automático</string>
+    <string name="chat_delay_auto_about">No ritmo da imagem, mesmo depois de pausar ou voltar</string>
     <string name="settings_chat_text_size">Tamanho do texto do chat</string>
     <string name="settings_chat_text_size_about">O tamanho das mensagens do chat</string>
     <string name="chat_text_sample">espectador: oi, chat!</string>
@@ -266,7 +273,7 @@
     <string name="settings_unpair_confirm_about">Todo celular que escaneou o código do chat para de funcionar até escanear o novo.</string>
     <string name="settings_unpair_confirm_button">Desconectar celulares</string>
     <string name="settings_unpair_done">Celulares desconectados</string>
-    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • um app não oficial para a Kick, sem vínculo com a Kick\nDicas: segure OK (ou aperte ☰) em uma live para abrir o canal.\nNo player: ◀ ▶ avançam e voltam (segure para acelerar), ▲ ▼ mostram os controles, ☰ abre os ajustes (multitela, timer para dormir).</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • um app não oficial para a Kick, sem vínculo com a Kick\nDicas: segure OK (ou aperte ☰) em uma live para abrir o canal.\nNo player: ◀ ▶ avançam e voltam (segure para acelerar), ▲ mostra os controles, ▼ mostra ou oculta o chat (segure para ver os canais ao vivo), ☰ abre os ajustes (multitela, timer para dormir).</string>
     <string name="about_subtitle">Um app de TV gratuito e de código aberto para assistir à Kick.</string>
     <string name="about_unofficial">Sem vínculo com a Kick</string>
     <string name="about_unofficial_about">O Sidekick é um app não oficial. Ele não é feito, endossado nem apoiado pela Kick. \"Kick\" é uma marca registrada de seu proprietário. O app usa o site público da Kick, que pode mudar a qualquer momento.</string>

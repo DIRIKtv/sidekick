@@ -29,15 +29,13 @@ object Drops {
     /** Called on the main thread when [campaigns] or [readyCount] updates. */
     val listeners = CopyOnWriteArraySet<() -> Unit>()
 
-    /** Rewards already announced in the player OSD or that failed auto-claim (e.g. unlinked game account). */
-    private val announcedReady = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+    /** Rewards that failed auto-claim (e.g. unlinked game account). */
     private val skippedAutoClaim = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
     /** Clears cached drops and progress (on sign-in, sign-out or Clear cache). */
     fun invalidate() {
         cachedAt = 0L
         campaigns = emptyList()
-        announcedReady.clear()
         skippedAutoClaim.clear()
         publishReady(0)
     }
@@ -94,9 +92,18 @@ object Drops {
         return claimed to firstError
     }
 
+    /** The viewer was told that [rewards] are ready, so they aren't told again (see [AutoClaimResult.newlyReady]). */
+    fun announced(context: Context, rewards: List<DropReward>) {
+        val prefs = Prefs(context)
+        // Only the ones Kick still lists are worth remembering.
+        val listed = campaigns.flatMap { c -> c.rewards.map { it.id } }.toSet()
+        prefs.announcedDrops = prefs.announcedDrops.filter { it in listed }.toSet() + rewards.map { it.id }
+    }
+
     /** Result of a background progress refresh while watching a live stream. */
     data class AutoClaimResult(
         val claimed: List<DropReward> = emptyList(),
+        /** Ready to claim by hand, and not [announced] yet. */
         val newlyReady: List<DropReward> = emptyList(),
     )
 
@@ -108,6 +115,7 @@ object Drops {
         if (!Follows.signedIn || Follows.sessionExpired) return AutoClaimResult()
         val list = runCatching { load(maxAgeMs = 0L) }.getOrNull() ?: return AutoClaimResult()
         val autoClaim = Prefs(context).dropsAutoClaim
+        val announced = Prefs(context).announcedDrops
         val claimed = mutableListOf<DropReward>()
         val newlyReady = mutableListOf<DropReward>()
         for (c in list) {
@@ -117,13 +125,12 @@ object Drops {
                     val err = claim(c.id, r.id)
                     if (err == null) {
                         claimed += r
-                        announcedReady += r.id
                     } else {
                         // Don't hammer Kick every 3 minutes if the game account isn't linked yet.
                         if (!err.passing) skippedAutoClaim += r.id
-                        if (announcedReady.add(r.id)) newlyReady += r
+                        if (r.id !in announced) newlyReady += r
                     }
-                } else if (announcedReady.add(r.id)) {
+                } else if (r.id !in announced) {
                     newlyReady += r
                 }
             }

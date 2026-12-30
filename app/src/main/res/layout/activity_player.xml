@@ -24,6 +24,25 @@
             app:surface_type="surface_view"
             app:use_controller="false" />
 
+        <!-- Audio only: a black screen. In picture-in-picture it carries an icon, so it doesn't look broken. -->
+        <FrameLayout
+            android:id="@+id/audioCover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#000000"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/audioCoverIcon"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_headphones"
+                android:tint="@color/text_secondary"
+                android:visibility="gone" />
+        </FrameLayout>
+
         <com.diriktv.sidekick.ui.SwirlingLoader
             android:id="@+id/buffering"
             android:layout_width="64dp"
@@ -54,6 +73,22 @@
             android:padding="12dp"
             android:textColor="#FFFFFF"
             android:textSize="12sp"
+            android:visibility="gone" />
+
+        <!-- The time while the controls are hidden, where theirs is (Settings → Playback → Clock) -->
+        <TextView
+            android:id="@+id/idleClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="46dp"
+            android:layout_marginEnd="40dp"
+            android:fontFamily="sans-serif-medium"
+            android:shadowColor="#CC000000"
+            android:shadowDy="1"
+            android:shadowRadius="6"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
             android:visibility="gone" />
 
         <!-- Captions (see Captions.kt): the last two lines of what's being said, on dark glass -->
@@ -254,7 +289,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp" />
             </LinearLayout>

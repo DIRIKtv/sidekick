@@ -63,6 +63,8 @@
     </plurals>
     <string name="settings_progress_line">Línea de progreso</string>
     <string name="settings_progress_line_about">Una línea fina en los streams pasados que muestra por dónde vas con los controles ocultos</string>
+    <string name="settings_clock">Reloj</string>
+    <string name="settings_clock_about">Muestra la hora en la esquina mientras ves un stream</string>
     <string name="settings_ask_to_resume">Preguntar al retomar</string>
     <string name="settings_ask_to_resume_about">Al volver a abrir un stream pasado, pregunta si quieres seguir donde lo dejaste</string>
     <string name="settings_raids">Raids</string>
@@ -116,6 +118,11 @@
     <string name="settings_channel_layouts_confirm">¿Olvidar los diseños por canal?</string>
     <string name="settings_channel_layouts_confirm_about">Todos los canales vuelven al diseño de chat predeterminado.</string>
     <string name="settings_channel_layouts_forget">Olvidar diseños</string>
+    <string name="settings_chat_delay">Retraso del chat</string>
+    <string name="settings_chat_delay_about">Retrasa el chat en vivo para que no te adelante lo que va a pasar</string>
+    <string name="settings_chat_delay_ask">La imagen va unos segundos por detrás del vivo, y el chat no.</string>
+    <string name="chat_delay_auto">Automático</string>
+    <string name="chat_delay_auto_about">Al ritmo de la imagen, también después de pausar o retroceder</string>
     <string name="settings_chat_text_size">Tamaño del texto del chat</string>
     <string name="settings_chat_text_size_about">Qué tan grandes son los mensajes del chat</string>
     <string name="chat_text_sample">viewer: ¡hola, chat!</string>
@@ -266,7 +273,7 @@
     <string name="settings_unpair_confirm_about">Todos los teléfonos que escanearon el código del chat dejan de funcionar hasta que escaneen el nuevo.</string>
     <string name="settings_unpair_confirm_button">Desvincular</string>
     <string name="settings_unpair_done">Teléfonos desvinculados</string>
-    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • una app no oficial para Kick, sin relación con Kick\nConsejos: mantén presionado OK (o presiona ☰) en un stream para abrir su canal.\nEn el reproductor: ◀ ▶ avanzan y retroceden (mantén presionado para ir más rápido), ▲ ▼ muestran los controles, ☰ abre los ajustes (multivista, temporizador de apagado).</string>
+    <string name="settings_app_tips">Sidekick <xliff:g id="version" example="1.12.0">%1$s</xliff:g> • una app no oficial para Kick, sin relación con Kick\nConsejos: mantén presionado OK (o presiona ☰) en un stream para abrir su canal.\nEn el reproductor: ◀ ▶ avanzan y retroceden (mantén presionado para ir más rápido), ▲ muestra los controles, ▼ muestra u oculta el chat (mantenlo presionado para ver los canales en vivo), ☰ abre los ajustes (multivista, temporizador de apagado).</string>
     <string name="about_subtitle">Una app de TV gratuita y de código abierto para ver Kick.</string>
     <string name="about_unofficial">Sin relación con Kick</string>
     <string name="about_unofficial_about">Sidekick es una app no oficial. Kick no la creó, no la respalda ni le da soporte. \"Kick\" es una marca registrada de su propietario. Usa el sitio web público de Kick, que puede cambiar en cualquier momento.</string>

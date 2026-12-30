@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.diriktv.sidekick.R
+import com.diriktv.sidekick.data.DropReward
 import com.diriktv.sidekick.data.Follows
 import com.diriktv.sidekick.data.LiveStream
 import com.diriktv.sidekick.data.Prefs
@@ -27,9 +28,10 @@ import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 /**
- * Go-live alerts. While the app is open it rechecks followed channels every few minutes and
+ * Go-live alerts, and the card they come on. While the app is open it rechecks followed channels every few minutes and
  * shows a banner when one goes live: ▶❚❚ opens it (OK in the player, while nothing else is on
  * screen), and in the player it's also at the top of ☰. Alerts can be muted per channel.
+ * The player says on the same card that a Kick Drop is ready to claim (see [dropsReady]).
  */
 object LiveAlerts : Application.ActivityLifecycleCallbacks {
     private const val INTERVAL_MS = 3 * 60_000L
@@ -58,6 +60,13 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
 
     private var recent: LiveStream? = null
     private var recentAt = 0L
+    /** What a card says, and what its button does. */
+    private class Card(
+        val eyebrow: Int, val title: String, val about: String, val button: Int,
+        val picture: (ImageView) -> Unit, val open: (Activity) -> Unit,
+    )
+
+    private var card: Card? = null
     private var banner: WeakReference<View>? = null
     private var bannerOn: WeakReference<Activity>? = null
     private val bannerHide = Runnable { dismissBanner(animate = true) }
@@ -116,13 +125,46 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
         recentAt = System.currentTimeMillis()
         val act = resumed?.get() ?: return
         if (act is PlayerActivity && act.inPip) return
-        showBanner(act, s, streams.size - 1)
+        showBanner(act, Card(
+            eyebrow = R.string.alert_went_live,
+            title = named(act, s.username, streams.size),
+            about = Fmt.join(act, listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() })),
+            button = if (act is PlayerActivity) R.string.alert_watch_ok else R.string.alert_watch_play,
+            picture = { it.loadAvatar(s.avatar, s.username) },
+            open = { Nav.watchLive(it, s.slug) },
+        ))
     }
+
+    /** Kick Drops finished while watching and waiting to be claimed: OK goes to them ([open]). */
+    fun dropsReady(act: PlayerActivity, rewards: List<DropReward>, open: () -> Unit) {
+        val first = rewards.firstOrNull() ?: return
+        showBanner(act, Card(
+            eyebrow = R.string.drop_ready,
+            title = named(act, first.title.resolve(act), rewards.size),
+            about = act.getString(R.string.drop_ready_about),
+            button = R.string.drop_ready_ok,
+            picture = {
+                it.setImageResource(R.drawable.ic_gift)
+                it.imageTintList = android.content.res.ColorStateList.valueOf(0xFF0B0E0F.toInt())
+                it.background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(act.getColor(R.color.kick_green))
+                }
+                it.setPadding(act.dp(16), act.dp(16), act.dp(16), act.dp(16))
+            },
+            open = { open() },
+        ))
+    }
+
+    /** "ann", or "ann and 2 more" for [count] of them. */
+    private fun named(act: Activity, first: String, count: Int) =
+        if (count > 1) act.resources.getQuantityString(R.plurals.alert_and_more, count - 1, first, count - 1) else first
 
     // region banner
 
-    private fun showBanner(act: Activity, s: LiveStream, others: Int) {
+    private fun showBanner(act: Activity, c: Card) {
         dismissBanner(animate = false)
+        card = c
         // A fixed width, so the card is the same size whatever the names and titles are (sized to
         // its text, it came out narrow with the title cut to a few letters). Narrower only on a
         // screen too small for it.
@@ -142,33 +184,32 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
             elevation = act.dp(12).toFloat()
             isFocusable = false
         }
-        // The avatar sends out a few green rings as the alert arrives, like a beacon.
+        // The picture sends out a few green rings as the alert arrives, like a beacon.
         val avatar = FrameLayout(act).apply { clipChildren = false }
         avatar.addView(PulseRing(act, act.dp(RING_SPREAD_DP).toFloat()), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        avatar.addView(ImageView(act).apply { loadAvatar(s.avatar, s.username) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        avatar.addView(ImageView(act).apply(c.picture), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         v.clipChildren = false
         v.clipToPadding = false
         v.addView(avatar, LinearLayout.LayoutParams(act.dp(64), act.dp(64)).apply { marginEnd = act.dp(18) })
         val texts = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         val line = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
         texts.addView(TextView(act).apply {
-            setText(R.string.alert_went_live)
+            setText(c.eyebrow)
             setTextColor(act.getColor(R.color.kick_green))
             textSize = 12f
             letterSpacing = Fmt.spacing(context, 0.08f)
             font(AppFonts.Weight.MEDIUM)
         }, line())
         texts.addView(TextView(act).apply {
-            text = if (others > 0) act.resources.getQuantityString(R.plurals.alert_and_more, others, s.username, others) else s.username
+            text = c.title
             setTextColor(act.getColor(R.color.text_primary))
             textSize = 20f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             font(AppFonts.Weight.MEDIUM)
         }, line().apply { topMargin = act.dp(2) })
-        val about = Fmt.join(act, listOfNotNull(s.category, Fmt.cleanTitle(s.title).takeIf { it.isNotBlank() }))
-        if (about.isNotEmpty()) texts.addView(TextView(act).apply {
-            text = about
+        if (c.about.isNotEmpty()) texts.addView(TextView(act).apply {
+            text = c.about
             setTextColor(act.getColor(R.color.text_secondary))
             textSize = 14f
             maxLines = 2
@@ -177,7 +218,7 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
         }, line().apply { topMargin = act.dp(2) })
         // What to press, drawn as a button.
         texts.addView(TextView(act).apply {
-            setText(if (act is PlayerActivity) R.string.alert_watch_ok else R.string.alert_watch_play)
+            setText(c.button)
             setTextColor(0xFF000000.toInt())
             textSize = 13f
             font(AppFonts.Weight.BOLD)
@@ -218,7 +259,7 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
     }
 
     /**
-     * The banner's button: ▶❚❚ opens the announced stream while it's up. In the player, where ▶❚❚
+     * The banner's button: ▶❚❚ opens the announced stream (or drops) while it's up. In the player, where ▶❚❚
      * pauses, it's OK instead, but only while nothing else is on screen (OK would otherwise
      * bring up the controls).
      */
@@ -229,9 +270,9 @@ object LiveAlerts : Application.ActivityLifecycleCallbacks {
         val wanted = if (act is PlayerActivity) ok && act.quietForAlert else play
         if (!wanted) return false
         if (event.action == KeyEvent.ACTION_UP) {
-            val s = recent ?: return true
+            val c = card ?: return true
             dismissBanner(animate = false)
-            Nav.watchLive(act, s.slug)
+            c.open(act)
         }
         return true
     }

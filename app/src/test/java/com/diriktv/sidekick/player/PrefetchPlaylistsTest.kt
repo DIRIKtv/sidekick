@@ -144,4 +144,42 @@ class PrefetchPlaylistsTest {
             assertSame(other, PrefetchPlaylists.rewrite(other, lowLatency = false))
         }
     }
+
+    // Trimmed from a real Kick (IVS) live master playlist, asked for with its sound-only version.
+    private val master = """
+        #EXTM3U
+        #EXT-X-SESSION-DATA:DATA-ID="NODE",VALUE="video-edge"
+        #EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="720p60",NAME="720p60",AUTOSELECT=YES,DEFAULT=YES
+        #EXT-X-STREAM-INF:BANDWIDTH=3422999,RESOLUTION=1280x720,CODECS="avc1.4D401F,mp4a.40.2",VIDEO="720p60",FRAME-RATE=60.000
+        https://example.live-video.net/v1/playlist/720.m3u8
+        #EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="audio_only",NAME="audio_only",AUTOSELECT=NO,DEFAULT=NO
+        #EXT-X-STREAM-INF:BANDWIDTH=160000,CODECS="mp4a.40.2",VIDEO="audio_only"
+        https://example.live-video.net/v1/playlist/audio.m3u8
+        #EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="160p30",NAME="160p",AUTOSELECT=YES,DEFAULT=YES
+        #EXT-X-STREAM-INF:BANDWIDTH=230000,RESOLUTION=284x160,CODECS="avc1.4D401F,mp4a.40.2",VIDEO="160p30",FRAME-RATE=30.000
+        https://example.live-video.net/v1/playlist/160.m3u8
+    """.trimIndent()
+
+    @Test
+    fun audioOnlyLeavesJustTheSound() {
+        val out = PrefetchPlaylists.soundOnly(master).lines()
+        assertEquals("#EXTM3U", out.first())
+        assertEquals(listOf("https://example.live-video.net/v1/playlist/audio.m3u8"), out.filter { it.startsWith("https") })
+        assertEquals(1, out.count { it.startsWith("#EXT-X-STREAM-INF") })
+    }
+
+    @Test
+    fun recordingsKeepTheirSmallestVersion() {
+        val out = PrefetchPlaylists.soundOnly(master.replace("BANDWIDTH=160000,", "AVERAGE-BANDWIDTH=1,BANDWIDTH=900000,").replace("audio_only", "360p30")).lines()
+        assertEquals(listOf("https://example.live-video.net/v1/playlist/160.m3u8"), out.filter { it.startsWith("https") })
+    }
+
+    @Test
+    fun segmentListsHaveNothingToTakeOut() = assertSame(live, PrefetchPlaylists.soundOnly(live))
+
+    @Test
+    fun soundOnlyVersionIsAskedForNextToWhatTheAddressAlreadyHas() {
+        assertEquals("https://a.b/c.m3u8?token=x&allow_audio_only=true", PrefetchPlaylists.withAudioOnly("https://a.b/c.m3u8?token=x"))
+        assertEquals("https://a.b/c.m3u8?allow_audio_only=true", PrefetchPlaylists.withAudioOnly("https://a.b/c.m3u8"))
+    }
 }

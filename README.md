@@ -49,8 +49,9 @@
 
 ### <img src="docs/icons/watching.png" width="20" height="22" align="top"> Watching
 - **Player:** rewind live streams back to the start, quality and speed, rolling TV-style captions,
-  sleep timer, loudness equalization, low latency, picture size and picture-in-picture
-- **Switch channels fast:** press ▼ for the channels you follow that are live, or use CH+/CH−
+  sleep timer, loudness equalization, low latency, picture size, picture-in-picture, and a clock
+- **Audio only:** just listen, with the screen black and far less data used
+- **Switch channels fast:** hold ▼ for the channels you follow that are live, or use CH+/CH−
 - **Multi-view:** watch up to 4 live channels at once; the highlighted one plays sound
 - **Past broadcasts:** resume or start over, seek previews while you scrub, and the original chat
   replayed in time with the video
@@ -59,13 +60,14 @@
 - **Steady on slow connections:** lowers the quality before a stream freezes, lets you choose a DNS
   server, and has a connection test that says what's wrong
 - **Drops & rewards:** see active campaigns and the streams that count towards them. Signed in, your
-  watch time is tracked and finished rewards can be claimed for you
+  watch time is tracked, and finished rewards can be claimed for you or announced while you watch
 
 ### <img src="docs/icons/chat.png" width="20" height="22" align="top"> Chat
 - **Your layout:** beside or over the video, anywhere on screen at any size, with its own text size
   and see-through backing. Each channel remembers its own layout
 - **Everything Kick shows:** 7TV emotes, badges, pinned messages, polls and predictions with live results
 - **Join in:** signed in, vote in polls and predictions with the remote
+- **No spoilers:** delay chat to match the picture, automatically or by a number of seconds
 - **Scroll back:** pause chat to read earlier messages, then jump back to the newest
 - **Calmer chat:** mute words, block users, hide bots and !commands, calm busy chats, add timestamps,
   and choose whether deleted messages stay visible
@@ -133,7 +135,8 @@ allow Sidekick to install apps. Your settings and sign-in are kept.
 | **☰** (or hold OK) on a card | Open the channel page |
 | **◀ ▶** while watching | Seek (hold to go faster) |
 | **OK** or **▲** while watching | Show the controls |
-| **▼** while watching | Show the live channels you follow |
+| **▼** while watching | Show or hide chat |
+| **Hold ▼** while watching | Show the live channels you follow |
 | **CH+ / CH−** while watching | Next or previous live channel you follow |
 | **☰** while watching | Player settings: quality, chat, multi-view, sleep timer… |
 | **Home** while watching | Keep watching in a corner (picture-in-picture, where supported) |

@@ -79,7 +79,7 @@ internal class SteadyQuality(private val act: PlayerActivity) {
     /** Called twice a second. [busy]: something else has the player (an error, a reload, the end card). */
     fun tick(busy: Boolean) {
         val state = player.playbackState
-        if (busy || act.mode == PlayerActivity.Mode.VOD || act.pendingSeek != null || !player.playWhenReady ||
+        if (busy || act.audioOnly || act.mode == PlayerActivity.Mode.VOD || act.pendingSeek != null || !player.playWhenReady ||
             player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE ||
             (state != Player.STATE_READY && state != Player.STATE_BUFFERING)
         ) return guard.interrupt()

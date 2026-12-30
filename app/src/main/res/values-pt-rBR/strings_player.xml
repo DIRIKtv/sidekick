@@ -47,6 +47,9 @@
     <string name="paused_other_sound">Pausado: outro app está tocando som</string>
     <string name="low_latency_turned_on">Baixa latência ativada</string>
     <string name="low_latency_turned_off">Baixa latência desativada</string>
+    <string name="audio_only_turned_on">Só áudio. Aperte OK para ver os controles</string>
+    <string name="audio_only_turned_off">Só áudio desativado</string>
+    <string name="down_hint">Segure ▼ para ver os canais ao vivo que você segue</string>
     <string name="loudness_turned_on">Equalização de volume ativada</string>
     <string name="loudness_turned_off">Equalização de volume desativada</string>
     <string name="picture_size_changed">Tamanho da imagem: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
@@ -72,7 +75,9 @@
         <item quantity="many">%1$d de Drops resgatados</item>
         <item quantity="other">%1$d Drops resgatados</item>
     </plurals>
-    <string name="drop_ready">Drop pronto: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops e recompensas</string>
+    <string name="drop_ready">"●  RECOMPENSA PRONTA"</string>
+    <string name="drop_ready_about">Você já assistiu o suficiente para resgatar</string>
+    <string name="drop_ready_ok">"OK  Resgatar"</string>
 
     <!-- ======== Going on with a past broadcast ======== -->
 
@@ -167,6 +172,8 @@
     <string name="menu_went_live">Entrou ao vivo agora</string>
     <string name="menu_low_latency_about">Mais perto do ao vivo; se a live atrasar, alcança de novo</string>
     <string name="menu_low_latency_paused_about">Pausada nesta live porque ela não parava de travar</string>
+    <string name="audio_only">Só áudio</string>
+    <string name="menu_audio_only_about">Tela preta e o som continua. Gasta muito menos dados.</string>
     <string name="menu_chat_hidden">Oculto</string>
     <string name="menu_loudness_about">Aumenta as falas baixas, diminui os momentos altos</string>
     <string name="menu_multiview_about">Assista a outro canal ao vivo junto com este</string>

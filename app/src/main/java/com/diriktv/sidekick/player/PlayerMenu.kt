@@ -29,6 +29,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
         if (start != null) sheet.push(start)
     }
 
+    /** Drops & rewards, where a finished one can be claimed. */
+    fun showDrops() = show(dropsPage(sheet))
+
     fun dismiss() = sheet.dismiss()
 
     // region tracks
@@ -59,6 +62,7 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     internal fun currentQualityLabel(): String {
         val playing = playingQuality()
+        if (act.audioOnly) return act.getString(R.string.audio_only)
         return if (isQualityOverridden()) playing else "${act.getString(R.string.quality_auto)} • $playing"
     }
 
@@ -66,7 +70,7 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     /** Lock to the preferred height whenever a new set of tracks shows up (new stream, live ↔ DVR). */
     fun applyQualityPreference() {
-        if (act.qualityHeight <= 0) return
+        if (act.qualityHeight <= 0 || act.audioOnly) return
         val tracks = videoTracks()
         if (tracks.isEmpty() || isQualityOverridden()) return
         val pick = tracks.filter { it.format.height <= act.qualityHeight }
@@ -117,7 +121,16 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                     it.push(votePage(p))
                 })
             }
-            add(OptionSheet.Item(act.getString(R.string.quality), value = currentQualityLabel(), icon = R.drawable.ic_hd, submenu = true) { it.push(qualityPage()) })
+            if (!act.audioOnly) {
+                add(OptionSheet.Item(act.getString(R.string.quality), value = currentQualityLabel(), icon = R.drawable.ic_hd, submenu = true) { it.push(qualityPage()) })
+            }
+            // Clips are over in a moment, and come in one quality.
+            if (!act.isClip) {
+                add(OptionSheet.Item(act.getString(R.string.audio_only), sub = act.getString(R.string.menu_audio_only_about), value = onOff(act.audioOnly), icon = R.drawable.ic_headphones) {
+                    it.dismiss()
+                    act.toggleAudioOnly()
+                })
+            }
             if (act.mode == PlayerActivity.Mode.LIVE) {
                 val paused = prefs.lowLatency && !act.lowLatencyNow
                 add(OptionSheet.Item(act.getString(R.string.settings_low_latency),
@@ -130,7 +143,7 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             if (act.mode != PlayerActivity.Mode.LIVE) {
                 add(OptionSheet.Item(act.getString(R.string.menu_speed), value = speedLabel(act.speed), icon = R.drawable.ic_speed, submenu = true) { it.push(speedPage()) })
             }
-            if (textTracks().isNotEmpty()) {
+            if (textTracks().isNotEmpty() && !act.audioOnly) {
                 add(OptionSheet.Item(act.getString(R.string.captions), value = currentCaptionLabel(), icon = R.drawable.ic_cc, submenu = true) { it.push(captionsPage()) })
             }
             if (act.mode != PlayerActivity.Mode.VOD || act.chat.canReplay) {
@@ -145,8 +158,13 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 it.refresh()
             })
             add(OptionSheet.Item(act.getString(R.string.sleep_timer), value = act.sleepTimer.label().resolve(act), icon = R.drawable.ic_timer, submenu = true) { it.push(sleepPage()) })
-            add(OptionSheet.Item(act.getString(R.string.picture_size), sub = act.getString(R.string.picture_size_about), value = act.pictureSizeLabel(),
+            if (!act.audioOnly) add(OptionSheet.Item(act.getString(R.string.picture_size), sub = act.getString(R.string.picture_size_about), value = act.pictureSizeLabel(),
                 icon = R.drawable.ic_tv, submenu = true) { it.push(pictureSizePage()) })
+            add(OptionSheet.Item(act.getString(R.string.settings_clock), sub = act.getString(R.string.settings_clock_about), value = onOff(prefs.playerClock), icon = R.drawable.ic_clock) {
+                prefs.playerClock = !prefs.playerClock
+                act.controls.updateIdleClock()
+                it.refresh()
+            })
             if (act.mode != PlayerActivity.Mode.VOD) {
                 add(OptionSheet.Item(act.getString(R.string.menu_drops), value = dropsSummary(), icon = R.drawable.ic_gift, submenu = true) {
                     it.push(dropsPage(it))
@@ -284,6 +302,7 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     private fun setQuality(t: TrackChoice?) {
         // A pick from the menu replaces any cap set after a decoding error.
+        if (act.audioOnly) act.toggleAudioOnly()
         val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
         act.qualityHeight = t?.format?.height ?: 0
@@ -337,9 +356,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
     }
 
     private fun chatPage() = OptionSheet.Page(act.getString(R.string.chat)) {
-        listOf(
+        listOfNotNull(
             OptionSheet.Item(act.getString(R.string.settings_show_chat), value = onOff(act.chat.wanted)) {
-                act.chat.wanted = !act.chat.wanted; prefs.chatEnabled = act.chat.wanted; act.chat.applyLayout(animate = true); it.refresh()
+                act.chat.toggle(remember = true); it.refresh()
             },
             OptionSheet.Item(act.getString(R.string.menu_layout),
                 sub = act.channel?.let { act.getString(R.string.menu_layout_about, it.username) } ?: act.getString(R.string.menu_layout_about_channel),
@@ -351,6 +370,9 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 it.dismiss()
                 if (!act.chat.startScrollBack()) act.controls.flashOsd(act.getString(R.string.menu_scroll_back_hidden), R.drawable.ic_chat)
             },
+            // A past broadcast's chat goes with its video already.
+            if (act.mode != PlayerActivity.Mode.VOD) OptionSheet.Item(act.getString(R.string.settings_chat_delay), sub = act.getString(R.string.settings_chat_delay_about),
+                value = Prefs.chatDelayLabel(prefs.chatDelay).resolve(act), icon = R.drawable.ic_timer, submenu = true) { it.push(chatDelayPage()) } else null,
             OptionSheet.Item(act.getString(R.string.menu_filters), value = filterSummary(), submenu = true) { it.push(filtersPage()) },
             OptionSheet.Item(act.getString(R.string.menu_text_size), value = act.getString(R.string.unit_sp, act.chat.layout.textSize.takeIf { it > 0 } ?: prefs.chatTextSize), submenu = true) { sheet ->
                 sheet.push(OptionSheet.Page(act.getString(R.string.settings_chat_text_size)) {
@@ -414,6 +436,17 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 it.refresh()
             },
         )
+    }
+
+    private fun chatDelayPage() = OptionSheet.Page(act.getString(R.string.settings_chat_delay), subtitle = act.getString(R.string.settings_chat_delay_ask)) {
+        Prefs.CHAT_DELAYS.map { d ->
+            OptionSheet.Item(Prefs.chatDelayLabel(d).resolve(act), sub = if (d == Prefs.CHAT_DELAY_AUTO) act.getString(R.string.chat_delay_auto_about) else null,
+                checked = prefs.chatDelay == d) {
+                prefs.chatDelay = d
+                act.chat.tick()
+                it.back()
+            }
+        }
     }
 
     private fun filterSummary(): String {

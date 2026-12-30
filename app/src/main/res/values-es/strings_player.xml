@@ -47,6 +47,9 @@
     <string name="paused_other_sound">En pausa: otra app está reproduciendo sonido</string>
     <string name="low_latency_turned_on">Baja latencia activada</string>
     <string name="low_latency_turned_off">Baja latencia desactivada</string>
+    <string name="audio_only_turned_on">Solo audio. Presiona OK para ver los controles</string>
+    <string name="audio_only_turned_off">Solo audio desactivado</string>
+    <string name="down_hint">Mantén presionado ▼ para ver los canales en vivo que sigues</string>
     <string name="loudness_turned_on">Volumen estable activado</string>
     <string name="loudness_turned_off">Volumen estable desactivado</string>
     <string name="picture_size_changed">Tamaño de imagen: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
@@ -72,7 +75,9 @@
         <item quantity="many">%1$d de Drops reclamados</item>
         <item quantity="other">%1$d Drops reclamados</item>
     </plurals>
-    <string name="drop_ready">Drop listo: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops y recompensas</string>
+    <string name="drop_ready">"●  RECOMPENSA LISTA"</string>
+    <string name="drop_ready_about">Ya viste lo suficiente para reclamarla</string>
+    <string name="drop_ready_ok">"OK  Reclamarla"</string>
 
     <!-- ======== Going on with a past broadcast ======== -->
 
@@ -167,6 +172,8 @@
     <string name="menu_went_live">Acaba de empezar su stream</string>
     <string name="menu_low_latency_about">Más cerca del vivo; vuelve a alcanzarlo si el stream se atrasa</string>
     <string name="menu_low_latency_paused_about">En pausa para este stream porque se cortaba</string>
+    <string name="audio_only">Solo audio</string>
+    <string name="menu_audio_only_about">Pantalla en negro y el sonido sigue. Usa muchos menos datos.</string>
     <string name="menu_chat_hidden">Oculto</string>
     <string name="menu_loudness_about">Sube las voces bajas y baja los ruidos fuertes</string>
     <string name="menu_multiview_about">Ve otro canal en vivo al mismo tiempo</string>

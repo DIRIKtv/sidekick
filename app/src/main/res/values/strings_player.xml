@@ -62,6 +62,10 @@
     <string name="paused_other_sound">Paused: another app is playing sound</string>
     <string name="low_latency_turned_on">Low latency on</string>
     <string name="low_latency_turned_off">Low latency off</string>
+    <string name="audio_only_turned_on">Audio only. Press OK for the controls</string>
+    <string name="audio_only_turned_off">Audio only off</string>
+    <!-- Shown once, after pressing the down arrow (which shows or hides chat). Hold: keep pressed. -->
+    <string name="down_hint">Hold ▼ for the live channels you follow</string>
     <string name="loudness_turned_on">Loudness equalization on</string>
     <string name="loudness_turned_off">Loudness equalization off</string>
     <string name="picture_size_changed">Picture size: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
@@ -90,8 +94,11 @@
         <item quantity="one">%1$d drop claimed</item>
         <item quantity="other">%1$d drops claimed</item>
     </plurals>
-    <!-- ☰ is the remote's menu button and "Drops" a row in the menu it opens. -->
-    <string name="drop_ready">Drop ready: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops &amp; rewards</string>
+    <!-- A small card in the corner when a Kick Drop can be claimed, like the go-live alerts (alert_ in strings.xml). Keep the dot. About 25 letters. -->
+    <string name="drop_ready">"●  REWARD READY"</string>
+    <string name="drop_ready_about">You\'ve watched long enough to claim it</string>
+    <!-- A button on the remote and what it does. -->
+    <string name="drop_ready_ok">"OK  Claim it"</string>
 
     <!-- ======== Going on with a past broadcast ======== -->
 
@@ -213,6 +220,9 @@
     <string name="menu_went_live">Just went live</string>
     <string name="menu_low_latency_about">Closer to live; snaps back if the stream falls behind</string>
     <string name="menu_low_latency_paused_about">Paused for this stream because it kept buffering</string>
+    <!-- A mode: the screen goes black and the sound goes on. One line, about 20 letters. -->
+    <string name="audio_only">Audio only</string>
+    <string name="menu_audio_only_about">Black screen, sound keeps playing. Uses much less data.</string>
     <!-- Chat isn't shown. -->
     <string name="menu_chat_hidden">Hidden</string>
     <string name="menu_loudness_about">Turns quiet talking up, loud moments down</string>

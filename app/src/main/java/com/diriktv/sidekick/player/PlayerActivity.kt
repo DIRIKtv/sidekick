@@ -132,11 +132,26 @@ class PlayerActivity : FragmentActivity() {
     internal var vodTitle: String? = null
     private var clipId: String? = null
     private var dvrSource: String? = null
-    private var streamStartMs = 0L
+    internal var streamStartMs = 0L
+        private set
 
     internal val isClip get() = clipId != null
 
+    /** The quality the viewer chose, or 0 for Auto. */
     internal var qualityHeight = 0
+    /**
+     * Listening with the screen black, until it's turned off or the player closes. A live stream
+     * then downloads only its sound; Kick's recordings don't come without a picture, so those
+     * download the smallest one they have (see [PrefetchPlaylists.soundOnly]), which isn't decoded.
+     */
+    internal var audioOnly = false
+        private set(on) {
+            field = on
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, on).build()
+        }
+    /** Chat was open when audio only was turned on, to bring it back afterwards. */
+    private var chatBeforeAudioOnly = false
+    private lateinit var audioCover: View
     internal var speed = 1f
         private set
     internal var pendingSeek: Long? = null
@@ -153,6 +168,9 @@ class PlayerActivity : FragmentActivity() {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
+    /** Shrinking into the corner: Android can take a few seconds to say it's done ([inPip]). */
+    internal var goingToPip = false
+        private set
     internal var inPip = false
         private set
 
@@ -323,6 +341,8 @@ class PlayerActivity : FragmentActivity() {
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE).clearOverridesOfType(C.TRACK_TYPE_VIDEO).build()
         }
+        // A clip is there to be watched (and has no way to turn it off).
+        if (isClip) audioOnly = false
         steady.reset()
         endCard.hide()
         upNext?.hide()
@@ -359,8 +379,10 @@ class PlayerActivity : FragmentActivity() {
 
     private fun begin() {
         mode = if (vodUrl != null) Mode.VOD else Mode.LIVE
-        chat.wanted = prefs.chatEnabled
+        chat.wanted = prefs.chatEnabled && !audioOnly
+        chatBeforeAudioOnly = prefs.chatEnabled
         chat.layout = prefs.chatLayout(slug)
+        showAudioCover()
         controls.updateMode()
         chat.applyLayout()
         controls.bindHeader()
@@ -436,7 +458,9 @@ class PlayerActivity : FragmentActivity() {
         menu.dismiss()
         controls.hide()
         liveRail?.hide()
-        return runCatching { enterPictureInPictureMode(pipParams()) }.getOrDefault(false)
+        goingToPip = runCatching { enterPictureInPictureMode(pipParams()) }.getOrDefault(false)
+        controls.updateIdleClock()
+        return goingToPip
     }
 
     /** Leaving with Home shrinks the stream into a corner when it's playing (Settings → Playback). */
@@ -492,17 +516,22 @@ class PlayerActivity : FragmentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPip = isInPictureInPictureMode
+        goingToPip = false
         if (inPip) {
             controls.hide()
             controls.hideOsd()
             liveRail?.hide()
             stats.setVisible(false)
+            ui.removeCallbacks(downHeld)
+            downPending = false
         } else if (lifecycle.currentState == Lifecycle.State.CREATED) {
             // The corner window was closed rather than expanded.
             finish()
             return
         }
+        showAudioCover()
         chat.applyLayout()
+        controls.updateIdleClock()
     }
 
     // endregion
@@ -514,6 +543,7 @@ class PlayerActivity : FragmentActivity() {
         playerView = findViewById(R.id.playerView)
         // Captions are drawn by Captions.kt, not the player's own subtitle view.
         playerView.subtitleView?.visibility = View.GONE
+        audioCover = findViewById(R.id.audioCover)
         captions = Captions(this, findViewById(R.id.captions))
         buffering = findViewById(R.id.buffering)
         stats = findViewById(R.id.stats)
@@ -620,7 +650,7 @@ class PlayerActivity : FragmentActivity() {
         val tracks = menu.textTracks()
         if (tracks.isEmpty()) return
         val cm = getSystemService(CAPTIONING_SERVICE) as? android.view.accessibility.CaptioningManager
-        val want = prefs.captionsOn ?: (cm?.isEnabled == true)
+        val want = !audioOnly && (prefs.captionsOn ?: (cm?.isEnabled == true))
         val params = player.trackSelectionParameters
         val disabled = params.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
         if (!want) {
@@ -713,7 +743,7 @@ class PlayerActivity : FragmentActivity() {
             updateModeUi()
             return
         }
-        player.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), metadata(), lowLatency = lowLatency))
+        player.setMediaItem(PlayerFactory.item(url, PlayerFactory.liveConfig(lowLatency), metadata(), lowLatency = lowLatency, audioOnly = audioOnly))
         setSpeed(1f)
         player.prepare()
         player.play()
@@ -727,6 +757,44 @@ class PlayerActivity : FragmentActivity() {
         steady.onLatencyChosen()
         controls.flashOsd(getString(if (prefs.lowLatency) R.string.low_latency_turned_on else R.string.low_latency_turned_off), R.drawable.ic_bolt)
         if (mode == Mode.LIVE) reloadLive()
+    }
+
+    /** Loads the recording that's playing again where it is, with or without its picture. */
+    private fun reloadRecording() {
+        val url = player.currentMediaItem?.localConfiguration?.uri ?: return
+        player.setMediaItem(PlayerFactory.item(url.toString(), metadata = metadata(), audioOnly = audioOnly), player.currentPosition)
+        player.prepare()
+    }
+
+    /** Audio only on or off, from the player menu. A live stream starts again at the live edge. */
+    internal fun toggleAudioOnly() {
+        audioOnly = !audioOnly
+        // Nothing lit on the screen: chat goes too, until it's asked for.
+        if (audioOnly) {
+            chatBeforeAudioOnly = chat.wanted
+            chat.wanted = false
+        } else if (chatBeforeAudioOnly) {
+            chat.wanted = true
+        }
+        captions.reset()
+        showAudioCover()
+        chat.applyLayout(animate = !audioOnly)
+        steady.onQualityChosen()
+        applyCaptionPreference()
+        controls.updateCaptionButton()
+        controls.updateQuality()
+        controls.hide()
+        controls.flashOsd(getString(if (audioOnly) R.string.audio_only_turned_on else R.string.audio_only_turned_off), R.drawable.ic_headphones, 3500)
+        // What's still being looked up starts the new way by itself.
+        if (liveLoad?.isActive == true || dvrLoad?.isActive == true || vodLoad?.isActive == true ||
+            endCard.showing || errorView.visibility == View.VISIBLE) return
+        if (mode == Mode.LIVE) reloadLive() else reloadRecording()
+    }
+
+    /** The corner window has no black screen to keep, so there it says what's going on. */
+    private fun showAudioCover() {
+        audioCover.setVisible(audioOnly)
+        findViewById<View>(R.id.audioCoverIcon).setVisible(inPip)
     }
 
     /** Loads the live stream again at the live edge, with the latency mode it should have now. */
@@ -771,7 +839,7 @@ class PlayerActivity : FragmentActivity() {
             userRewoundLive = false
             steady.onLoad()
             PlayerFactory.setLowLatency(player, false)
-            player.setMediaItem(PlayerFactory.item(src, metadata = metadata()), positionMs)
+            player.setMediaItem(PlayerFactory.item(src, metadata = metadata(), audioOnly = audioOnly), positionMs)
             player.prepare()
             player.play()
             updateModeUi()
@@ -848,13 +916,13 @@ class PlayerActivity : FragmentActivity() {
         vodLoaded = vodUuid
         PlayerFactory.setLowLatency(player, false)
         if (at != null) {
-            player.setMediaItem(PlayerFactory.item(url, metadata = metadata()), at)
+            player.setMediaItem(PlayerFactory.item(url, metadata = metadata(), audioOnly = audioOnly), at)
             player.prepare()
             player.play()
             return
         }
         val resume = vodUuid?.let { prefs.vodPosition(it) } ?: 0L
-        player.setMediaItem(PlayerFactory.item(url, metadata = metadata()), resume)
+        player.setMediaItem(PlayerFactory.item(url, metadata = metadata(), audioOnly = audioOnly), resume)
         player.prepare()
         updateModeUi()
         // Part-way through a past broadcast: ask whether to pick up there or start over.
@@ -1028,7 +1096,12 @@ class PlayerActivity : FragmentActivity() {
         Mode.VOD, Mode.DVR -> player.currentPosition
         Mode.LIVE -> {
             val off = player.currentLiveOffset
-            if (streamStartMs > 0 && off != C.TIME_UNSET) (liveDurationMs() - off).coerceAtLeast(0) else player.currentPosition
+            when {
+                streamStartMs <= 0 -> player.currentPosition
+                // Still loading, which it does at the live edge: 0 here would be the stream's very start.
+                off == C.TIME_UNSET -> liveDurationMs()
+                else -> (liveDurationMs() - off).coerceAtLeast(0)
+            }
         }
     }
 
@@ -1398,7 +1471,7 @@ class PlayerActivity : FragmentActivity() {
             lastChannelRefresh = now
             loadChannel(connectChat = true)
         }
-        if (mode == Mode.VOD) chat.tickReplay(player.currentPosition)
+        chat.tick()
         if (mode == Mode.VOD && now - lastPositionSave > 10_000) {
             lastPositionSave = now
             saveVodPosition()
@@ -1424,9 +1497,11 @@ class PlayerActivity : FragmentActivity() {
                     else resources.getQuantityString(R.plurals.drops_claimed_count, res.claimed.size, res.claimed.size)
                     controls.flashOsd(label, R.drawable.ic_gift, 3500)
                 }
-                res.newlyReady.isNotEmpty() -> {
-                    controls.flashOsd(getString(R.string.drop_ready, res.newlyReady.first().title.resolve(this@PlayerActivity)), R.drawable.ic_gift, 3500)
-                }
+            }
+            // Said once for each, so not where it wouldn't be seen: the corner window is too small for it.
+            if (res.newlyReady.isNotEmpty() && !inPip && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                com.diriktv.sidekick.data.Drops.announced(this@PlayerActivity, res.newlyReady)
+                com.diriktv.sidekick.ui.LiveAlerts.dropsReady(this@PlayerActivity, res.newlyReady) { menu.showDrops() }
             }
         }
     }
@@ -1515,13 +1590,66 @@ class PlayerActivity : FragmentActivity() {
 
     internal val layoutEditor by lazy { ChatLayoutEditor(this) }
 
-    /** ▼ while watching: the live followed channels, to switch to one. Made on first use. */
+    /** ▼ held while watching: the live followed channels, to switch to one. Made on first use. */
     private var liveRail: LiveRail? = null
     private fun liveRail() = liveRail ?: LiveRail(this, findViewById(R.id.stage)).also { liveRail = it }
 
     /** The next clip, when one finishes. Made on first use. */
     private var upNext: ClipUpNext? = null
     private fun upNext() = upNext ?: ClipUpNext(this, findViewById(R.id.stage)).also { upNext = it }
+
+    /** ▼ is down, and it isn't clear yet whether it's a press (chat) or held (the live channels). */
+    private var downPending = false
+    /** This press of ▼ has done its thing: what's left of it isn't for whatever came up. */
+    private var downUsed = false
+    private val downHeld = Runnable {
+        if (!downPending) return@Runnable
+        downPending = false
+        downUsed = true
+        if (quietForDown) showRail()
+    }
+    private val quietForDown get() = !controls.up && errorView.visibility != View.VISIBLE && !endCard.showing && !menu.isShowing
+
+    private fun showRail() {
+        prefs.downHintSeen = true
+        liveRail().show()
+    }
+
+    /** ▼ from the picture: a press shows or hides chat, holding it brings up the live channels you follow. */
+    private fun onDownFromPicture() {
+        // Nothing to show or hide on a clip, or a broadcast whose chat isn't replayed.
+        if (mode == Mode.VOD && !chat.canReplay) {
+            downUsed = true
+            return showRail()
+        }
+        downPending = true
+        ui.postDelayed(downHeld, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+    }
+
+    /** The rest of a ▼ that started with [onDownFromPicture]. True when that's what [event] is. */
+    private fun onDownKey(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            ui.removeCallbacks(downHeld)
+            downPending = false
+            downUsed = false
+            return false
+        }
+        if (!downPending && !downUsed) return false
+        if (event.action == KeyEvent.ACTION_UP) {
+            ui.removeCallbacks(downHeld)
+            if (downPending && !event.isCanceled && quietForDown) {
+                controls.toggleChat()
+                // It used to bring up the live channels: say once where they went.
+                if (!prefs.downHintSeen) {
+                    prefs.downHintSeen = true
+                    controls.flashOsd(getString(R.string.down_hint), R.drawable.ic_broadcast, 5000)
+                }
+            }
+            downPending = false
+            downUsed = false
+        }
+        return true
+    }
 
     private var zapJob: Job? = null
 
@@ -1562,6 +1690,7 @@ class PlayerActivity : FragmentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (layoutEditor.showing && layoutEditor.handle(event)) return true
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && onDownKey(event)) return true
         // The end card is ordinary buttons: let focus move between them, and stop its countdown.
         if (endCard.showing) {
             if (event.action == KeyEvent.ACTION_DOWN) endCard.onKey()
@@ -1642,9 +1771,8 @@ class PlayerActivity : FragmentActivity() {
                         if (event.repeatCount == 0) controls.show()
                         return true
                     }
-                    // ▼ brings up the live channels you follow, to switch to one.
                     KeyEvent.KEYCODE_DPAD_DOWN -> {
-                        if (event.repeatCount == 0) liveRail().show()
+                        if (event.repeatCount == 0) onDownFromPicture()
                         return true
                     }
                 }

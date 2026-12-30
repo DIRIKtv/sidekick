@@ -641,6 +641,10 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
                     { onOff(prefs.miniProgress) }, toggle = { prefs.miniProgress }) {
                     prefs.miniProgress = !prefs.miniProgress
                 },
+                Setting(act, R.string.settings_clock, R.string.settings_clock_about, R.drawable.ic_clock,
+                    { onOff(prefs.playerClock) }, toggle = { prefs.playerClock }) {
+                    prefs.playerClock = !prefs.playerClock
+                },
                 Setting(act, R.string.settings_ask_to_resume, R.string.settings_ask_to_resume_about, R.drawable.ic_history,
                     { onOff(prefs.askToResume) }, toggle = { prefs.askToResume }) {
                     prefs.askToResume = !prefs.askToResume
@@ -709,6 +713,13 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
                         prefs.clearChannelChatLayouts()
                         render()
                     }
+                },
+                Setting(act, R.string.settings_chat_delay, R.string.settings_chat_delay_about, R.drawable.ic_timer,
+                    { Prefs.chatDelayLabel(prefs.chatDelay).resolve(act) }) {
+                    val delays = Prefs.CHAT_DELAYS
+                    choose(R.string.settings_chat_delay, R.string.settings_chat_delay_ask, delays.map { Prefs.chatDelayLabel(it).resolve(act) },
+                        subs = delays.map { if (it == Prefs.CHAT_DELAY_AUTO) act.getString(R.string.chat_delay_auto_about) else null },
+                        selected = delays.indexOf(prefs.chatDelay)) { prefs.chatDelay = delays[it] }
                 },
                 Setting(act, R.string.settings_chat_text_size, R.string.settings_chat_text_size_about, R.drawable.ic_text, { act.getString(R.string.unit_sp, prefs.chatTextSize) }) {
                     val sizes = Prefs.CHAT_TEXT_SIZES

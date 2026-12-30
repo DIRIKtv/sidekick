@@ -136,6 +136,8 @@ object PhoneChat {
     fun record(m: ChatMessage) {
         if (!server.running || m.isSystem) return
         synchronized(recent) {
+            // Shown again after a rewind: phones have it already.
+            if (seqOf.containsKey(m.id)) return
             recent.addLast(m)
             seqOf[m.id] = ++seq
             while (recent.size > 60) seqOf.remove(recent.removeFirst().id)

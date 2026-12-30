@@ -42,6 +42,9 @@
     <string name="paused_other_sound">Duraklatıldı: başka bir uygulama ses çalıyor</string>
     <string name="low_latency_turned_on">Düşük gecikme açık</string>
     <string name="low_latency_turned_off">Düşük gecikme kapalı</string>
+    <string name="audio_only_turned_on">Yalnızca ses. Kontroller için OK tuşuna bas</string>
+    <string name="audio_only_turned_off">Yalnızca ses kapatıldı</string>
+    <string name="down_hint">Takip ettiğin canlı kanallar için ▼ tuşunu basılı tut</string>
     <string name="loudness_turned_on">Ses seviyesi dengeleme açık</string>
     <string name="loudness_turned_off">Ses seviyesi dengeleme kapalı</string>
     <string name="picture_size_changed">Görüntü boyutu: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
@@ -66,7 +69,9 @@
         <item quantity="one">%1$d ödül alındı</item>
         <item quantity="other">%1$d ödül alındı</item>
     </plurals>
-    <string name="drop_ready">Ödül hazır: <xliff:g id="reward">%1$s</xliff:g> • ☰ → Drops ve ödüller</string>
+    <string name="drop_ready">"●  ÖDÜL HAZIR"</string>
+    <string name="drop_ready_about">Almak için yeterince izledin</string>
+    <string name="drop_ready_ok">"OK  Ödülü al"</string>
 
     <!-- ======== Going on with a past broadcast ======== -->
     <string name="resume_title">Kaldığın yerden devam edilsin mi?</string>
@@ -153,6 +158,8 @@
     <string name="menu_went_live">Yayına yeni başladı</string>
     <string name="menu_low_latency_about">Canlıya daha yakın; yayın geride kalırsa hemen yetişir</string>
     <string name="menu_low_latency_paused_about">Sürekli takıldığı için bu yayında duraklatıldı</string>
+    <string name="audio_only">Yalnızca ses</string>
+    <string name="menu_audio_only_about">Ekran kararır, ses devam eder. Çok daha az veri kullanır.</string>
     <string name="menu_chat_hidden">Gizli</string>
     <string name="menu_loudness_about">Kısık konuşmaların sesini açar, yüksek sesleri kısar</string>
     <string name="menu_multiview_about">Yanında başka bir canlı kanal daha izle</string>

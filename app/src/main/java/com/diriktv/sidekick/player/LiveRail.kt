@@ -29,7 +29,7 @@ import com.diriktv.sidekick.ui.setVisible
 import kotlinx.coroutines.launch
 
 /**
- * ▼ while watching: the bottom third of the picture slides up to show the channels you follow
+ * ▼ held while watching: the bottom third of the picture slides up to show the channels you follow
  * that are live now, as cards. OK switches to one; ▲ or Back puts it away, and it tucks itself
  * away after a while untouched.
  */
