@@ -69,6 +69,8 @@
     <string name="loudness_turned_on">Loudness equalization on</string>
     <string name="loudness_turned_off">Loudness equalization off</string>
     <string name="picture_size_changed">Picture size: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="image_enhancement_changed">Image enhancement: <xliff:g id="mode" example="Natural">%1$s</xliff:g></string>
+    <string name="image_enhancement_failed">Image enhancement doesn\'t work with this video, so it\'s off</string>
     <string name="quality_changed">Quality: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
     <string name="speed_changed">Speed: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
     <string name="rewind_unavailable">Rewind isn\'t available for this stream</string>
@@ -96,6 +98,11 @@
     </plurals>
     <!-- A small card in the corner when a Kick Drop can be claimed, like the go-live alerts (alert_ in strings.xml). Keep the dot. About 25 letters. -->
     <string name="drop_ready">"●  REWARD READY"</string>
+    <!-- Title of that card when several are ready: the first one's name and how many others. -->
+    <plurals name="drop_and_more">
+        <item quantity="one"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> and %2$d more</item>
+        <item quantity="other"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> and %2$d more</item>
+    </plurals>
     <string name="drop_ready_about">You\'ve watched long enough to claim it</string>
     <!-- A button on the remote and what it does. -->
     <string name="drop_ready_ok">"OK  Claim it"</string>

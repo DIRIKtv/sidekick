@@ -53,6 +53,8 @@
     <string name="loudness_turned_on">Volumen estable activado</string>
     <string name="loudness_turned_off">Volumen estable desactivado</string>
     <string name="picture_size_changed">Tamaño de imagen: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="image_enhancement_changed">Mejora de imagen: <xliff:g id="mode" example="Natural">%1$s</xliff:g></string>
+    <string name="image_enhancement_failed">La mejora de imagen no funciona con este video y se desactivó</string>
     <string name="quality_changed">Calidad: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
     <string name="speed_changed">Velocidad: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
     <string name="rewind_unavailable">No se puede retroceder en este stream</string>
@@ -76,6 +78,11 @@
         <item quantity="other">%1$d Drops reclamados</item>
     </plurals>
     <string name="drop_ready">"●  RECOMPENSA LISTA"</string>
+    <plurals name="drop_and_more">
+        <item quantity="one"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> y %2$d más</item>
+        <item quantity="many"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> y %2$d más</item>
+        <item quantity="other"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> y %2$d más</item>
+    </plurals>
     <string name="drop_ready_about">Ya viste lo suficiente para reclamarla</string>
     <string name="drop_ready_ok">"OK  Reclamarla"</string>
 

@@ -45,11 +45,25 @@
     <string name="settings_quality_ask">Yeni yayınların hangi kaliteyle açılacağını seç.</string>
     <string name="settings_quality_source">Çoğu kanalda kaynak kalitesi</string>
     <string name="settings_quality_saver">Veri tasarrufu</string>
+    <string name="image_enhancement">Görüntü iyileştirme</string>
+    <string name="image_enhancement_about">İzlerken daha canlı renkler, daha fazla kontrast ve daha net görüntü</string>
+    <string name="image_enhancement_ask">Yayında olmayan ayrıntıyı geri getiremez. Video TV\'nde takılırsa kapat.</string>
+    <string name="image_off_about">Yayıncının gönderdiği görüntü</string>
+    <string name="image_natural">Doğal</string>
+    <string name="image_natural_about">Biraz daha renk ve netlik</string>
+    <string name="image_vivid">Canlı</string>
+    <string name="image_vivid_about">Güçlü renkler ve kontrast</string>
     <string name="settings_low_latency">Düşük gecikme</string>
     <string name="settings_low_latency_about">Canlıya daha yakın, ama yavaş bağlantılarda takılma ihtimali daha yüksek</string>
     <string name="settings_dns">DNS sunucusu</string>
     <string name="settings_dns_about">Uygulamanın Kick sunucularını bulma yolu. Yayınlar sürekli yükleniyor veya duruyorsa başkasını dene.</string>
     <string name="settings_dns_ask">Kick giriş sayfası ve sorun raporları dışında her şey için kullanılır. Ulaşılamazsa sistem ayarı kullanılır.</string>
+    <string name="dns_in_use_system">Kullanılan: sistem DNS\'i</string>
+    <string name="dns_in_use">Kullanılan: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g></string>
+    <string name="dns_in_use_no_reply">Kullanılan: sistem DNS\'i (<xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> yanıt vermedi)</string>
+    <string name="dns_in_use_no_address">Kullanılan: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>, ama son adresi sistem DNS\'i buldu</string>
+    <string name="dns_no_answer">Ne <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> ne de sistem DNS\'i yanıt verdi</string>
+    <string name="dns_unchecked">Henüz denetlenmedi</string>
     <string name="settings_seek_step">Sarma adımı</string>
     <string name="settings_seek_step_about">Oynatıcıda ◀ ▶ ile ne kadar atlanacağı</string>
     <plurals name="seconds">

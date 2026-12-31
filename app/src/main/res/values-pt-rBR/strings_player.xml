@@ -53,6 +53,8 @@
     <string name="loudness_turned_on">Equalização de volume ativada</string>
     <string name="loudness_turned_off">Equalização de volume desativada</string>
     <string name="picture_size_changed">Tamanho da imagem: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="image_enhancement_changed">Melhoria de imagem: <xliff:g id="mode" example="Natural">%1$s</xliff:g></string>
+    <string name="image_enhancement_failed">A melhoria de imagem não funciona com este vídeo e foi desativada</string>
     <string name="quality_changed">Qualidade: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
     <string name="speed_changed">Velocidade: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
     <string name="rewind_unavailable">Não dá para voltar nesta live</string>
@@ -76,6 +78,11 @@
         <item quantity="other">%1$d Drops resgatados</item>
     </plurals>
     <string name="drop_ready">"●  RECOMPENSA PRONTA"</string>
+    <plurals name="drop_and_more">
+        <item quantity="one"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> e mais %2$d</item>
+        <item quantity="many"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> e mais %2$d</item>
+        <item quantity="other"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> e mais %2$d</item>
+    </plurals>
     <string name="drop_ready_about">Você já assistiu o suficiente para resgatar</string>
     <string name="drop_ready_ok">"OK  Resgatar"</string>
 

@@ -25,10 +25,10 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.ui.PlayerView
 import com.diriktv.sidekick.SidekickApp
 import com.diriktv.sidekick.R
 import com.diriktv.sidekick.ui.FocusPreview
+import com.diriktv.sidekick.data.ImageMode
 import com.diriktv.sidekick.data.ChannelInfo
 import com.diriktv.sidekick.data.Follows
 import com.diriktv.sidekick.data.HistoryEntry
@@ -73,14 +73,17 @@ class PlayerActivity : FragmentActivity() {
         private const val STALL_MS = 15_000L
         /** Cooldown between automatic low-latency catch-ups so a slow network doesn't loop. */
         private const val DRIFT_CATCHUP_COOLDOWN_MS = 15_000L
+        /** Image enhancement failing again this soon isn't a hiccup. */
+        private const val IMAGE_RETRY_MS = 60_000L
         /** How often live playback checks Kick Drops progress and auto-claims finished rewards. */
         private const val DROPS_CHECK_MS = 180_000L
+        private const val DROPS_FIRST_CHECK_MS = 20_000L
 
         /** The player on screen or in picture-in-picture; opening another one replaces it. */
         private var current: WeakReference<PlayerActivity>? = null
 
-        /** Channel playing right now, if any (so alerts don't announce what you're watching). */
-        val currentSlug: String? get() = current?.get()?.takeIf { !it.isFinishing }?.slug
+        /** Channel playing live right now, if any (so alerts don't announce what you're watching). */
+        val currentSlug: String? get() = current?.get()?.takeIf { !it.isFinishing && it.mode != Mode.VOD }?.slug
 
         /** Picture size choices: key, label, what it does. */
         val PICTURE_SIZES = listOf(
@@ -109,7 +112,7 @@ class PlayerActivity : FragmentActivity() {
     internal val watchTracker = com.diriktv.sidekick.data.WatchTracker()
 
     private lateinit var root: View
-    private lateinit var playerView: PlayerView
+    private lateinit var playerView: VideoView
     internal lateinit var captions: Captions
     private lateinit var buffering: View
     internal lateinit var stats: TextView
@@ -219,7 +222,7 @@ class PlayerActivity : FragmentActivity() {
 
         onBackPressedDispatcher.addCallback(this) { handleBack() }
         bindViews()
-        initPlayer()
+        initPlayer(preview())
         menu = PlayerMenu(this)
         steady = SteadyQuality(this)
         controls = PlayerControls(this)
@@ -330,6 +333,7 @@ class PlayerActivity : FragmentActivity() {
         setIntent(intent)
         // Anything still scheduled for the previous stream mustn't touch the new one.
         ui.removeCallbacks(retryRunnable)
+        ui.removeCallbacks(imageReload)
         ui.removeCallbacks(streamEnded)
         raidJump?.let { ui.removeCallbacks(it) }
         raidJump = null
@@ -361,6 +365,8 @@ class PlayerActivity : FragmentActivity() {
         controls.hide()
         errorView.setVisible(false)
         player.stop()
+        // Changed in Settings since this player was made.
+        if (imageMode != wantedImage) swapPlayer()
         begin()
     }
 
@@ -400,6 +406,8 @@ class PlayerActivity : FragmentActivity() {
         ui.removeCallbacks(ticker)
         ui.post(ticker)
         com.diriktv.sidekick.data.Network.onReconnected += reconnected
+        // Changed in Settings meanwhile. A live stream is about to load again anyway.
+        if (imageMode != wantedImage) if (stoppedLive) swapPlayer() else applyImageMode()
         if (stoppedLive) {
             stoppedLive = false
             startLive() // reconnects chat too
@@ -424,6 +432,7 @@ class PlayerActivity : FragmentActivity() {
         }
         ui.removeCallbacks(ticker)
         ui.removeCallbacks(retryRunnable)
+        ui.removeCallbacks(imageReload)
         ui.removeCallbacks(streamEnded)
         raidJump?.let { ui.removeCallbacks(it) }
         raidJump = null
@@ -474,10 +483,8 @@ class PlayerActivity : FragmentActivity() {
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
     private fun pipParams(): PictureInPictureParams {
         val v = player.videoSize
-        val ratio = if (v.width > 0 && v.height > 0) {
-            val r = (v.width * v.pixelWidthHeightRatio / v.height).coerceIn(1 / 2.39f, 2.39f)
-            Rational((r * 1000).toInt(), 1000)
-        } else Rational(16, 9)
+        val shape = if (v.width > 0 && v.height > 0) v.width * v.pixelWidthHeightRatio / v.height else playerView.enhancedAspect
+        val ratio = if (shape > 0f) Rational((shape.coerceIn(1 / 2.39f, 2.39f) * 1000).toInt(), 1000) else Rational(16, 9)
         val playing = player.playWhenReady
         val action = android.app.RemoteAction(
             android.graphics.drawable.Icon.createWithResource(this, if (playing) R.drawable.ic_pause else R.drawable.ic_play),
@@ -532,6 +539,8 @@ class PlayerActivity : FragmentActivity() {
         showAudioCover()
         chat.applyLayout()
         controls.updateIdleClock()
+        // Changed in Settings while it was in the corner.
+        if (!inPip) applyImageMode()
     }
 
     // endregion
@@ -577,12 +586,55 @@ class PlayerActivity : FragmentActivity() {
     /** True while the player is one handed over from a Home preview, already playing this stream. */
     private var adopted = false
 
-    private fun initPlayer() {
-        // OK on a live preview passes its player over, still playing: no reload, just unmute.
-        val handoff = FocusPreview.take(
-            intent.getStringExtra(EXTRA_SLUG).takeIf { intent.getStringExtra(EXTRA_VOD_URL) == null },
-            lowLatency = prefs.lowLatency,
-        )
+    private val playerEvents = object : Player.Listener {
+        override fun onPlaybackStateChanged(state: Int) {
+            buffering.setVisible(state == Player.STATE_BUFFERING)
+            if (state == Player.STATE_READY) {
+                retries = 0
+                errorView.setVisible(false)
+            }
+            if (state == Player.STATE_ENDED) onEnded()
+            controls.updatePlayButton()
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            controls.updatePlayButton()
+            if (controls.up) controls.scheduleHide()
+            updatePip()
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // Another app took the sound (or it came back): say why it paused.
+            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && !playWhenReady && !inPip) {
+                controls.flashOsd(getString(R.string.paused_other_sound), R.drawable.ic_pause, 3000)
+            }
+            syncWatchTracker()
+            updatePip()
+        }
+
+        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) = updatePip()
+
+        override fun onTracksChanged(tracks: Tracks) {
+            menu.applyQualityPreference()
+            applyCaptionPreference()
+            controls.updateCaptionButton()
+        }
+
+        override fun onPlayerError(error: PlaybackException) = handleError(error)
+    }
+
+    /** A live preview on Home that's already playing what's being opened. */
+    private fun preview(): FocusPreview.Handoff? = FocusPreview.take(
+        intent.getStringExtra(EXTRA_SLUG).takeIf { intent.getStringExtra(EXTRA_VOD_URL) == null },
+        lowLatency = prefs.lowLatency,
+    )?.takeUnless {
+        // Image enhancement only works on a player that has had it from the start.
+        (wantedImage != ImageMode.OFF).also { on -> if (on) it.player.release() }
+    }
+
+    /** OK on a live preview passes its player over ([handoff]), still playing: no reload, just unmute. */
+    private fun initPlayer(handoff: FocusPreview.Handoff?) {
+        imageMode = wantedImage
         if (handoff != null) {
             adopted = true
             leveler = handoff.leveler.also { it.enabled = prefs.loudnessEq }
@@ -595,49 +647,22 @@ class PlayerActivity : FragmentActivity() {
         } else {
             leveler = LoudnessLeveler(prefs.loudnessEq)
             player = PlayerFactory.create(this, leveler = leveler)
+            if (imageMode != ImageMode.OFF) player.setVideoEffects(ImageEnhance.effects(imageMode))
         }
+        if (imageMode == ImageMode.OFF) playerView.enhancedVideo(null)
         playerView.player = player
         player.addListener(captions)
 
-        player.addListener(object : Player.Listener {
-            override fun onPlaybackStateChanged(state: Int) {
-                buffering.setVisible(state == Player.STATE_BUFFERING)
-                if (state == Player.STATE_READY) {
-                    retries = 0
-                    errorView.setVisible(false)
-                }
-                if (state == Player.STATE_ENDED) onEnded()
-                controls.updatePlayButton()
-            }
-
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                controls.updatePlayButton()
-                if (controls.up) controls.scheduleHide()
-                updatePip()
-            }
-
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                // Another app took the sound (or it came back): say why it paused.
-                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && !playWhenReady && !inPip) {
-                    controls.flashOsd(getString(R.string.paused_other_sound), R.drawable.ic_pause, 3000)
-                }
-                syncWatchTracker()
-                updatePip()
-            }
-
-            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) = updatePip()
-
-            override fun onTracksChanged(tracks: Tracks) {
-                menu.applyQualityPreference()
-                applyCaptionPreference()
-                controls.updateCaptionButton()
-            }
-
-            override fun onPlayerError(error: PlaybackException) = handleError(error)
-        })
+        player.addListener(playerEvents)
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, count: Int, elapsedMs: Long) {
                 droppedFrames += count
+            }
+
+            override fun onVideoInputFormatChanged(eventTime: AnalyticsListener.EventTime, format: androidx.media3.common.Format, decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?) {
+                if (imageMode == ImageMode.OFF) return
+                playerView.enhancedVideo(format)
+                updatePip()
             }
         })
     }
@@ -764,6 +789,95 @@ class PlayerActivity : FragmentActivity() {
         val url = player.currentMediaItem?.localConfiguration?.uri ?: return
         player.setMediaItem(PlayerFactory.item(url.toString(), metadata = metadata(), audioOnly = audioOnly), player.currentPosition)
         player.prepare()
+    }
+
+    /** The image enhancement [player] was made with. Not always the saved one, see [imageBlocked]. */
+    internal var imageMode = ImageMode.OFF
+        private set
+    /** This TV couldn't play with it: left off until it's picked again, without touching the setting. */
+    private var imageBlocked = false
+    private var imageFailedAt = 0L
+    private val imageReload = Runnable { if (imageMode == wantedImage) replacePlayer() else applyImageMode() }
+    private val wantedImage get() = if (imageBlocked) ImageMode.OFF else prefs.imageMode
+
+    /** Image enhancement, from the player menu. */
+    internal fun setImageMode(mode: ImageMode) {
+        if (mode == imageMode && !imageBlocked) return
+        prefs.imageMode = mode
+        imageBlocked = false
+        controls.flashOsd(getString(R.string.image_enhancement_changed, getString(mode.label)), R.drawable.ic_appearance)
+        applyImageMode()
+    }
+
+    /**
+     * Brings the player in line with the image enhancement chosen. A player only takes it before it
+     * first loads something, and never quite lets go of it, so going to or from Off means a new one:
+     * a recording carries on where it was, a live stream at the live edge.
+     */
+    private fun applyImageMode() {
+        val mode = wantedImage
+        if (mode == imageMode) return
+        if (imageMode == ImageMode.OFF || mode == ImageMode.OFF) return replacePlayer()
+        imageMode = mode
+        player.setVideoEffects(ImageEnhance.effects(mode))
+        // Only new frames get it: while paused, draw this one again. Seeking to exactly here does nothing.
+        if (!player.playWhenReady && player.playbackState == Player.STATE_READY) player.seekTo((player.currentPosition - 1).coerceAtLeast(1))
+    }
+
+    /**
+     * Trouble that may be the enhancement's doing. A first hiccup gets a fresh player; if that
+     * doesn't last either, or the TV can't decode for it ([code] 4xxx), it plays without. Returns
+     * false when it isn't on, or it's something else.
+     */
+    private fun withoutImageMode(code: Int): Boolean {
+        val drawing = code == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED || code == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED
+        if (imageMode == ImageMode.OFF || (!drawing && code !in 4000..4999)) return false
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!drawing || (imageFailedAt > 0 && now - imageFailedAt < IMAGE_RETRY_MS)) {
+            imageBlocked = true
+            controls.flashOsd(getString(R.string.image_enhancement_failed), R.drawable.ic_info, 5000)
+        }
+        imageFailedAt = now
+        buffering.setVisible(true)
+        // Not from within the failed player's own callback.
+        ui.removeCallbacks(imageReload)
+        ui.post(imageReload)
+        return true
+    }
+
+    /** Makes a new player with nothing loaded, set up like the one it takes over from. */
+    private fun swapPlayer() {
+        val quality = player.trackSelectionParameters
+        ui.removeCallbacks(imageReload)
+        ui.removeCallbacks(retryRunnable)
+        adopted = false
+        captions.reset()
+        // Gone before the next one starts: some TVs can only decode one video at a time. And
+        // unheard: trouble letting go of it isn't the new one's.
+        playerView.player = null
+        player.removeListener(playerEvents)
+        player.release()
+        initPlayer(handoff = null)
+        player.trackSelectionParameters = quality
+        steady = SteadyQuality(this, before = steady)
+        session?.player = SessionPlayer()
+        setSpeed(speed)
+    }
+
+    private fun replacePlayer() {
+        val item = player.currentMediaItem
+        val at = player.currentPosition
+        val play = player.playWhenReady
+        swapPlayer()
+        // What's still being looked up starts on the new one by itself.
+        if (liveLoad?.isActive == true || vodLoad?.isActive == true) return
+        // A card is up: what's behind it is ready for its button, but doesn't start.
+        val held = endCard.showing || errorView.visibility == View.VISIBLE
+        if (mode == Mode.LIVE && !held) return reloadLive()
+        if (item == null) return
+        player.setMediaItem(item, at)
+        if (!held) player.prepare()
+        player.playWhenReady = play
     }
 
     /** Audio only on or off, from the player menu. A live stream starts again at the live edge. */
@@ -1207,6 +1321,7 @@ class PlayerActivity : FragmentActivity() {
             return
         }
         val code = error.errorCode
+        if (withoutImageMode(code)) return
         // The TV couldn't decode this quality: step down one before trying again or giving up.
         if (code in 4000..4999 && stepDownQuality()) return
         retries++
@@ -1437,7 +1552,11 @@ class PlayerActivity : FragmentActivity() {
             ErrorAction(R.string.sleep_keep_watching, R.drawable.ic_play) {
                 root.keepScreenOn = true
                 errorView.setVisible(false)
-                if (mode == Mode.LIVE) startLive() else player.play()
+                if (mode == Mode.LIVE) startLive() else {
+                    // Not loaded yet if image enhancement was switched meanwhile.
+                    if (player.playbackState == Player.STATE_IDLE) player.prepare()
+                    player.play()
+                }
             }, goBack())
     }
 
@@ -1484,7 +1603,8 @@ class PlayerActivity : FragmentActivity() {
             !Follows.signedIn || Follows.sessionExpired
         ) return
         if (lastDropsCheck == 0L) {
-            lastDropsCheck = now
+            // Soon after the stream starts: a reward may have been waiting since last time.
+            lastDropsCheck = now - DROPS_CHECK_MS + DROPS_FIRST_CHECK_MS
             return
         }
         if (now - lastDropsCheck < DROPS_CHECK_MS) return
@@ -1500,8 +1620,8 @@ class PlayerActivity : FragmentActivity() {
             }
             // Said once for each, so not where it wouldn't be seen: the corner window is too small for it.
             if (res.newlyReady.isNotEmpty() && !inPip && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                com.diriktv.sidekick.data.Drops.announced(this@PlayerActivity, res.newlyReady)
-                com.diriktv.sidekick.ui.LiveAlerts.dropsReady(this@PlayerActivity, res.newlyReady) { menu.showDrops() }
+                com.diriktv.sidekick.ui.LiveAlerts.dropsReady(this@PlayerActivity, res.newlyReady,
+                    onSeen = { com.diriktv.sidekick.data.Drops.announced(this@PlayerActivity, res.newlyReady) }) { menu.showDrops() }
             }
         }
     }
@@ -1577,6 +1697,7 @@ class PlayerActivity : FragmentActivity() {
             "Buffer     ${String.format(Locale.US, "%.1f s", player.totalBufferedDuration / 1000f)}",
             "Dropped    $droppedFrames frames",
             "Speed      ${player.playbackParameters.speed}x",
+            "Image      ${imageMode.key}",
             "Leveling   ${if (leveler.enabled) String.format(Locale.US, "%+.1f dB", leveler.currentGainDb) else "off"}",
         )
         if (mode == Mode.LIVE && player.currentLiveOffset != C.TIME_UNSET) {
@@ -1654,7 +1775,7 @@ class PlayerActivity : FragmentActivity() {
     private var zapJob: Job? = null
 
     /** Nothing but the picture on screen, so OK can belong to a go-live banner (see LiveAlerts). */
-    internal val quietForAlert get() = !controls.up && !menu.isShowing && errorView.visibility != View.VISIBLE &&
+    internal val quietForAlert get() = !controls.up && !controls.messageUp && !menu.isShowing && errorView.visibility != View.VISIBLE &&
         !endCard.showing && liveRail?.showing != true && upNext?.showing != true && !chat.paused && !layoutEditor.showing
 
     /**

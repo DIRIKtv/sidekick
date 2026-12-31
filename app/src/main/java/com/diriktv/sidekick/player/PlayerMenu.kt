@@ -160,6 +160,8 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             add(OptionSheet.Item(act.getString(R.string.sleep_timer), value = act.sleepTimer.label().resolve(act), icon = R.drawable.ic_timer, submenu = true) { it.push(sleepPage()) })
             if (!act.audioOnly) add(OptionSheet.Item(act.getString(R.string.picture_size), sub = act.getString(R.string.picture_size_about), value = act.pictureSizeLabel(),
                 icon = R.drawable.ic_tv, submenu = true) { it.push(pictureSizePage()) })
+            if (!act.audioOnly) add(OptionSheet.Item(act.getString(R.string.image_enhancement), value = act.getString(act.imageMode.label),
+                icon = R.drawable.ic_appearance, submenu = true) { it.push(imagePage()) })
             add(OptionSheet.Item(act.getString(R.string.settings_clock), sub = act.getString(R.string.settings_clock_about), value = onOff(prefs.playerClock), icon = R.drawable.ic_clock) {
                 prefs.playerClock = !prefs.playerClock
                 act.controls.updateIdleClock()
@@ -246,6 +248,15 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             OptionSheet.Item(act.getString(label), sub = act.getString(sub), checked = prefs.pictureSize == key) {
                 act.setPictureSize(key)
                 it.back()
+            }
+        }
+    }
+
+    private fun imagePage() = OptionSheet.Page(act.getString(R.string.image_enhancement), subtitle = act.getString(R.string.image_enhancement_ask)) {
+        com.diriktv.sidekick.data.ImageMode.entries.map { m ->
+            OptionSheet.Item(act.getString(m.label), sub = act.getString(m.about), checked = act.imageMode == m) {
+                it.dismiss()
+                act.setImageMode(m)
             }
         }
     }
@@ -541,9 +552,10 @@ internal class PlayerMenu(private val act: PlayerActivity) {
 
     private fun watchTime(minutes: Int) = com.diriktv.sidekick.data.DropCampaign.formatMinutes(minutes).resolve(act)
 
-    private fun claim(sheet: OptionSheet, camp: com.diriktv.sidekick.data.DropCampaign, r: com.diriktv.sidekick.data.DropReward) {
+    private fun claim(sheet: OptionSheet, camp: com.diriktv.sidekick.data.DropCampaign, r: com.diriktv.sidekick.data.DropReward, onClaimed: () -> Unit) {
         act.lifecycleScope.launch {
             val err = com.diriktv.sidekick.data.Drops.claim(camp.id, r.id)
+            if (err == null) onClaimed()
             act.controls.flashOsd(err?.text?.resolve(act) ?: act.getString(R.string.drop_claimed, r.title.resolve(act)), R.drawable.ic_gift, 3500)
             if (sheet.isShowing) sheet.refresh()
         }
@@ -554,12 +566,26 @@ internal class PlayerMenu(private val act: PlayerActivity) {
             runCatching { com.diriktv.sidekick.data.Drops.load(maxAgeMs = 15_000L) }
             if (host.isShowing) host.refresh()
         }
-        return OptionSheet.Page(act.getString(R.string.menu_drops), eyebrow = act.channel?.username ?: "Kick Drops") {
+        // Rewards offered on this page, and those claimed from it. A claimed one keeps its place:
+        // the row that moved up instead would get focus, and a second OK.
+        val offered = LinkedHashMap<String, Pair<com.diriktv.sidekick.data.DropCampaign, com.diriktv.sidekick.data.DropReward>>()
+        val claimed = HashSet<String>()
+        return OptionSheet.Page(act.getString(R.string.menu_drops), eyebrow = act.channel?.username ?: "Kick Drops", startAtChecked = false) {
             val signedIn = com.diriktv.sidekick.data.Follows.signedIn && !com.diriktv.sidekick.data.Follows.sessionExpired
             val c = act.channel
             val matching = if (c != null) com.diriktv.sidekick.data.Drops.forChannel(c.slug, c.liveCategoryId) else emptyList()
-            val otherReady = com.diriktv.sidekick.data.Drops.readyRewards().filter { (camp, _) -> matching.none { it.id == camp.id } }
+            val ready = if (signedIn) com.diriktv.sidekick.data.Drops.readyRewards() else emptyList()
             buildList {
+                // First, so the reward card's "OK Claim it" lands on what it's about.
+                for (it in ready) offered[it.second.id] = it
+                for ((camp, r) in offered.values) {
+                    if (r.id in claimed) {
+                        add(OptionSheet.Item(r.title.resolve(act), sub = camp.name, value = act.getString(R.string.drops_value_claimed), icon = R.drawable.ic_gift, checked = true) {})
+                    } else if (ready.any { it.second.id == r.id }) {
+                        add(OptionSheet.Item(r.title.resolve(act), sub = com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.menu_drops_select))),
+                            value = act.getString(R.string.drops_value_claim), icon = R.drawable.ic_gift) { s -> claim(s, camp, r) { claimed += r.id } })
+                    }
+                }
                 if (!signedIn) {
                     add(OptionSheet.Item(act.getString(R.string.menu_drops_sign_in), sub = act.getString(R.string.menu_drops_sign_in_about),
                         icon = R.drawable.ic_account) { s ->
@@ -595,30 +621,23 @@ internal class PlayerMenu(private val act: PlayerActivity) {
                 }
                 for (camp in matching) {
                     for (r in camp.rewards) {
+                        if (signedIn && r.readyToClaim || r.id in claimed) continue // above
                         val req = watchTime(r.requiredMinutes)
                         val watched = watchTime(r.watchedMinutes)
                         val sub = when {
                             r.claimed -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.drops_value_claimed)))
-                            r.readyToClaim -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.menu_drops_select)))
                             signedIn && r.watchedMinutes > 0 -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, "$watched / $req"))
                             else -> com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.drops_watch, req)))
                         }
                         val value = when {
                             r.claimed -> act.getString(R.string.drops_value_claimed)
-                            r.readyToClaim -> act.getString(R.string.drops_value_claim)
                             signedIn && r.requiredMinutes > 0 -> com.diriktv.sidekick.ui.Fmt.percent(r.percent)
                             else -> req
                         }
-                        add(OptionSheet.Item(r.title.resolve(act), sub = sub, value = value, icon = R.drawable.ic_gift, checked = r.claimed) { s ->
-                            if (r.readyToClaim && signedIn) claim(s, camp, r)
-                        })
+                        add(OptionSheet.Item(r.title.resolve(act), sub = sub, value = value, icon = R.drawable.ic_gift, checked = r.claimed) {})
                     }
                 }
-                for ((camp, r) in otherReady) {
-                    add(OptionSheet.Item(r.title.resolve(act), sub = com.diriktv.sidekick.ui.Fmt.join(act, listOf(camp.name, act.getString(R.string.menu_drops_select))),
-                        value = act.getString(R.string.drops_value_claim), icon = R.drawable.ic_gift) { s -> claim(s, camp, r) })
-                }
-                if (matching.isEmpty() && otherReady.isEmpty()) {
+                if (matching.isEmpty() && ready.isEmpty() && claimed.isEmpty()) {
                     add(OptionSheet.Item(act.getString(R.string.menu_drops_none),
                         sub = act.getString(R.string.menu_drops_none_about),
                         icon = R.drawable.ic_info) {})

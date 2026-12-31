@@ -68,6 +68,16 @@
     <string name="settings_quality_source">Source on most channels</string>
     <!-- Under the lowest quality: it uses the least internet data. -->
     <string name="settings_quality_saver">Data saver</string>
+    <!-- Changes the picture's color, contrast and sharpness: Off, Natural or Vivid. Also in the player's menu. -->
+    <string name="image_enhancement">Image enhancement</string>
+    <string name="image_enhancement_about">Livelier colors, more contrast and a sharper picture while you watch</string>
+    <!-- Above its choices. -->
+    <string name="image_enhancement_ask">It can\'t bring back detail the stream doesn\'t have. If the video stutters on your TV, turn this off.</string>
+    <string name="image_off_about">The picture as the streamer sends it</string>
+    <string name="image_natural">Natural</string>
+    <string name="image_natural_about">A little more color and sharpness</string>
+    <string name="image_vivid">Vivid</string>
+    <string name="image_vivid_about">Strong colors and contrast</string>
     <!-- Latency is how far behind the streamer the picture is. "Low latency" is the usual name; many languages keep it or say "low delay". -->
     <string name="settings_low_latency">Low latency</string>
     <string name="settings_low_latency_about">Closer to live, but more likely to buffer on slower connections</string>
@@ -76,6 +86,14 @@
     <string name="settings_dns_about">How the app finds Kick\'s servers. Try another if streams keep loading or stopping.</string>
     <!-- Above its choices. -->
     <string name="settings_dns_ask">Used for everything except the Kick sign-in page and problem reports. If it can\'t be reached, the system default is used.</string>
+    <!-- Under "DNS server": which DNS is really answering the app right now. "System DNS" is whatever the TV or router uses. -->
+    <string name="dns_in_use_system">In use: system DNS</string>
+    <string name="dns_in_use">In use: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g></string>
+    <string name="dns_in_use_no_reply">In use: system DNS (<xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> didn\'t respond)</string>
+    <!-- The chosen DNS works, but had no address for the last server looked up. -->
+    <string name="dns_in_use_no_address">In use: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>, but the last address came from system DNS</string>
+    <string name="dns_no_answer">No answer from <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> or system DNS</string>
+    <string name="dns_unchecked">Not checked yet</string>
     <!-- How far one press of the remote's left or right arrow jumps in a video. -->
     <string name="settings_seek_step">Seek step</string>
     <string name="settings_seek_step_about">How far ◀ ▶ jump in the player</string>

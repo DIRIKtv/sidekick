@@ -431,16 +431,37 @@ object Fmt {
 
     /**
      * A stream title tidied for a headline: links dropped, "|" dividers turned into dots and any
-     * left dangling at either end removed.
+     * left dangling at either end removed. Emoji newer than the TV, which it draws as empty
+     * boxes, go too.
      */
     fun cleanTitle(title: String?): String {
         if (title.isNullOrBlank()) return ""
-        val parts = title
+        val shown = withoutBoxes(title) { cp -> glyphs.getOrPut(cp) { glyphPaint.hasGlyph(String(Character.toChars(cp))) } }
+        val parts = shown
             .replace(Regex("""(https?://|www\.)\S+""", RegexOption.IGNORE_CASE), " ")
             .split('|', '│', '┃')
             .map { it.replace(Regex("""\s+"""), " ").trim() }
             .filter { it.isNotEmpty() }
-        return parts.joinToString("  ·  ").ifEmpty { title.trim() }
+        return parts.joinToString("  ·  ").ifEmpty { shown.trim() }
+    }
+
+    private val glyphPaint by lazy { android.graphics.Paint() }
+    private val glyphs = java.util.concurrent.ConcurrentHashMap<Int, Boolean>()
+
+    /** [text] with a space for each emoji that isn't [drawable], along with what modifies it (skin tone, joiner). */
+    internal fun withoutBoxes(text: String, drawable: (Int) -> Boolean): String {
+        if (text.none { it.isHighSurrogate() }) return text
+        val out = StringBuilder(text.length)
+        var dropped = false
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            if (dropped && (cp == 0x200D || cp == 0xFE0F || cp in 0x1F3FB..0x1F3FF)) continue
+            dropped = cp >= 0x1F000 && !drawable(cp)
+            if (dropped) out.append(' ') else out.appendCodePoint(cp)
+        }
+        return out.toString()
     }
 
     fun ago(c: Context, date: String?): String = parseUtc(date)?.let { ago(c, it) } ?: ""

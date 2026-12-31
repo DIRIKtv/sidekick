@@ -51,6 +51,7 @@
 - **Player:** rewind live streams back to the start, quality and speed, rolling TV-style captions,
   sleep timer, loudness equalization, low latency, picture size, picture-in-picture, and a clock
 - **Audio only:** just listen, with the screen black and far less data used
+- **Image enhancement:** livelier colors, more contrast and a sharper picture, as Natural or Vivid
 - **Switch channels fast:** hold ▼ for the channels you follow that are live, or use CH+/CH−
 - **Multi-view:** watch up to 4 live channels at once; the highlighted one plays sound
 - **Past broadcasts:** resume or start over, seek previews while you scrub, and the original chat

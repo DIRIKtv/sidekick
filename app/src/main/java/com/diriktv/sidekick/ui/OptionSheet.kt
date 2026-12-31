@@ -39,6 +39,8 @@ class OptionSheet(private val context: Context) {
         val title: String,
         val eyebrow: String? = null,
         val subtitle: String? = null,
+        /** Opens on the ticked row, for a choice. Off where a tick only means done. */
+        val startAtChecked: Boolean = true,
         val items: () -> List<Item>,
     )
 
@@ -184,7 +186,7 @@ class OptionSheet(private val context: Context) {
             }
             row.setOnClickListener { item.action(this) }
             itemsView.addView(row)
-            if (toFocus == null && focusChecked && item.checked) toFocus = row
+            if (toFocus == null && focusChecked && page.startAtChecked && item.checked) toFocus = row
         }
         (toFocus ?: itemsView.getChildAt(focusRow) ?: itemsView.getChildAt(0))?.requestFocus()
         if (slideFrom != 0) {

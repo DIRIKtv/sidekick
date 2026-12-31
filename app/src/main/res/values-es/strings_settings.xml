@@ -49,11 +49,25 @@
     <string name="settings_quality_ask">Elige la calidad con la que empiezan los streams.</string>
     <string name="settings_quality_source">Original en la mayoría de los canales</string>
     <string name="settings_quality_saver">Ahorro de datos</string>
+    <string name="image_enhancement">Mejora de imagen</string>
+    <string name="image_enhancement_about">Colores más vivos, más contraste y más nitidez mientras ves un stream</string>
+    <string name="image_enhancement_ask">No puede recuperar detalle que el stream no trae. Si el video va a tirones en tu TV, desactívala.</string>
+    <string name="image_off_about">La imagen tal como la envía el streamer</string>
+    <string name="image_natural">Natural</string>
+    <string name="image_natural_about">Un poco más de color y nitidez</string>
+    <string name="image_vivid">Intensa</string>
+    <string name="image_vivid_about">Colores y contraste fuertes</string>
     <string name="settings_low_latency">Baja latencia</string>
     <string name="settings_low_latency_about">Más cerca del vivo, pero con más riesgo de cortes en conexiones lentas</string>
     <string name="settings_dns">Servidor DNS</string>
     <string name="settings_dns_about">Cómo encuentra la app los servidores de Kick. Prueba otro si los streams se cortan o no cargan.</string>
     <string name="settings_dns_ask">Se usa para todo menos la página de inicio de sesión de Kick y los informes de problemas. Si no responde, se usa el predeterminado del sistema.</string>
+    <string name="dns_in_use_system">En uso: DNS del sistema</string>
+    <string name="dns_in_use">En uso: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g></string>
+    <string name="dns_in_use_no_reply">En uso: DNS del sistema (<xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> no respondió)</string>
+    <string name="dns_in_use_no_address">En uso: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>, pero la última dirección la dio el DNS del sistema</string>
+    <string name="dns_no_answer">No respondieron ni <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> ni el DNS del sistema</string>
+    <string name="dns_unchecked">Aún sin comprobar</string>
     <string name="settings_seek_step">Duración del salto</string>
     <string name="settings_seek_step_about">Cuánto saltan ◀ ▶ en el reproductor</string>
     <plurals name="seconds">

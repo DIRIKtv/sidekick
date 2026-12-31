@@ -91,7 +91,7 @@ class ConnectionTestDialog private constructor(private val act: FragmentActivity
         setButtons(listOf(R.string.cancel to { dialog.dismiss() }))
         job = act.lifecycleScope.launch {
             val results = ConnectionTest(act, slug).run { step, state, detail -> bind(rows.getValue(step), state, detail) }
-            show(connectionVerdict(results))
+            show(connectionVerdict(results), online = results.network)
         }
     }
 
@@ -113,9 +113,10 @@ class ConnectionTestDialog private constructor(private val act: FragmentActivity
         }
     }
 
-    private fun show(verdict: ConnectionVerdict) {
+    private fun show(verdict: ConnectionVerdict, online: Boolean) {
         title.text = verdict.title.resolve(act)
-        advice.text = verdict.advice.resolve(act)
+        val dns = if (online) Fmt.join(act, listOf(act.getString(R.string.settings_dns), AppDns.status.resolve(act))) else null
+        advice.text = listOfNotNull(verdict.advice?.resolve(act), dns).joinToString("\n\n")
         setButtons(listOfNotNull(
             if (verdict.suggestsDns) R.string.test_change_dns to { pickDns() } else null,
             R.string.close to { dialog.dismiss() },

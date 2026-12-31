@@ -49,11 +49,25 @@
     <string name="settings_quality_ask">Escolha a qualidade em que as lives começam.</string>
     <string name="settings_quality_source">Original na maioria dos canais</string>
     <string name="settings_quality_saver">Economia de dados</string>
+    <string name="image_enhancement">Melhoria de imagem</string>
+    <string name="image_enhancement_about">Cores mais vivas, mais contraste e mais nitidez enquanto você assiste</string>
+    <string name="image_enhancement_ask">Não recupera detalhes que a live não tem. Se o vídeo engasgar na sua TV, desative.</string>
+    <string name="image_off_about">A imagem como o streamer envia</string>
+    <string name="image_natural">Natural</string>
+    <string name="image_natural_about">Um pouco mais de cor e nitidez</string>
+    <string name="image_vivid">Vívida</string>
+    <string name="image_vivid_about">Cores e contraste fortes</string>
     <string name="settings_low_latency">Baixa latência</string>
     <string name="settings_low_latency_about">Mais perto do ao vivo, mas pode travar mais em conexões lentas</string>
     <string name="settings_dns">Servidor DNS</string>
     <string name="settings_dns_about">Como o app encontra os servidores da Kick. Tente outro se as lives demoram a carregar ou param.</string>
     <string name="settings_dns_ask">Usado para tudo, menos a página de login da Kick e os relatórios de problemas. Se não der para acessá-lo, vale o padrão da TV.</string>
+    <string name="dns_in_use_system">Em uso: DNS do sistema</string>
+    <string name="dns_in_use">Em uso: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g></string>
+    <string name="dns_in_use_no_reply">Em uso: DNS do sistema (<xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> não respondeu)</string>
+    <string name="dns_in_use_no_address">Em uso: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>, mas o último endereço veio do DNS do sistema</string>
+    <string name="dns_no_answer">Nem <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> nem o DNS do sistema responderam</string>
+    <string name="dns_unchecked">Ainda não verificado</string>
     <string name="settings_seek_step">Avanço e retrocesso</string>
     <string name="settings_seek_step_about">Quanto ◀ ▶ pulam no player</string>
     <plurals name="seconds">

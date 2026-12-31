@@ -74,6 +74,8 @@ internal class PlayerControls(private val act: PlayerActivity) {
 
     private var compact: Boolean? = null
     private val hideRunnable = Runnable { if (player.isPlaying && !act.menu.isShowing) hide() else scheduleHide() }
+    /** A message is up at the top, where the go-live alert would cover it. */
+    val messageUp get() = osd.visibility == View.VISIBLE
     private val osdHide = Runnable { osd.fadeOut(200) }
     private val tooltipLabels: Map<View, () -> String>
 
@@ -446,10 +448,10 @@ internal class PlayerControls(private val act: PlayerActivity) {
 
     /**
      * The time in the corner while nothing else is up: not in the corner window, or with the
-     * screen black for audio only. Chat over that corner moves it aside.
+     * screen black for audio only, or under an alert. Chat over that corner moves it aside.
      */
     fun updateIdleClock() {
-        val show = prefs.playerClock && !up && !act.inPip && !act.goingToPip && !act.audioOnly
+        val show = prefs.playerClock && !up && !act.inPip && !act.goingToPip && !act.audioOnly && !com.diriktv.sidekick.ui.LiveAlerts.covers(act)
         idleClock.setVisible(show)
         if (!show) return
         updateClock()

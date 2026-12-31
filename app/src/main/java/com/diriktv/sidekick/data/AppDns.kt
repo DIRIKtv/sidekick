@@ -49,6 +49,29 @@ enum class DnsProvider(val key: String, private val brand: String?, val url: Str
     }
 }
 
+/** Who the app's last lookup got its answer from, when a DNS server is picked in Settings. */
+internal enum class DnsAnswer {
+    /** No lookups yet. */
+    UNCHECKED,
+    PROVIDER,
+    /** The system's DNS, because the provider couldn't be reached. */
+    NO_REPLY,
+    /** The system's DNS, because the provider had no address for that name. */
+    NO_ADDRESS,
+    /** Nobody: the provider couldn't be reached, and the system's DNS had no answer either. */
+    NOBODY,
+}
+
+/** [answer] in words, for a viewer who picked [provider]. */
+internal fun dnsStatus(provider: DnsProvider, answer: DnsAnswer): UiText = when {
+    provider == DnsProvider.SYSTEM -> uiText(R.string.dns_in_use_system)
+    answer == DnsAnswer.UNCHECKED -> uiText(R.string.dns_unchecked)
+    answer == DnsAnswer.PROVIDER -> uiText(R.string.dns_in_use, provider.label)
+    answer == DnsAnswer.NO_REPLY -> uiText(R.string.dns_in_use_no_reply, provider.label)
+    answer == DnsAnswer.NOBODY -> uiText(R.string.dns_no_answer, provider.label)
+    else -> uiText(R.string.dns_in_use_no_address, provider.label)
+}
+
 /**
  * Looks up addresses for everything the app connects to, through the provider picked in Settings →
  * Playback → DNS server. It asks over HTTPS, because some internet providers answer plain DNS
@@ -58,7 +81,9 @@ object AppDns : Dns {
     private var provider = DnsProvider.SYSTEM
 
     /** Null for the system's own DNS. Replaced whole on a change, which also forgets cached answers and back-off. */
-    @Volatile private var resolver: Dns? = null
+    @Volatile private var resolver: FallbackDns? = null
+    /** The provider's answers that are still valid. */
+    @Volatile private var cache: DnsCache? = null
 
     /**
      * Only for asking the DNS provider. Not [KickApi.http]: that one looks names up here (it would
@@ -78,7 +103,7 @@ object AppDns : Dns {
     @Synchronized fun use(p: DnsProvider) {
         provider = p
         resolver = if (p == DnsProvider.SYSTEM) null else {
-            val cache = DnsCache(maxEntryCount = 200)
+            val cache = DnsCache(maxEntryCount = 200).also { cache = it }
             val doh by lazy { dnsOverHttps(p, client.value, cache) }
             FallbackDns({ doh.lookup(it) }, Dns.SYSTEM) {
                 // The next try should be a real one, on a new connection.
@@ -100,6 +125,23 @@ object AppDns : Dns {
         use(provider)
         if (client.isInitialized()) client.value.connectionPool.evictAll()
     }
+
+    /** Which DNS is really answering: the one picked, or the system's in its place. Never says what was looked up. */
+    val status: UiText get() = synchronized(this) { dnsStatus(provider, resolver?.answer ?: DnsAnswer.UNCHECKED) }
+
+    /** Looks Kick up now, so [status] is about this moment; then [done] on the main thread. */
+    fun check(done: () -> Unit) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        thread(name = "dns-check") {
+            // Asks again, rather than repeating what the provider said some minutes ago.
+            cache?.evictAll()
+            runCatching { lookup("kick.com") }
+            main.post(done)
+        }
+    }
+
+    /** Forgets cached answers and any back-off, so the next lookups really ask the provider. */
+    fun startOver() = networkChanged()
 
     override fun lookup(hostname: String): List<InetAddress> =
         (resolver?.takeUnless { isLocalName(hostname) } ?: Dns.SYSTEM).lookup(hostname)
@@ -140,8 +182,13 @@ internal class FallbackDns(
     private var failures = 0
     private var retryAt = 0L
 
+    /** How the last lookup went. */
+    @Volatile var answer = DnsAnswer.UNCHECKED
+        private set
+
     override fun lookup(hostname: String): List<InetAddress> {
-        if (!mayTry()) return system.lookup(hostname)
+        if (!mayTry()) return askSystem(hostname, DnsAnswer.NO_REPLY)
+        var why = DnsAnswer.NO_ADDRESS
         val found = try {
             primary.lookup(hostname).also { worked() }
         } catch (_: UnknownHostException) {
@@ -150,10 +197,23 @@ internal class FallbackDns(
             emptyList()
         } catch (_: IOException) {
             failed()
+            why = DnsAnswer.NO_REPLY
             emptyList()
         }
         // Filtering providers answer 0.0.0.0 for what they block.
-        return found.filterNot { it.isAnyLocalAddress }.ifEmpty { system.lookup(hostname) }
+        val usable = found.filterNot { it.isAnyLocalAddress }
+        if (usable.isEmpty()) return askSystem(hostname, why)
+        answer = DnsAnswer.PROVIDER
+        return usable
+    }
+
+    private fun askSystem(hostname: String, why: DnsAnswer): List<InetAddress> = try {
+        // Skipped while it was failing, but another lookup may have got through to it since.
+        system.lookup(hostname).also { if (why != DnsAnswer.NO_REPLY || failing) answer = why }
+    } catch (e: IOException) {
+        // A name nobody has: the provider was right about it. Otherwise nobody answered at all.
+        answer = if (why == DnsAnswer.NO_ADDRESS) DnsAnswer.PROVIDER else DnsAnswer.NOBODY
+        throw e
     }
 
     @Synchronized private fun mayTry(): Boolean {
@@ -165,6 +225,8 @@ internal class FallbackDns(
     }
 
     @Synchronized private fun worked() { failures = 0 }
+
+    private val failing @Synchronized get() = failures > 0
 
     private fun failed() {
         // Several lookups often time out together; that's one failure.

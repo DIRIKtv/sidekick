@@ -111,7 +111,8 @@ internal class ClipUpNext(private val act: PlayerActivity, stage: FrameLayout) {
         card.alpha = 0f
         card.translationX = act.dp(24).toFloat()
         card.visibility = View.VISIBLE
-        card.animate().alpha(1f).translationX(0f).setDuration(220).start()
+        // Laid out again where it ends up, or what it slid over stays invisible on top of the video.
+        card.animate().alpha(1f).translationX(0f).setDuration(220).withEndAction { card.requestLayout() }.start()
         act.ui.removeCallbacks(tick)
         act.ui.postDelayed(tick, 1000)
     }

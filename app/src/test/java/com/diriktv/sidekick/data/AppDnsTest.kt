@@ -1,5 +1,6 @@
 package com.diriktv.sidekick.data
 
+import com.diriktv.sidekick.R
 import okhttp3.Dns
 import okhttp3.DnsCache
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -152,6 +153,56 @@ class AppDnsTest {
     fun reportsAnUnknownHostWhenNobodyHasIt() {
         val nobody = FallbackDns({ throw UnknownHostException() }, { throw UnknownHostException(it) })
         assertThrows(UnknownHostException::class.java) { nobody.lookup("nope.example") }
+    }
+
+    @Test
+    fun saysWhoReallyAnswered() {
+        fun shown() = (dnsStatus(DnsProvider.CLOUDFLARE, dns.answer) as UiText.Res).id
+        assertEquals(R.string.dns_unchecked, shown())
+        dns.lookup("kick.com")
+        assertEquals(R.string.dns_in_use, shown())
+
+        // No address for the name: from an error, or 0.0.0.0. The next one is the provider's again.
+        provider = { throw UnknownHostException() }
+        dns.lookup("blocked.example")
+        assertEquals(R.string.dns_in_use_no_address, shown())
+        provider = { fromProvider }
+        dns.lookup("kick.com")
+        provider = { listOf(InetAddress.getByName("0.0.0.0")) }
+        dns.lookup("blocked.example")
+        assertEquals(R.string.dns_in_use_no_address, shown())
+
+        // Unreachable, and then left alone for a while: the system's both times.
+        provider = { throw SocketTimeoutException() }
+        repeat(2) {
+            dns.lookup("kick.com")
+            assertEquals(R.string.dns_in_use_no_reply, shown())
+        }
+        provider = { fromProvider }
+        now += FallbackDns.FIRST_RETRY_MS
+        dns.lookup("kick.com")
+        assertEquals(R.string.dns_in_use, shown())
+    }
+
+    @Test
+    fun claimsNoAnswerWhenThereWasNone() {
+        var fromIt: () -> List<InetAddress> = { fromProvider }
+        val dns = FallbackDns({ fromIt() }, { throw UnknownHostException(it) })
+        dns.lookup("kick.com")
+        // Offline: the provider answered before, but nobody does now.
+        fromIt = { throw SocketTimeoutException() }
+        assertThrows(UnknownHostException::class.java) { dns.lookup("kick.com") }
+        assertEquals(DnsAnswer.NOBODY, dns.answer)
+        assertEquals(R.string.dns_no_answer, (dnsStatus(DnsProvider.CLOUDFLARE, dns.answer) as UiText.Res).id)
+        // A name nobody has: the provider did answer.
+        val typo = FallbackDns({ throw UnknownHostException() }, { throw UnknownHostException(it) })
+        assertThrows(UnknownHostException::class.java) { typo.lookup("nope.example") }
+        assertEquals(DnsAnswer.PROVIDER, typo.answer)
+    }
+
+    @Test
+    fun systemDnsIsAlwaysItself() {
+        for (a in DnsAnswer.entries) assertEquals(R.string.dns_in_use_system, (dnsStatus(DnsProvider.SYSTEM, a) as UiText.Res).id)
     }
 
     /** Answers DNS over HTTPS queries without a network: one A record, and nothing for AAAA. */

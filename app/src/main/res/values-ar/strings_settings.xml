@@ -47,11 +47,25 @@
     <string name="settings_quality_ask">الجودة التي تبدأ بها البثوث الجديدة.</string>
     <string name="settings_quality_source">جودة المصدر في معظم القنوات</string>
     <string name="settings_quality_saver">توفير البيانات</string>
+    <string name="image_enhancement">تحسين الصورة</string>
+    <string name="image_enhancement_about">ألوان أكثر حيوية وتباين أعلى وصورة أوضح أثناء المشاهدة</string>
+    <string name="image_enhancement_ask">لا يمكنه استعادة تفاصيل غير موجودة في البث. إن تقطّع الفيديو على تلفزيونك، فأوقفه.</string>
+    <string name="image_off_about">الصورة كما يرسلها صانع البث</string>
+    <string name="image_natural">طبيعي</string>
+    <string name="image_natural_about">ألوان ووضوح أكثر قليلًا</string>
+    <string name="image_vivid">حيوي</string>
+    <string name="image_vivid_about">ألوان وتباين قويان</string>
     <string name="settings_low_latency">تأخير منخفض</string>
     <string name="settings_low_latency_about">أقرب إلى اللحظة المباشرة، لكن التقطّع أكثر احتمالًا مع الاتصال البطيء</string>
     <string name="settings_dns">خادم DNS</string>
     <string name="settings_dns_about">كيف يعثر التطبيق على خوادم Kick. قد يفيد تغييره إن استمرت البثوث في التحميل أو التوقف.</string>
     <string name="settings_dns_ask">يُستخدم لكل شيء ما عدا صفحة تسجيل الدخول إلى Kick وتقارير المشكلات. إن تعذّر الوصول إليه، يُستخدم إعداد النظام.</string>
+    <string name="dns_in_use_system">قيد الاستخدام: DNS النظام</string>
+    <string name="dns_in_use">قيد الاستخدام: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g></string>
+    <string name="dns_in_use_no_reply">قيد الاستخدام: DNS النظام (لم يستجب <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>)</string>
+    <string name="dns_in_use_no_address">قيد الاستخدام: <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g>، لكن آخر عنوان جاء من DNS النظام</string>
+    <string name="dns_no_answer">لم يستجب <xliff:g id="dns" example="Cloudflare">%1$s</xliff:g> ولا DNS النظام</string>
+    <string name="dns_unchecked">لم يُفحص بعد</string>
     <string name="settings_seek_step">مقدار التقديم والترجيع</string>
     <string name="settings_seek_step_about">مقدار القفزة بزرَّي \u200E◀ ▶\u200E في المشغّل</string>
     <plurals name="seconds">

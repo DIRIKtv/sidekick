@@ -8,6 +8,7 @@ import com.diriktv.sidekick.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -73,6 +74,8 @@ class ConnectionTest(context: Context, private val slug: String? = null) {
         if (internet) onStep(Step.INTERNET, State.PASSED, uiText(R.string.test_connected))
 
         onStep(Step.NAMES, State.RUNNING, null)
+        // So it asks the DNS server now, not what it answered earlier.
+        withContext(Dispatchers.IO) { AppDns.startOver() }
         val names = names()
         onStep(Step.NAMES, if (names == ConnectionResults.Names.FOUND) State.PASSED else State.FAILED, uiText(when (names) {
             ConnectionResults.Names.FOUND -> R.string.test_found

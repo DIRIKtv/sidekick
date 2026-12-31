@@ -56,6 +56,8 @@
     <string name="loudness_turned_on">موازنة مستوى الصوت مفعّلة</string>
     <string name="loudness_turned_off">موازنة مستوى الصوت متوقفة</string>
     <string name="picture_size_changed">حجم الصورة: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="image_enhancement_changed">تحسين الصورة: <xliff:g id="mode" example="Natural">%1$s</xliff:g></string>
+    <string name="image_enhancement_failed">تحسين الصورة لا يعمل مع هذا الفيديو، لذا أُوقف</string>
     <string name="quality_changed">الجودة: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
     <string name="speed_changed">السرعة: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
     <string name="rewind_unavailable">الترجيع غير متاح لهذا البث</string>
@@ -82,6 +84,14 @@
         <item quantity="other">تم استلام %1$d مكافأة</item>
     </plurals>
     <string name="drop_ready">"●  مكافأة جاهزة"</string>
+    <plurals name="drop_and_more">
+        <item quantity="zero"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g></item>
+        <item quantity="one"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> ومكافأة أخرى</item>
+        <item quantity="two"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> ومكافأتان أخريان</item>
+        <item quantity="few"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> و%2$d مكافآت أخرى</item>
+        <item quantity="many"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> و%2$d مكافأة أخرى</item>
+        <item quantity="other"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> و%2$d مكافأة أخرى</item>
+    </plurals>
     <string name="drop_ready_about">اكتمل وقت المشاهدة المطلوب لاستلامها</string>
     <string name="drop_ready_ok">"زر OK  استلامها"</string>
 

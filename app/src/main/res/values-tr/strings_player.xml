@@ -48,6 +48,8 @@
     <string name="loudness_turned_on">Ses seviyesi dengeleme açık</string>
     <string name="loudness_turned_off">Ses seviyesi dengeleme kapalı</string>
     <string name="picture_size_changed">Görüntü boyutu: <xliff:g id="size" example="Zoom">%1$s</xliff:g></string>
+    <string name="image_enhancement_changed">Görüntü iyileştirme: <xliff:g id="mode" example="Natural">%1$s</xliff:g></string>
+    <string name="image_enhancement_failed">Görüntü iyileştirme bu videoda çalışmıyor, bu yüzden kapatıldı</string>
     <string name="quality_changed">Kalite: <xliff:g id="quality" example="720p">%1$s</xliff:g></string>
     <string name="speed_changed">Hız: <xliff:g id="speed" example="1.5x">%1$s</xliff:g></string>
     <string name="rewind_unavailable">Bu yayında geri sarılamıyor</string>
@@ -70,6 +72,10 @@
         <item quantity="other">%1$d ödül alındı</item>
     </plurals>
     <string name="drop_ready">"●  ÖDÜL HAZIR"</string>
+    <plurals name="drop_and_more">
+        <item quantity="one"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> ve %2$d ödül daha</item>
+        <item quantity="other"><xliff:g id="reward" example="Winter Skin">%1$s</xliff:g> ve %2$d ödül daha</item>
+    </plurals>
     <string name="drop_ready_about">Almak için yeterince izledin</string>
     <string name="drop_ready_ok">"OK  Ödülü al"</string>
 

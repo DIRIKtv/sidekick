@@ -617,17 +617,25 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
                         subs = listOf(act.getString(R.string.recommended), act.getString(R.string.settings_quality_source), null, null, null, act.getString(R.string.settings_quality_saver)),
                         selected = qualities.indexOf(prefs.preferredQuality)) { prefs.preferredQuality = qualities[it] }
                 },
+                Setting(act, R.string.image_enhancement, R.string.image_enhancement_about, R.drawable.ic_appearance,
+                    { act.getString(prefs.imageMode.label) }) {
+                    val modes = com.diriktv.sidekick.data.ImageMode.entries
+                    choose(R.string.image_enhancement, R.string.image_enhancement_ask, modes.map { act.getString(it.label) },
+                        subs = modes.map { act.getString(it.about) }, selected = modes.indexOf(prefs.imageMode)) { prefs.imageMode = modes[it] }
+                },
                 Setting(act, R.string.settings_low_latency, R.string.settings_low_latency_about, R.drawable.ic_bolt,
                     { onOff(prefs.lowLatency) }, toggle = { prefs.lowLatency }) {
                     prefs.lowLatency = !prefs.lowLatency
                 },
-                Setting(act, R.string.settings_dns, R.string.settings_dns_about, R.drawable.ic_language,
+                Setting({ act.getString(R.string.settings_dns) },
+                    { act.getString(R.string.settings_dns_about) + "\n" + com.diriktv.sidekick.data.AppDns.status.resolve(act) }, R.drawable.ic_language,
                     { prefs.dnsServer.label.resolve(act) }) {
                     val options = com.diriktv.sidekick.data.DnsProvider.entries
                     choose(R.string.settings_dns, R.string.settings_dns_ask,
                         options.map { it.label.resolve(act) }, subs = options.map { it.sub.resolve(act) }, selected = options.indexOf(prefs.dnsServer)) {
                         prefs.dnsServer = options[it]
                         com.diriktv.sidekick.data.AppDns.switchTo(options[it])
+                        checkDns()
                     }
                 },
                 Setting(act, R.string.settings_seek_step, R.string.settings_seek_step_about, R.drawable.ic_seek,
@@ -1030,6 +1038,7 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
         })
         scroll.scrollTo(0, 0)
         render()
+        if (sections[i].id == SectionId.PLAYBACK) checkDns()
         // Like the side menu's pages: moving down the sections, the new one rises from below;
         // moving up, it drops in from above (Settings → Appearance → Page transitions).
         container.animate().cancel()
@@ -1051,6 +1060,9 @@ class SettingsPage(private val act: FragmentActivity, private val onChanged: () 
     private fun render() {
         rows.forEachIndexed { i, row -> container.getChildAt(i)?.let { bindRow(it, row) } }
     }
+
+    /** Finds out which DNS is answering, for its row. */
+    private fun checkDns() = com.diriktv.sidekick.data.AppDns.check { if (!act.isDestroyed) render() }
 
     private val iconTint by lazy { act.getColorStateList(R.color.on_focus_primary) }
 

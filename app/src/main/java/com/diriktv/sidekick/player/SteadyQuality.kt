@@ -12,9 +12,11 @@ import com.diriktv.sidekick.data.Network
  * what it decides. Everything here is for the stream being watched only; the saved quality and the
  * low latency setting never change.
  *
+ * [before] looked after this stream on the player that this one's took over from.
+ *
  * Covers the live playlist and a rewind into the recording, not past broadcasts and clips.
  */
-internal class SteadyQuality(private val act: PlayerActivity) {
+internal class SteadyQuality(private val act: PlayerActivity, before: SteadyQuality? = null) {
     private val player get() = act.player
     private val steer = PlayerFactory.steer(act.player)
     private val guard = QualityGuard()
@@ -45,6 +47,10 @@ internal class SteadyQuality(private val act: PlayerActivity) {
         })
         onQualityChosen()
         steer.hold = held
+        before?.let {
+            steer.cap = it.steer.cap
+            normalBuffer = it.normalBuffer
+        }
     }
 
     /** A different stream: nothing learned about the last one carries over. */

@@ -113,10 +113,13 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("drops_auto_claim", true)
         set(v) = sp.edit().putBoolean("drops_auto_claim", v).apply()
 
-    /** Finished rewards the player has said are ready (their ids), so each is only announced once. */
+    /**
+     * Finished rewards the player has said are ready (their ids), so each is only announced once.
+     * 1.13.0's own list ("account_drops_announced") isn't read: it had ones that were never seen.
+     */
     var announcedDrops: Set<String>
-        get() = sp.getStringSet("account_drops_announced", emptySet())?.toSet() ?: emptySet()
-        set(v) = sp.edit().putStringSet("account_drops_announced", v).apply()
+        get() = sp.getStringSet("account_drops_told", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("account_drops_told", v).remove("account_drops_announced").apply()
 
     /** kick.com session token from signing in; sent as a Bearer token. */
     var sessionToken: String?
@@ -359,6 +362,11 @@ class Prefs(context: Context) {
     var pictureSize: String
         get() = sp.getString("picture_size", "fit") ?: "fit"
         set(v) = sp.edit().putString("picture_size", v).apply()
+
+    /** How much the full-screen player livens up its picture. */
+    var imageMode: ImageMode
+        get() = ImageMode.of(sp.getString("image_mode", null))
+        set(v) = sp.edit().putString("image_mode", v.key).apply()
 
     /** The streams last watched together in multi-view, to open again from the player. */
     var lastMultiView: List<String>

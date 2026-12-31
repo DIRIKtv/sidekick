@@ -247,6 +247,9 @@ class MultiViewActivity : FragmentActivity() {
         t.postDelayed({ t.animate().alpha(0f).setDuration(400).withEndAction { grid.removeView(t) }.start() }, 6000)
     }
 
+    /** [slug] is one of the streams on screen. */
+    fun shows(slug: String) = tiles.any { it.slug.equals(slug, true) }
+
     private fun addTile(slug: String, focus: Boolean) {
         val tile = Tile(slug)
         tiles += tile
