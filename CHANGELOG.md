@@ -3,6 +3,19 @@
 All notable changes to Sidekick. Each version's notes are also on its
 [GitHub release](https://github.com/DIRIKtv/sidekick/releases).
 
+## 1.14.0 · December 30, 2026
+
+### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
+- **Image enhancement:** livelier colors, more contrast and a sharper picture. Choose **Natural** or **Vivid** in **☰ → Image enhancement** or **Settings → Playback**. Off by default, and you can switch while you watch. If the video stutters on your TV, turn it off
+- **See which DNS is in use:** **Settings → Playback → DNS server** and the connection test now show which DNS server is really answering, and say so when the one you picked doesn't respond and your TV's own is used instead
+
+### <img src="docs/icons/improved.png" width="20" height="22" align="top"> Improved
+- **Claiming a reward:** rewards that are ready now come first in **☰ → Drops & rewards**
+
+### <img src="docs/icons/fixed.png" width="20" height="22" align="top"> Fixed
+- **Reward reminders** could be missed for good if a menu or something else was on screen when a reward was ready. They now wait until you can see them
+- **The card for a channel going live** could be cut off or partly invisible over the video
+
 ## 1.13.0 · December 29, 2026
 
 ### <img src="docs/icons/new.png" width="20" height="22" align="top"> New
